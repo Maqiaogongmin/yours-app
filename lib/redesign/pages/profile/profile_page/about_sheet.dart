@@ -148,7 +148,7 @@ class _YoursAboutSheetState extends State<YoursAboutSheet>
                 title: l10n.aboutWebsiteTitle,
                 value: _failedRowKey == 'web'
                     ? l10n.aboutLinkOpenFailed
-                    : 'yours-app.uk',
+                    : _hostLabel(widget.officialWebsiteUrl),
                 valueTone: _failedRowKey == 'web' ? YoursTone.danger : null,
                 trailingIcon: Icons.open_in_new_rounded,
                 onTap: () => _openUrl('web', widget.officialWebsiteUrl),
@@ -168,7 +168,7 @@ class _YoursAboutSheetState extends State<YoursAboutSheet>
                 title: l10n.aboutGithubTitle,
                 value: _failedRowKey == 'github'
                     ? l10n.aboutLinkOpenFailed
-                    : 'yours-app',
+                    : _lastPathSegment(widget.githubRepositoryUrl),
                 valueTone: _failedRowKey == 'github' ? YoursTone.danger : null,
                 trailingIcon: Icons.open_in_new_rounded,
                 onTap: () => _openUrl('github', widget.githubRepositoryUrl),
@@ -197,7 +197,20 @@ class _YoursAboutSheetState extends State<YoursAboutSheet>
     );
   }
 
-  String _updateStatusText(BuildContext context) {
+  String? _hostLabel(String url) {
+    final host = Uri.tryParse(url)?.host.trim();
+    return host == null || host.isEmpty ? null : host;
+  }
+
+  String? _lastPathSegment(String url) {
+    final segments = Uri.tryParse(url)?.pathSegments.where((s) => s.isNotEmpty).toList();
+    if (segments == null || segments.isEmpty) {
+      return null;
+    }
+    return segments.last;
+  }
+
+  String? _updateStatusText(BuildContext context) {
     if (_failedRowKey == 'update') {
       return context.l10n.aboutLinkOpenFailed;
     }

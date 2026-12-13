@@ -3,6 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+// ignore: depend_on_referenced_packages
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+// ignore: depend_on_referenced_packages
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:yours/l10n/app_localizations.dart';
 import 'package:yours/redesign/data/app_database.dart';
 import 'package:yours/redesign/data/custom_exercise_database.dart';
@@ -23,6 +27,9 @@ void main() {
   setUp(() async {
     await locator.reset();
     SharedPreferences.setMockInitialValues({});
+    final previousPlatform = SharedPreferencesAsyncPlatform.instance;
+    SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
+    addTearDown(() => SharedPreferencesAsyncPlatform.instance = previousPlatform);
     rootBundle.clear();
   });
 
@@ -252,7 +259,7 @@ void main() {
 
   group('ProfilePage and MainShell integration', () {
     testWidgets('ProfilePage persists selected VolumeRange and does not render AccountCard', (tester) async {
-      SharedPreferences.setMockInitialValues({
+      SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.withData({
         profileVolumeRangePrefKey: VolumeRange.year.name,
       });
       final db = LocalTrainingDatabase.inMemory(NativeDatabase.memory());

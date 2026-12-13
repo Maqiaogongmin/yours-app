@@ -17,49 +17,56 @@ mixin _LocalGymSessionPersistence on ChangeNotifier, _LocalGymSessionState {
 
     final existingSnapshotIndex = _currentSetSnapshotIndex;
     final isUpdate = existingSnapshotIndex != -1;
-    await _deleteExistingSetLog(
-      sessionId: sessionId,
-      existingSnapshotIndex: existingSnapshotIndex,
-    );
-
-    final logId = await _repository.addLog(
-      sessionId: sessionId,
-      routineId: routineId,
-      dayId: _day?.id,
-      exerciseName: currentExercise,
-      actionIndex: _exerciseIndex,
-      setIndex: _setIndex,
-      weight: weight ?? 0,
-      reps: reps ?? 0,
-      rir: null,
-      durationSeconds: 0,
-      actualWeight: weight,
-      actualReps: reps,
-      actualDurationSeconds: null,
-      restSeconds: restSeconds,
-      hasActualValues: true,
-      note: currentSpontaneousNote,
-      noteEdited: currentSetNoteEdited,
-      recordMode: localRecordModeStandard,
-    );
-
-    _history.add(
-      _CompletedSetSnapshot(
-        exerciseIndex: _exerciseIndex,
+    final existingLogId = isUpdate ? _history[existingSnapshotIndex].logId : null;
+    try {
+      final logId = await _repository.replaceSetLog(
+        existingLogId: existingLogId,
+        sessionId: sessionId,
+        routineId: routineId,
+        dayId: _day?.id,
+        exerciseName: currentExercise,
+        actionIndex: _exerciseIndex,
         setIndex: _setIndex,
-        logId: logId,
-        weight: weight,
-        reps: reps,
+        weight: weight ?? 0,
+        reps: reps ?? 0,
+        rir: null,
+        durationSeconds: 0,
+        actualWeight: weight,
+        actualReps: reps,
+        actualDurationSeconds: null,
         restSeconds: restSeconds,
+        hasActualValues: true,
+        note: currentSpontaneousNote,
+        noteEdited: currentSetNoteEdited,
         recordMode: localRecordModeStandard,
-        durationSeconds: null,
-      ),
-    );
-    await _finalizeSavedSet(
-      isUpdate: isUpdate,
-      logId: logId,
-      restSeconds: restSeconds,
-    );
+      );
+
+      _history.removeWhere(
+        (s) => s.exerciseIndex == _exerciseIndex && s.setIndex == _setIndex,
+      );
+      _history.add(
+        _CompletedSetSnapshot(
+          exerciseIndex: _exerciseIndex,
+          setIndex: _setIndex,
+          logId: logId,
+          weight: weight,
+          reps: reps,
+          restSeconds: restSeconds,
+          recordMode: localRecordModeStandard,
+          durationSeconds: null,
+        ),
+      );
+      await _finalizeSavedSet(
+        isUpdate: isUpdate,
+        logId: logId,
+        restSeconds: restSeconds,
+      );
+    } finally {
+      if (_saving) {
+        _saving = false;
+        notifyListeners();
+      }
+    }
   }
 
   Future<void> completeFreeRecord({
@@ -84,70 +91,56 @@ mixin _LocalGymSessionPersistence on ChangeNotifier, _LocalGymSessionState {
 
     final existingSnapshotIndex = _currentSetSnapshotIndex;
     final isUpdate = existingSnapshotIndex != -1;
-    await _deleteExistingSetLog(
-      sessionId: sessionId,
-      existingSnapshotIndex: existingSnapshotIndex,
-    );
-
-    final logId = await _repository.addLog(
-      sessionId: sessionId,
-      routineId: routineId,
-      dayId: _day?.id,
-      exerciseName: currentExercise,
-      actionIndex: _exerciseIndex,
-      setIndex: _setIndex,
-      weight: weight ?? 0,
-      reps: 0,
-      rir: null,
-      durationSeconds: safeDurationSeconds ?? 0,
-      actualWeight: weight,
-      actualReps: null,
-      actualDurationSeconds: safeDurationSeconds,
-      restSeconds: safeRestSeconds,
-      hasActualValues: true,
-      note: currentSpontaneousNote,
-      noteEdited: currentSetNoteEdited,
-      recordMode: localRecordModeFree,
-    );
-
-    _history.add(
-      _CompletedSetSnapshot(
-        exerciseIndex: _exerciseIndex,
-        setIndex: _setIndex,
-        logId: logId,
-        weight: weight,
-        reps: 0,
-        restSeconds: safeRestSeconds,
-        recordMode: localRecordModeFree,
-        durationSeconds: safeDurationSeconds,
-      ),
-    );
-    await _finalizeSavedSet(
-      isUpdate: isUpdate,
-      logId: logId,
-      restSeconds: safeRestSeconds,
-    );
-  }
-
-  Future<void> _deleteExistingSetLog({
-    required int sessionId,
-    required int existingSnapshotIndex,
-  }) async {
-    // Delete only the matching action block + set, so repeated occurrences of
-    // the same exercise remain independent.
-    if (existingSnapshotIndex == -1) {
-      await _repository.deleteSetLogs(
+    final existingLogId = isUpdate ? _history[existingSnapshotIndex].logId : null;
+    try {
+      final logId = await _repository.replaceSetLog(
+        existingLogId: existingLogId,
         sessionId: sessionId,
+        routineId: routineId,
+        dayId: _day?.id,
         exerciseName: currentExercise,
         actionIndex: _exerciseIndex,
         setIndex: _setIndex,
+        weight: weight ?? 0,
+        reps: 0,
+        rir: null,
+        durationSeconds: safeDurationSeconds ?? 0,
+        actualWeight: weight,
+        actualReps: null,
+        actualDurationSeconds: safeDurationSeconds,
+        restSeconds: safeRestSeconds,
+        hasActualValues: true,
+        note: currentSpontaneousNote,
+        noteEdited: currentSetNoteEdited,
+        recordMode: localRecordModeFree,
       );
-    } else {
-      await _repository.deleteWorkoutLog(_history[existingSnapshotIndex].logId);
+
+      _history.removeWhere(
+        (s) => s.exerciseIndex == _exerciseIndex && s.setIndex == _setIndex,
+      );
+      _history.add(
+        _CompletedSetSnapshot(
+          exerciseIndex: _exerciseIndex,
+          setIndex: _setIndex,
+          logId: logId,
+          weight: weight,
+          reps: 0,
+          restSeconds: safeRestSeconds,
+          recordMode: localRecordModeFree,
+          durationSeconds: safeDurationSeconds,
+        ),
+      );
+      await _finalizeSavedSet(
+        isUpdate: isUpdate,
+        logId: logId,
+        restSeconds: safeRestSeconds,
+      );
+    } finally {
+      if (_saving) {
+        _saving = false;
+        notifyListeners();
+      }
     }
-    _history.removeWhere(
-      (s) => s.exerciseIndex == _exerciseIndex && s.setIndex == _setIndex,
-    );
   }
 
   Future<void> _finalizeSavedSet({

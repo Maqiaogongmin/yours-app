@@ -118,19 +118,10 @@ class _WorkoutSessionLogSection extends StatelessWidget {
               ),
             ],
           const SizedBox(height: 4),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: onDelete,
-              icon: const Icon(Icons.delete_outline),
-              label: Text(context.l10n.homeDeleteSessionTitle.replaceAll('？', '')),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: kRed,
-                side: BorderSide(color: kRed.withValues(alpha: 0.45)),
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-              ),
-            ),
+          YoursDangerAction(
+            label: context.l10n.commonDelete,
+            icon: Icons.delete_outline,
+            onPressed: onDelete,
           ),
         ],
       ),

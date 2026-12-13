@@ -39,25 +39,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get commonAdd => '追加';
 
   @override
-  String get commonClose => '閉じる';
-
-  @override
   String get commonRestore => '復元';
-
-  @override
-  String get commonSettings => '設定';
-
-  @override
-  String get commonTest => 'テスト';
-
-  @override
-  String get commonSyncNow => '今すぐ同期';
-
-  @override
-  String get commonPendingSync => '保留中';
-
-  @override
-  String get commonSynced => '同期済み';
 
   @override
   String get commonUnknownError => '不明なエラー';
@@ -69,19 +51,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get languageSystem => 'システム';
 
   @override
-  String get languageChinese => '简体中文';
-
-  @override
-  String get languageEnglish => '英語';
-
-  @override
   String get aboutYours => 'Yoursについて';
-
-  @override
-  String get officialWebsite => 'Webサイト';
-
-  @override
-  String get githubRepository => 'GitHub リポジトリ';
 
   @override
   String get planTitle => 'トレーニングプラン';
@@ -111,21 +81,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get planNoArchived => 'アーカイブ済みのトレーニングプランはありません。';
 
   @override
-  String get planNone => 'トレーニングプランなし';
-
-  @override
   String planCount(int count) {
     return '$count プラン · ローカルファースト';
   }
-
-  @override
-  String get planSwipeHint => '左にスワイプしてプランを編集または削除します';
-
-  @override
-  String get planScheduleReady => 'スケジュール設定済み';
-
-  @override
-  String get planScheduleIncomplete => 'スケジュール未完了';
 
   @override
   String get planDeleteTitle => 'トレーニングプランを削除';
@@ -281,16 +239,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get workoutSummary => 'ワークアウトの概要';
 
   @override
-  String get workoutDefaultDay => 'デフォルトのトレーニング日';
-
-  @override
   String get workoutElapsed => '時間';
-
-  @override
-  String get workoutExercise => 'エクササイズ';
-
-  @override
-  String get workoutCurrentExercise => '現在のエクササイズ';
 
   @override
   String get workoutRestSeconds => '休息';
@@ -308,19 +257,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get workoutUnitSeconds => '秒';
 
   @override
-  String get workoutSaveSet => 'セットを保存して続行';
-
-  @override
   String get workoutUndoSet => '現在のセットを元に戻す';
-
-  @override
-  String get workoutRestBetween => 'セット間の休憩';
-
-  @override
-  String get workoutNextSet => '次のセット';
-
-  @override
-  String get workoutSkipRest => '休憩をスキップして続行';
 
   @override
   String get workoutComplete => 'ワークアウト完了';
@@ -329,19 +266,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get workoutFinishSave => 'ワークアウトを終了して保存する';
 
   @override
-  String get workoutOptional => '任意';
-
-  @override
   String get workoutNote => 'メモ';
-
-  @override
-  String get workoutActionNote => '動作メモ';
-
-  @override
-  String get workoutSpontaneousNote => 'セットメモ';
-
-  @override
-  String get workoutSpontaneousNoteHint => 'このセットで感じたことを記録します。空欄の場合は記録されません';
 
   @override
   String get workoutTrainingNote => 'トレーニングノート';
@@ -360,12 +285,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get workoutSetUndone => '現在のセット記録を取り消しました';
 
   @override
-  String get workoutFirstSet => 'これはすでに最初のセットです';
-
-  @override
-  String get workoutLastSet => 'もうこれが最終セットです';
-
-  @override
   String workoutTimerStartFailed(String error) {
     return 'ワークアウトタイマーを開始できませんでした: $error';
   }
@@ -374,29 +293,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get workoutNoActions => 'このトレーニングプランにはエクササイズがありません。先にプランを編集して追加してください。';
 
   @override
-  String get workoutNextSummary => '次へ: ワークアウトの概要';
-
-  @override
-  String workoutNextSetLabel(String exercise, int set) {
-    return '次のセット：$exercise · セット $set';
-  }
-
-  @override
-  String get workoutUndoReturnLog => '現在の設定を元に戻してログ記録に戻ります';
-
-  @override
-  String workoutCompletedSummary(int exercises, int sets) {
-    return '$exercises 種目完了 · $sets セット';
-  }
-
-  @override
   String get workoutUndoLastReturnLog => '最後の設定を元に戻してログ記録に戻ります';
-
-  @override
-  String get workoutNoteHint => '例：RIR 2、休憩120秒、回数範囲6～8';
-
-  @override
-  String get homeTodayStatus => '今日';
 
   @override
   String homeMonthTitle(int year, int month) {
@@ -407,45 +304,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeWeekdays => '月、火、水、木、金、土、日';
 
   @override
-  String homeDateTitle(int month, int day, String name) {
-    return '$month/$day・$name';
-  }
-
-  @override
-  String get homeNoWorkout => 'トレーニングなし';
-
-  @override
-  String get homeNoWorkoutRecord => 'この日のトレーニング記録はありません';
-
-  @override
-  String get homeRecorded => '記録済み';
-
-  @override
   String get homeIncomplete => '未完了';
-
-  @override
-  String get homeTotalVolume => '総ボリューム kg';
-
-  @override
-  String get homeEffectiveSets => 'ワーキングセット';
-
-  @override
-  String get homeMinutes => '分';
-
-  @override
-  String get homeEmptyRecordMessage => 'この日の記録はありません。ワークアウトを完了すると、ここでボリューム、セット、期間、メモが表示されます。';
 
   @override
   String get homeDefaultRecordName => 'トレーニング記録';
 
   @override
   String get homeDefaultIncompleteRecordName => '未完了のトレーニング';
-
-  @override
-  String get homeDefaultSavedNote => 'このワークアウトはローカル データベースに保存されています。';
-
-  @override
-  String get homeIncompleteWorkoutMarker => '未完了のトレーニングプラン';
 
   @override
   String get moodGreat => '最高';
@@ -479,11 +344,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get homeMetricMinutesUnit => '分';
-
-  @override
-  String homeDateMonthWeekday(int month, String weekday) {
-    return '$month月 ($weekday)';
-  }
 
   @override
   String homeDateMonthDayWeekday(int month, int day, String weekday) {
@@ -537,11 +397,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeNoSetRecords => 'この日のセット記録はありません。';
 
   @override
-  String homeSetCount(int count) {
-    return '$count セット';
-  }
-
-  @override
   String homeRecordCount(int count) {
     return '$count 件のセット記録';
   }
@@ -561,11 +416,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeWeightKg => '重量kg';
 
   @override
-  String homeSetNote(String exercise, int setIndex, String note) {
-    return '$exercise · $setIndex を設定する\n$note';
-  }
-
-  @override
   String get homeDashboardSettings => 'ダッシュボードの設定';
 
   @override
@@ -578,16 +428,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sharePosterCreate => 'ポスターを作成';
 
   @override
-  String get sharePosterTitle => 'ポスターを作成';
-
-  @override
-  String get sharePosterSaveToPhotos => '写真に保存';
-
-  @override
   String get sharePosterSaving => '保存中';
-
-  @override
-  String get sharePosterSavedToPhotos => '写真に保存しました';
 
   @override
   String sharePosterSaveFailed(String error) {
@@ -633,9 +474,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sharePosterExercisesUnit => '種目';
 
   @override
-  String get sharePosterPickPhoto => '写真を選択';
-
-  @override
   String get sharePosterChangePhoto => '変更';
 
   @override
@@ -657,12 +495,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sharePosterMoveBottomRight => '右下に移動';
-
-  @override
-  String get sharePosterMoodHero => '気分';
-
-  @override
-  String get sharePosterStats => 'データ';
 
   @override
   String get sharePosterFreeRecord => 'フリー';
@@ -702,12 +534,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get sharePosterPrevPoster => '前のポスター';
-
-  @override
-  String get sharePosterNextPoster => '次のポスター';
-
-  @override
   String get exerciseLibrary => 'エクササイズ';
 
   @override
@@ -717,133 +543,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dataManagement => 'データ管理';
 
   @override
-  String get dataManagementDescription => 'バックアップ・Vault・サーバー同期';
-
-  @override
-  String get profileProcessingData => 'データを処理中...';
-
-  @override
-  String get profileAboutLinks => 'Web サイトと GitHub リポジトリ';
-
-  @override
-  String get profileAboutLinksUpdate => 'Web サイト、GitHub リポジトリ、およびアップデート';
-
-  @override
-  String profileNewVersion(String version) {
-    return '新バージョン $version';
-  }
-
-  @override
-  String get profileVaultPathPending => 'パスの準備中';
-
-  @override
-  String get profileVaultNotExported => 'まだエクスポートされていません';
-
-  @override
-  String profileLastVaultExport(String date) {
-    return '前回のエクスポート: $date';
-  }
-
-  @override
-  String get profileExportVault => 'Vaultをエクスポート';
-
-  @override
-  String get profileImportInbox => 'inboxをインポート';
-
-  @override
-  String get profileBackupDescription => 'バックアップを作成し、ファイルまたは別の場所に保存します。';
-
-  @override
   String get profileBackupPlaintextWarning => 'バックアップファイルにはトレーニングデータが含まれます。大切に保管し、公開共有しないでください。';
-
-  @override
-  String get profileBackupAndroidLocation =>
-      'バックアップファイルにはトレーニングデータが含まれます。Androidでは Documents/有思/backups で確認できます。';
-
-  @override
-  String get profileBackupNotCreated => 'まだ作成されていません';
-
-  @override
-  String profileLastBackup(String date) {
-    return '前回のバックアップ: $date';
-  }
-
-  @override
-  String profileLatestBackup(String name) {
-    return '最新のバックアップ: $name';
-  }
-
-  @override
-  String get profileCreateExport => '作成してエクスポート';
-
-  @override
-  String get profileCreateBackup => 'バックアップを作成';
-
-  @override
-  String get profileRestoreFromFile => 'ファイルから復元';
-
-  @override
-  String get profileExportBackup => 'バックアップのエクスポート';
-
-  @override
-  String get profileRestoreFromICloud => 'iCloudから復元';
-
-  @override
-  String get profileCopyDiagnostics => '診断情報をコピー';
-
-  @override
-  String get profileExportingVault => 'Vault をエクスポート中';
-
-  @override
-  String get profileNotCreated => '作成されていません';
-
-  @override
-  String get profileAvailable => '利用可能';
-
-  @override
-  String get profileFile => 'ファイル';
-
-  @override
-  String get profileReading => '読み込み中';
-
-  @override
-  String profilePendingCount(int count) {
-    return '$count';
-  }
-
-  @override
-  String get profileConfigured => '設定済み';
-
-  @override
-  String get profileNotConfigured => '未設定';
-
-  @override
-  String get profileServerNotConfigured => 'サーバー同期が構成されていません';
-
-  @override
-  String get profileServerConfiguredHint => 'サーバーアドレスが設定されています。まず接続をテストします。';
-
-  @override
-  String profileServerConnectionFailed(String error) {
-    return '接続に失敗しました: $error';
-  }
-
-  @override
-  String get profileNoServerSnapshot => 'サーバーのスナップショットがありません';
-
-  @override
-  String profileRecentSnapshot(String date) {
-    return '最新のスナップショット: $date';
-  }
-
-  @override
-  String get profileCheckingICloud => 'iCloud Driveの状態を確認中';
-
-  @override
-  String get profileICloudAvailable => 'iCloudドライブが利用可能です。';
-
-  @override
-  String get profileICloudManualHint => '手動エクスポートと復元に使用します';
 
   @override
   String get profileICloudSignedOut => 'このデバイスは iCloud にサインインしていないか、iCloud Drive が無効になっています。';
@@ -859,63 +559,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get profileICloudUnknown => 'iCloudドライブのステータスが不明です。';
 
   @override
-  String get profileToggleDark => 'ダークモードに切り替える';
-
-  @override
-  String get profileToggleLight => 'ライトモードに切り替える';
-
-  @override
-  String get profileServer => 'サーバ';
-
-  @override
   String get profileCheckUpdates => 'アップデートをチェックする';
-
-  @override
-  String get profileCheckingUpdates => 'チェック中...';
-
-  @override
-  String get profileUpToDate => '最新バージョンです';
-
-  @override
-  String get profileUpdateFailed => 'アップデートを確認できませんでした';
-
-  @override
-  String get profileAndroidUpdate => '新しい Android APK を確認する';
-
-  @override
-  String profileNewVersionDownload(String version) {
-    return 'バージョン $version が利用可能です。ウェブサイトからダウンロードしてください。';
-  }
-
-  @override
-  String get profileServerSettings => 'サーバーバックアップ設定';
-
-  @override
-  String get profileServerAddress => 'Yoursバックアップサーバーのアドレス';
-
-  @override
-  String get profileApiKeyOptional => 'APIキー(オプション)';
-
-  @override
-  String get profileApiKeyHint => '認証を省略するには空白のままにします';
-
-  @override
-  String get profileClear => 'クリア';
 
   @override
   String get serverSync => 'サーバー同期';
 
   @override
-  String get icloudDrive => 'iCloudドライブ';
-
-  @override
-  String get backupPackage => 'バックアップパッケージ';
-
-  @override
   String get notCategorized => '未分類';
-
-  @override
-  String get noDescription => '説明なし';
 
   @override
   String get all => '全て';
@@ -924,45 +574,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get exerciseAdd => 'エクササイズを追加';
 
   @override
-  String get exerciseEdit => 'エクササイズを編集';
-
-  @override
-  String get exerciseSearchHint => 'ベンチプレスやスクワットなどのエクササイズを検索する';
-
-  @override
   String get exerciseEmpty => 'ローカルのエクササイズ ライブラリが空です。 「追加」をタップしてエクササイズを作成します。';
-
-  @override
-  String get exerciseNoMatch => '一致するエクササイズがありません。カテゴリを変更するか検索をクリアしてください。';
-
-  @override
-  String get exerciseLocalSubtitle => 'ローカルで厳選・オフラインで利用可能';
 
   @override
   String get exerciseName => '名前';
 
   @override
-  String get exerciseCategoryOne => '対象部位';
-
-  @override
-  String get exerciseCategoryTwo => '使用器具';
-
-  @override
   String get exerciseDescription => '説明';
-
-  @override
-  String get exerciseSaveLocal => 'ローカルエクササイズライブラリに保存';
-
-  @override
-  String get exerciseNotFilled => '未入力';
-
-  @override
-  String get profileOpenLinkFailed => 'リンクを開けませんでした。';
-
-  @override
-  String profileRecentVaultExport(String name) {
-    return '前回の Vault エクスポート：$name';
-  }
 
   @override
   String profileVaultExportSummary(int plans, int workouts, int exercises) {
@@ -972,11 +590,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String profileVaultExportAndroidSummary(int plans, int workouts, int exercises) {
     return 'エクスポートされた Vault: $plans プラン、$workouts ワークアウト記録、$exercises エクササイズ。公開 Documents はバックグラウンドで同期されます。';
-  }
-
-  @override
-  String profileRecentVaultExportFailed(String error) {
-    return '最近の Vault エクスポートに失敗しました: $error';
   }
 
   @override
@@ -1028,66 +641,13 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String profileRecentBackupExport(String name) {
-    return '前回のバックアップエクスポート: $name';
-  }
-
-  @override
   String profileBackupExportedICloud(String name) {
     return 'iCloud Drive にエクスポートされたバックアップ: $name';
   }
 
   @override
-  String profileRecentExportFailed(String error) {
-    return '最近のエクスポートに失敗しました: $error';
-  }
-
-  @override
   String profileICloudExportFailed(String error) {
     return 'iCloud Drive のエクスポートに失敗しました: $error';
-  }
-
-  @override
-  String profilePickBackupFailed(String error) {
-    return 'バックアップ パッケージを選択できませんでした: $error';
-  }
-
-  @override
-  String get profilePickBackupCancelled => 'バックアップの選択がキャンセルされました。';
-
-  @override
-  String get profileRestoreBackupTitle => 'このバックアップから復元しますか?';
-
-  @override
-  String profileRestoreBackupMessage(String name) {
-    return '$name からトレーニング プラン、トレーニング記録、エクササイズ ライブラリを復元します。まず安全スナップショットを作成します。';
-  }
-
-  @override
-  String profileRecentRestoreFailed(String error) {
-    return '最近の復元に失敗しました: $error';
-  }
-
-  @override
-  String profilePickICloudBackupFailed(String error) {
-    return 'iCloud Drive バックアップを選択できませんでした: $error';
-  }
-
-  @override
-  String get profilePickICloudBackupCancelled => 'iCloud Drive バックアップの選択がキャンセルされました。';
-
-  @override
-  String get profileRestoreICloudTitle => 'iCloud Driveから復元しますか？';
-
-  @override
-  String get profileRestoringICloud => 'iCloud Drive からバックアップを復元しています...';
-
-  @override
-  String get profileICloudRestoreComplete => 'iCloudドライブの復元が完了しました';
-
-  @override
-  String profileRecentICloudRestore(String name) {
-    return '最近 iCloud Drive から復元されました: $name';
   }
 
   @override
@@ -1098,9 +658,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get profileConfigureServerFirst => '最初にサーバーのバックアップ アドレスを構成します。';
-
-  @override
-  String get profileConfigureServerSyncFirst => '最初にサーバー同期アドレスを構成します。';
 
   @override
   String profileServerSyncFailed(String error) {
@@ -1119,65 +676,12 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get profileServerBackupFound => 'サーバーのバックアップが見つかりました';
-
-  @override
-  String get profileServerBackupFoundMessage =>
-      'このデバイスにはまだローカル トレーニング データがありません。サーバーのバックアップが利用可能です。このデバイスに復元しますか?まずローカルの安全スナップショットを作成します。';
-
-  @override
-  String get profileRestoreToDevice => 'このデバイスに復元';
-
-  @override
-  String get profileNormalSyncFailed => '通常の同期に失敗しました';
-
-  @override
   String profileNormalSyncFailedMessage(String error) {
     return '通常の同期に失敗しました: $error\n\nサーバーのバックアップからこのデバイスを復元してみてください。まずローカルの安全スナップショットを作成します。';
   }
 
   @override
-  String get profileRestoreFromBackup => 'バックアップから復元する';
-
-  @override
-  String profileServerAvailable(int version, int events) {
-    return 'サーバー同期が利用可能です。';
-  }
-
-  @override
-  String profileServerTestFailed(String error) {
-    return 'サーバー接続テストが失敗しました: $error';
-  }
-
-  @override
-  String get profileDiagnosticsCopied => 'サーバー同期診断がコピーされました。';
-
-  @override
-  String get profileDiagnosticsFallbackCopied => '診断情報を完全に取得できなかったため、基本的なエラー情報をコピーしました。';
-
-  @override
   String get profileRestoreComplete => '復元が完了しました';
-
-  @override
-  String profileRestoreSummary(int count, String snapshot) {
-    return '$count ファイルを復元しました。\n安全スナップショット: $snapshot\n\nページデータがリロードされました。';
-  }
-
-  @override
-  String get profileAcknowledged => 'わかりました';
-
-  @override
-  String profileRestoreFailed(String error) {
-    return '復元に失敗しました: $error';
-  }
-
-  @override
-  String get profileServerRestoreComplete => 'サーバーの復元が完了しました';
-
-  @override
-  String profileServerSnapshotRestoreFailed(String error) {
-    return 'サーバースナップショットの復元に失敗しました: $error';
-  }
 
   @override
   String get profileDatabasePreparing => 'データベースは復元されたばかりで、接続の準備中です。しばらくしてからもう一度お試しください。';
@@ -1219,22 +723,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get workoutActivityElapsed => '項目の所要時間';
 
   @override
-  String get workoutDurationSeconds => '継続時間 s';
-
-  @override
   String get workoutSavedLocal => 'ワークアウトをローカルに保存しました。';
 
   @override
   String workoutCompletedMixedSummary(int exercises, int sets, int freeRecords) {
     return '$exercises種目 · $setsセット · フリー項目$freeRecords件を完了';
-  }
-
-  @override
-  String get homeFreeRecords => 'フリー項目';
-
-  @override
-  String homeSessionRecordCount(int sets, int freeRecords) {
-    return '$setsセット · フリー項目$freeRecords件';
   }
 
   @override
@@ -1246,27 +739,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsTitle => '設定';
 
   @override
-  String get settingsDescription => '外観、言語、Yoursについて';
-
-  @override
   String get appearanceTitle => '外観';
-
-  @override
-  String get themeTitle => 'テーマ';
 
   @override
   String get themeLight => 'ライト';
 
   @override
   String get themeDark => 'ダーク';
-
-  @override
-  String get languageDescription => 'Yoursで使用する言語を選択';
-
-  @override
-  String settingsCurrentValue(String value) {
-    return '現在: $value';
-  }
 
   @override
   String get errorBackupMissing => 'バックアップパッケージが存在しません。';
@@ -1334,34 +813,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'これはYoursのバックアップパッケージです。iCloud Drive、ファイル、または別の場所に保存し、必要なときにファイルから復元できます。';
 
   @override
-  String get exerciseExampleName => '例: ベンチプレス';
-
-  @override
-  String get exerciseExampleCategory => '例: 胸部';
-
-  @override
-  String get exerciseExampleEquipment => '例: バーベル';
-
-  @override
   String get yoursVaultName => 'Yours Vault';
-
-  @override
-  String get workoutRestHint =>
-      'タイマーが終了するとここで一時停止します。スワイプするとセットのプレビューのみが表示されます。レコードの書き込みや取り消しは行いません。';
-
-  @override
-  String profileServerDetail(String backup, int events, int cursor) {
-    return '$backup、$events イベント、カーソル $cursor';
-  }
-
-  @override
-  String get exerciseCopyAsCustom => 'カスタム種目として複製';
-
-  @override
-  String get exerciseCopyTitle => '内蔵種目を複製';
-
-  @override
-  String get exerciseSaveCustomCopy => 'カスタム種目として保存';
 
   @override
   String get privacyPolicy => 'プライバシーポリシー';
@@ -1457,38 +909,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get commonRetry => '再試行';
 
   @override
-  String get workoutStatusDone => '完了';
-
-  @override
-  String get workoutStatusCurrent => '次のセット';
-
-  @override
-  String get workoutStatusUpcoming => 'あとで';
-
-  @override
-  String workoutActionProgress(int current, int total) {
-    return '種目 $current/$total';
-  }
-
-  @override
-  String workoutRestShort(String time) {
-    return '休憩 $time';
-  }
-
-  @override
-  String workoutRestPlanned(String time) {
-    return '休憩 · 予定 $time';
-  }
-
-  @override
-  String get workoutRestReadyHint => '休憩中・いつでも開始できます';
-
-  @override
-  String workoutRestOvertime(String time) {
-    return '再開 +$time';
-  }
-
-  @override
   String get workoutRestSkipShort => 'スキップ';
 
   @override
@@ -1496,9 +916,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get workoutMoreRest15 => '休憩を15秒延長';
-
-  @override
-  String get workoutRestSkipped => '休憩をスキップしました';
 
   @override
   String get workoutRestDoneToast => '休憩終了・次のセットへ';
@@ -1524,22 +941,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String workoutSetUpdated(int set) {
     return '第$setセットを更新しました';
-  }
-
-  @override
-  String get workoutSkipAheadAction => '前を飛ばして完了';
-
-  @override
-  String get workoutSkipAheadConfirm => 'もう一度タップして確定';
-
-  @override
-  String workoutSkipAheadWarning(String exercise, int set) {
-    return '$exercise 第$setセット未完了・戻る';
-  }
-
-  @override
-  String workoutBackToExpected(String exercise, int set) {
-    return '次の組へ戻る：$exercise 第$setセット';
   }
 
   @override
@@ -1712,7 +1113,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dataBackupAndroidPlaintextNote =>
-      'バックアップは暗号化されていません。公開しないでください。Documents/Yours/backups に保存されます。';
+      'バックアップは暗号化されていません。公開しないでください。Documents/有思/backups に保存されます。';
 
   @override
   String get dataRestoreFromBackup => 'バックアップから復元';

@@ -34,7 +34,6 @@ class YoursProfileCompanionCard extends StatelessWidget {
 
     return YoursSurfaceCard(
       key: const ValueKey('profile-companion-card'),
-      shadow: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -117,10 +116,13 @@ class YoursProfileVolumeCard extends StatelessWidget {
     final glass = context.yoursGlass;
     final l10n = context.l10n;
     final labels = [
-      l10n.profileRangeDay,
-      l10n.profileRangeWeek,
-      l10n.profileRangeMonth,
-      l10n.profileRangeYear,
+      for (final r in VolumeRange.values)
+        switch (r) {
+          VolumeRange.day => l10n.profileRangeDay,
+          VolumeRange.week => l10n.profileRangeWeek,
+          VolumeRange.month => l10n.profileRangeMonth,
+          VolumeRange.year => l10n.profileRangeYear,
+        },
     ];
     final numberStyle = TextStyle(
       fontFamily: 'RobotoCondensed',
@@ -133,7 +135,6 @@ class YoursProfileVolumeCard extends StatelessWidget {
 
     return YoursSurfaceCard(
       key: const ValueKey('profile-volume-card'),
-      shadow: true,
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
       child: Column(
         children: [
@@ -161,7 +162,7 @@ class YoursProfileVolumeCard extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 6),
                   child: Text(
-                    'kg',
+                    l10n.workoutUnitKg,
                     style: TextStyle(
                       fontFamily: 'RobotoCondensed',
                       fontSize: 20,

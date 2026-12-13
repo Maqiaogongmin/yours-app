@@ -31,8 +31,6 @@ class GlassTabsStyle {
     this.highlightBorder,
     this.heldScale = 1.16,
     this.movingScale = 1.07,
-    this.rimBand,
-    this.rimStrength = 4.5,
   });
 
   factory GlassTabsStyle.bar(YoursPalette palette, YoursGlass glass) {
@@ -46,9 +44,8 @@ class GlassTabsStyle {
       unselectedColor: palette.muted,
       rimColor: glass.rim,
       edgeColor: glass.edge,
-      chromaticLeft: palette.accent,
-      chromaticRight: const Color(0xFF5A96FF),
-      rimStrength: 6.0,
+      chromaticLeft: glass.chromaticLeft,
+      chromaticRight: glass.chromaticRight,
     );
   }
 
@@ -69,9 +66,8 @@ class GlassTabsStyle {
       unselectedColor: palette.muted,
       rimColor: glass.rim,
       edgeColor: glass.edge,
-      chromaticLeft: palette.accent,
-      chromaticRight: const Color(0xFF5A96FF),
-      rimStrength: 4.5,
+      chromaticLeft: glass.chromaticLeft,
+      chromaticRight: glass.chromaticRight,
     );
   }
 
@@ -88,8 +84,6 @@ class GlassTabsStyle {
   final Color chromaticRight;
   final double heldScale;
   final double movingScale;
-  final double? rimBand;
-  final double rimStrength;
 }
 
 /// Interactive pill/bar tab switcher with a spring-driven magnifying glass lens.

@@ -102,15 +102,11 @@ class LocalGymSessionController extends ChangeNotifier
     _sessionId = null;
     _restFromLogId = null;
     _restOriginalSavedSeconds = null;
-    _restNextExerciseIndex = null;
-    _restNextSetIndex = null;
     _flatCache = null;
     _expectedFlat = null;
   }
 
   static final LocalGymSessionController instance = LocalGymSessionController._();
-
-  static const int defaultSetsPerExercise = 3;
 
   @override
   LocalTrainingRepository get _repository => LocalTrainingRepository(
@@ -168,10 +164,6 @@ class LocalGymSessionController extends ChangeNotifier
   @override
   late int? _restOriginalSavedSeconds;
   @override
-  late int? _restNextExerciseIndex;
-  @override
-  late int? _restNextSetIndex;
-  @override
   late List<GymSetRef>? _flatCache;
   @override
   late int? _expectedFlat;
@@ -218,14 +210,6 @@ class LocalGymSessionController extends ChangeNotifier
       return Duration.zero;
     }
     final d = end.difference(DateTime.now());
-    return d.isNegative ? Duration.zero : d;
-  }
-
-  Duration get restOvertime {
-    if (!isResting) {
-      return Duration.zero;
-    }
-    final d = restElapsed - Duration(seconds: _restPlannedSeconds);
     return d.isNegative ? Duration.zero : d;
   }
 

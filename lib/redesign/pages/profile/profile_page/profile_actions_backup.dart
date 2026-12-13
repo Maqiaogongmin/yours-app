@@ -14,11 +14,7 @@ extension _ProfilePageBackupActions on _ProfilePageActions {
         return;
       }
       setState(() {
-        state._latestBackup = result.file;
         state._latestBackupUpdatedAt = result.createdAt;
-        state._iCloudActivity = YoursDataManagementActivity.recentBackupExport(
-          fileName(result.file.path),
-        );
       });
       state._publishDataManagementSnapshot();
       await state._loadPendingSyncCount();
@@ -70,9 +66,6 @@ extension _ProfilePageBackupActions on _ProfilePageActions {
         return;
       }
       setState(() {
-        state._iCloudActivity = YoursDataManagementActivity.recentBackupExportFailed(
-          _dataManagementError(error),
-        );
         state._backupOutcome = state._nextOutcome(
           _sanitizeOutcomeMessage(
             state.context.l10n.profileBackupFailed(
@@ -106,9 +99,6 @@ extension _ProfilePageBackupActions on _ProfilePageActions {
       }
       setState(() {
         state._latestICloudExportedAt = result.exportedAt;
-        state._iCloudActivity = YoursDataManagementActivity.recentBackupExport(
-          _dataManagementDateText(result.exportedAt),
-        );
         state._backupOutcome = state._nextOutcome(
           state.context.l10n.profileBackupExportedICloud(fileName(result.path)),
         );
@@ -120,9 +110,6 @@ extension _ProfilePageBackupActions on _ProfilePageActions {
       }
       final detail = localizedErrorDetail(state.context, error);
       setState(() {
-        state._iCloudActivity = YoursDataManagementActivity.recentBackupExportFailed(
-          _dataManagementError(error),
-        );
         state._backupOutcome = state._nextOutcome(
           _sanitizeOutcomeMessage(state.context.l10n.profileICloudExportFailed(detail)),
           tone: YoursOutcomeTone.danger,
@@ -156,31 +143,13 @@ extension _ProfilePageBackupActions on _ProfilePageActions {
       if (!state.mounted) {
         return result;
       }
-      setState(() => state._latestBackup = result.source);
       await state._loadLatestBackup();
       RedesignDataRefresh.instance.notifyRestored();
       await state._loadPendingSyncCount();
       if (state.mounted) {
-        if (fromICloud) {
-          setState(() {
-            state._iCloudActivity = YoursDataManagementActivity.recentICloudRestore(
-              fileName(result.source.path),
-            );
-          });
-        }
         state._publishDataManagementSnapshot();
       }
       return result;
-    } on Object catch (error) {
-      if (state.mounted && fromICloud) {
-        setState(() {
-          state._iCloudActivity = YoursDataManagementActivity.recentRestoreFailed(
-            _dataManagementError(error),
-          );
-        });
-        state._publishDataManagementSnapshot();
-      }
-      rethrow;
     } finally {
       if (state.mounted) {
         setState(() => state._busy = false);

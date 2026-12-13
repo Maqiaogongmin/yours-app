@@ -67,7 +67,7 @@ void main() {
     expect(session.setIndex, 2);
     expect(session.getSavedDataForCurrentSet()?.reps, 6);
 
-    await session.finishSession(note: '恢复后手动结束', markIncomplete: true);
+    await session.finishSession(note: '恢复后手动结束');
   });
 
   test('local gym session keeps notes per set and returns across exercise boundary', () async {
@@ -252,7 +252,7 @@ void main() {
     final session = LocalGymSessionController.instance;
     await session.startOrResume(savedPlan, day);
     await session.saveSet(weight: 80, reps: 8, restSeconds: 0);
-    await session.finishSessionLocal(note: '状态不佳，收工。', markIncomplete: true);
+    await session.finishSessionLocal(note: '状态不佳，收工。');
 
     final sessions = await repository.getWorkoutSessionsForDate(DateTime.now());
     expect(sessions.single.note, '状态不佳，收工。');
@@ -389,7 +389,7 @@ void main() {
     expect(resumable.actions.single.targetWeight, 45);
     expect(resumable.actions.single.targetRestSeconds, 120);
 
-    await session.finishSessionLocal(note: '测试结束', markIncomplete: true);
+    await session.finishSessionLocal(note: '测试结束');
   });
 
   test('free record plan targets persist through actions json', () async {
@@ -660,7 +660,7 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 1100));
     expect(tickCount, greaterThan(afterUndoNotifications));
 
-    await session.finishSessionLocal(note: '测试结束', markIncomplete: true);
+    await session.finishSessionLocal(note: '测试结束');
   });
 
   test('deck flatSets invalidates on replacement and skips do not finish early', () async {
@@ -712,7 +712,7 @@ void main() {
     expect(session.flatSets, hasLength(2));
     await session.saveSet(weight: 22, reps: 10, restSeconds: 0);
     expect(session.isFinished, isTrue);
-    await session.finishSessionLocal(note: '清理', markIncomplete: false);
+    await session.finishSessionLocal(note: '清理');
   });
 
   test('updating completed set skips rest and keeps expectedFlat intact', () async {
@@ -757,7 +757,7 @@ void main() {
     expect(session.flatIndex, 0);
     expect(session.cardDataFor(0).weightText, '105');
 
-    await session.finishSessionLocal(note: '清理', markIncomplete: true);
+    await session.finishSessionLocal(note: '清理');
   });
 
   test('adjustRest clamps lower bound and skipRest persists actual rest with sync event', () async {
@@ -816,7 +816,7 @@ void main() {
             .get();
     expect(updates, hasLength(1));
 
-    await session.finishSessionLocal(note: '清理', markIncomplete: true);
+    await session.finishSessionLocal(note: '清理');
   });
 
   test('rest overtime ticks clockTick while notifying structure listeners only once', () async {
@@ -863,6 +863,58 @@ void main() {
     expect(structureNotifies, 1);
     expect(clockTicks, greaterThanOrEqualTo(2));
 
-    await session.finishSessionLocal(note: '清理', markIncomplete: true);
+    await session.finishSessionLocal(note: '清理');
+  });
+
+  test('updating a completed set keeps prior log and releases saving on insert failure', () async {
+    await locator.reset();
+    final db = LocalTrainingDatabase.inMemory(NativeDatabase.memory());
+    locator.registerSingleton<LocalTrainingDatabase>(db);
+    addTearDown(() async {
+      await locator.reset();
+      await db.close();
+    });
+
+    final repository = LocalTrainingRepository(db);
+    final plan = LocalTrainingPlanModel(name: '事务测试', totalWeeks: 1, daysPerWeek: 1);
+    plan.days['1-1'] = LocalTrainingDayModel(
+      week: 1,
+      day: 1,
+      name: 'D1',
+      actions: [
+        LocalTrainingActionModel(name: '卧推', targetSets: 2, targetReps: 8, targetRestSeconds: 0),
+      ],
+    );
+    await repository.savePlan(plan);
+    final savedPlan = (await repository.getPlans()).single;
+    final day = savedPlan.days.values.single;
+    final session = LocalGymSessionController.instance;
+    await session.startOrResume(savedPlan, day);
+
+    await session.saveSet(weight: 60, reps: 8, restSeconds: 0);
+    expect(session.jumpToFlat(0), isTrue);
+
+    await db.customStatement('''
+      CREATE TRIGGER fail_workout_log_insert
+      BEFORE INSERT ON local_workout_logs
+      BEGIN
+        SELECT RAISE(ABORT, 'simulated insert failure');
+      END;
+    ''');
+
+    await expectLater(
+      session.saveSet(weight: 70, reps: 6, restSeconds: 0),
+      throwsA(anything),
+    );
+    expect(session.isSaving, isFalse);
+
+    final logsAfterFailure = await db.select(db.localWorkoutLogs).get();
+    expect(logsAfterFailure.length, 1);
+    expect(logsAfterFailure.single.actualWeight, 60);
+    expect(logsAfterFailure.single.actualReps, 8);
+    expect(session.getSavedDataForCurrentSet()?.weight, 60);
+
+    await db.customStatement('DROP TRIGGER fail_workout_log_insert;');
+    await session.finishSessionLocal(note: '清理');
   });
 }

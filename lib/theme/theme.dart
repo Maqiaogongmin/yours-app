@@ -1,6 +1,5 @@
 import 'package:flex_color_scheme/flex_color_scheme.dart';
 import 'package:flutter/material.dart';
-import 'package:table_calendar/table_calendar.dart';
 import 'package:yours/redesign/design_system/weather/weather_palette.dart';
 import 'package:yours/redesign/design_system/yours_glass.dart';
 import 'package:yours/redesign/theme/redesign_theme.dart';
@@ -311,33 +310,5 @@ ThemeData _withYoursVisualSystem(ThemeData base, YoursPalette palette) {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
     ),
-  );
-}
-
-CalendarStyle getYoursCalendarStyle(ThemeData theme) {
-  return CalendarStyle(
-    outsideDaysVisible: false,
-    todayDecoration: const BoxDecoration(
-      color: Colors.amber,
-      shape: BoxShape.circle,
-    ),
-    markerDecoration: BoxDecoration(
-      color: theme.textTheme.headlineLarge?.color,
-      shape: BoxShape.circle,
-    ),
-    selectedDecoration: const BoxDecoration(
-      color: yoursSecondaryColor,
-      shape: BoxShape.circle,
-    ),
-    rangeStartDecoration: const BoxDecoration(
-      color: yoursSecondaryColor,
-      shape: BoxShape.circle,
-    ),
-    rangeEndDecoration: const BoxDecoration(
-      color: yoursSecondaryColor,
-      shape: BoxShape.circle,
-    ),
-    rangeHighlightColor: yoursSecondaryColorLight,
-    weekendTextStyle: const TextStyle(color: yoursSecondaryColor),
   );
 }

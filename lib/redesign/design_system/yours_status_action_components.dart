@@ -21,7 +21,6 @@ class YoursAsyncStatusPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return YoursSurfaceCard(
-      shadow: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

@@ -298,7 +298,6 @@ extension _LocalGymSessionActions on _LocalGymModePageState {
                           session: _session,
                           deck: _deck,
                           activeExerciseIndex: nearestRef.exerciseIndex,
-                          nearestIndex: nearest,
                           totalSets: total,
                           statusColorFor: (st) => _statusColorFor(context, st),
                           onScrubDrag: (nextPos) {

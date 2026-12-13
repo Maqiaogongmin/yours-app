@@ -51,7 +51,7 @@ class _SharePosterView extends StatelessWidget {
       decoration: BoxDecoration(color: palette.bg),
       child: background,
     );
-    final radius = BorderRadius.circular(18);
+    final radius = BorderRadius.circular(kPosterRadius);
     final hasPhoto =
         kind == PosterKind.photo && photoPath != null && photoPath!.isNotEmpty;
 
@@ -85,13 +85,12 @@ class _SharePosterView extends StatelessWidget {
                 return const SizedBox.shrink();
               }
               return Positioned(
-                left: 14,
-                top: 14,
+                left: kPosterInset,
+                top: kPosterInset,
                 child: FadeTransition(
                   opacity: backdropFade,
                   child: _RemovableElementTap(
                     elementKey: elementKeys[PosterElement.brand]!,
-                    interactive: true,
                     justRestored: recentlyRestored == PosterElement.brand,
                     semanticLabel: l10n.sharePosterBrand,
                     hideHint: l10n.sharePosterHideElement,
@@ -146,7 +145,7 @@ class _SharePosterView extends StatelessWidget {
           Positioned.fill(
             child: YoursWorkoutSheenOverlay(
               triggerId: glintToken,
-              radius: 18,
+              radius: kPosterRadius,
               duration: const Duration(milliseconds: 900),
             ),
           ),
@@ -158,8 +157,8 @@ class _SharePosterView extends StatelessWidget {
                   return const SizedBox.shrink();
                 }
                 return Positioned(
-                  right: 14,
-                  top: 14,
+                  right: kPosterInset,
+                  top: kPosterInset,
                   child: _RepickPhotoButton(onPressed: onPickPhoto),
                 );
               },
@@ -217,7 +216,7 @@ class _TransformedPosterSlot extends StatelessWidget {
     final dx = slot.dx * s * (1 - 0.7 * zoomE) * baseScale;
     final dy = slot.dy * s * (1 - 0.5 * zoomE) * baseScale;
     final rotRad = slot.rotDeg * s * (1 - 0.6 * zoomE) * math.pi / 180;
-    final zoomScale = isFront ? ui.lerpDouble(1.0, 1.06, zoomE)! : 1.0;
+    final zoomScale = isFront ? ui.lerpDouble(1.0, kPosterZoomScale, zoomE)! : 1.0;
     final totalScale = baseScale * zoomScale * (isFront ? snapScale : 1.0);
 
     final settleFactor = zoomingIn ? (1 - zoomE) : (1 - zoomCtrlValue);

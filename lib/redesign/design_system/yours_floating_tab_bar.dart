@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:yours/redesign/design_system/yours_design_tokens.dart';
 import 'package:yours/redesign/design_system/yours_glass.dart';
 import 'package:yours/redesign/design_system/yours_glass_tabs.dart';
-import 'package:yours/redesign/design_system/yours_home_day_card.dart';
 import 'package:yours/redesign/theme/redesign_theme.dart';
 
 /// Floating Liquid Glass bottom navigation bar backed by [GlassTabs].
@@ -32,6 +31,7 @@ class YoursFloatingTabBar extends StatelessWidget {
   final bool showScrim;
 
   static const double barHeight = 62;
+  static const double barRadius = barHeight / 2;
 
   static ({double side, double bottomGap}) _insets(MediaQueryData mq) {
     final side = math.max(
@@ -55,7 +55,7 @@ class YoursFloatingTabBar extends StatelessWidget {
   }
 
   static double contentBottomPadding(BuildContext context) =>
-      barHeight + 28 + context.shellBottomInset;
+      context.shellBottomInset + 20;
 
   @override
   Widget build(BuildContext context) {
@@ -161,7 +161,7 @@ class _GlassBarSurface extends StatelessWidget {
 
   final Widget child;
 
-  static const double _radius = 31;
+  static const double _radius = YoursFloatingTabBar.barRadius;
 
   @override
   Widget build(BuildContext context) {

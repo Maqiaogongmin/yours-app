@@ -92,7 +92,6 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
       widget.repository ?? LocalTrainingRepository(locator<LocalTrainingDatabase>());
   LocalSyncQueueRepository get _syncQueue =>
       LocalSyncQueueRepository(locator<LocalTrainingDatabase>());
-  File? _latestBackup;
   DateTime? _latestBackupUpdatedAt;
   DateTime? _latestICloudExportedAt;
   ServerBackupSettings _serverBackupSettings = const ServerBackupSettings(
@@ -100,10 +99,8 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
     apiToken: '',
   );
   int? _pendingSyncCount;
-  Directory? _latestVaultDirectory;
   DateTime? _latestVaultExportedAt;
   ICloudDriveStatus? _iCloudStatus;
-  YoursDataManagementActivity? _iCloudActivity;
   ServerSyncStatus? _serverSyncStatus;
   YoursDataManagementError? _serverStatusError;
   DataActionOutcome? _backupOutcome;
@@ -340,14 +337,11 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
 
   YoursDataManagementSnapshot _currentDataManagementSnapshot() {
     return YoursDataManagementSnapshot(
-      latestBackupName: _latestBackup == null ? null : _actions.fileName(_latestBackup!.path),
       latestBackupUpdatedAt: _latestBackupUpdatedAt,
       latestICloudExportedAt: _latestICloudExportedAt,
-      latestVaultPath: _latestVaultDirectory?.path,
       latestVaultExportedAt: _latestVaultExportedAt,
       serverConfigured: _serverBackupSettings.isConfigured,
       iCloudStatus: _iCloudStatus,
-      iCloudActivity: _iCloudActivity,
       serverSyncStatus: _serverSyncStatus,
       serverStatusError: _serverStatusError,
       pendingSyncCount: _pendingSyncCount,
@@ -392,7 +386,6 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
         return;
       }
       setState(() {
-        _latestBackup = latest;
         _latestBackupUpdatedAt = updatedAt;
       });
       _publishDataManagementSnapshot();
@@ -435,7 +428,6 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
         return;
       }
       setState(() {
-        _latestVaultDirectory = directory;
         _latestVaultExportedAt = exportedAt;
       });
       _publishDataManagementSnapshot();
@@ -504,7 +496,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // ── Section Title ─────────────────────────────────────────
-          _SectionHeader(title: context.l10n.profileTitle),
+          YoursPageHeader(title: context.l10n.profileTitle),
 
           YoursProfileCompanionCard(
             days: _displayDays,

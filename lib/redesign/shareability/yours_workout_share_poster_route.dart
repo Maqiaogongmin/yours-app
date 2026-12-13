@@ -41,7 +41,7 @@ WeatherLedge? _computePosterWeatherLedge(
     left: topLeft.dx,
     right: topLeft.dx + size.width,
     top: topLeft.dy,
-    radius: math.min(18.0, size.height / 2),
+    radius: math.min(kPosterRadius, size.height / 2),
   );
 }
 
@@ -153,8 +153,8 @@ Future<void> openWorkoutSharePoster({
 }) async {
   final month = DateTime(date.year, date.month);
   final dayKey = DateTime(date.year, date.month, date.day);
-  final records = await repository.getDailyRecordsForMonth(month);
-  final dailyRecord = record ?? records[dayKey];
+  final dailyRecord =
+      record ?? (await repository.getDailyRecordsForMonth(month))[dayKey];
   if (!context.mounted || dailyRecord == null) {
     return;
   }
@@ -189,7 +189,8 @@ Future<Uint8List> _defaultExportPosterBytes(
   if (boundary == null || boundary.size.isEmpty) {
     throw StateError(renderFailed);
   }
-  final image = await boundary.toImage(pixelRatio: 1080 / boundary.size.width);
+  final image =
+      await boundary.toImage(pixelRatio: kPosterExportWidth / boundary.size.width);
   try {
     final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
     if (byteData == null) {

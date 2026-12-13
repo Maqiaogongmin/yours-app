@@ -62,7 +62,7 @@ class _LogEditCard extends StatelessWidget {
               _compactNumberField(
                 context,
                 controller: draft._restCtrl,
-                suffixText: 's',
+                suffixText: context.l10n.workoutUnitSeconds,
                 hintText: context.l10n.workoutRest,
                 width: 68,
               ),

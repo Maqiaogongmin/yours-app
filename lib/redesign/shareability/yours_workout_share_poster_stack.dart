@@ -120,7 +120,7 @@ class _PosterStackState extends State<_PosterStack> with TickerProviderStateMixi
       widget.routeAnim.addStatusListener(_onRouteStatusChanged);
     }
     _frontNotifier.value = widget.frontIndex;
-    _scaleNotifier.value = _baseScale * (widget.isZoomed ? 1.06 : 1.0);
+    _scaleNotifier.value = _baseScale * (widget.isZoomed ? kPosterZoomScale : 1.0);
     if (oldWidget.frontIndex != widget.frontIndex && !_dragging) {
       _animateToTarget(widget.frontIndex);
     }
@@ -246,12 +246,10 @@ class _PosterStackState extends State<_PosterStack> with TickerProviderStateMixi
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final fitW = (constraints.maxWidth - 50) / kPosterWidth;
-        final fitH = (constraints.maxHeight - 24) / kPosterHeight;
-        final baseScale = math.min(1.0, math.min(fitW, fitH)).clamp(0.45, 1.0);
+        final baseScale = computePosterBaseScale(constraints.biggest);
         if (_baseScale != baseScale) {
           _baseScale = baseScale;
-          _scaleNotifier.value = _baseScale * (widget.isZoomed ? 1.06 : 1.0);
+          _scaleNotifier.value = _baseScale * (widget.isZoomed ? kPosterZoomScale : 1.0);
         }
 
         final cachedPosters = List<Widget>.generate(count, (i) {
@@ -261,7 +259,7 @@ class _PosterStackState extends State<_PosterStack> with TickerProviderStateMixi
             key: _boundaryKeys[kind],
             child: DecoratedBox(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(kPosterRadius),
                 boxShadow: _posterSlotShadows(palette),
               ),
               child: _SharePosterView(

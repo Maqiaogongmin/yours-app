@@ -10,21 +10,11 @@
   "commonEdit": "Edit",
   "commonSave": "Save",
   "commonAdd": "Add",
-  "commonClose": "Close",
   "commonRestore": "Restore",
-  "commonSettings": "Settings",
-  "commonTest": "Test",
-  "commonSyncNow": "Sync Now",
-  "commonPendingSync": "Pending",
-  "commonSynced": "Synced",
   "commonUnknownError": "Unknown error",
   "language": "Language",
   "languageSystem": "System",
-  "languageChinese": "简体中文",
-  "languageEnglish": "English",
   "aboutYours": "About Yours",
-  "officialWebsite": "Website",
-  "githubRepository": "GitHub Repository",
   "planTitle": "Training Plans",
   "planCreate": "New",
   "planNewName": "New Training Plan",
@@ -34,7 +24,6 @@
   "planRestoreActive": "Restore",
   "planNoActive": "No training plans yet.",
   "planNoArchived": "No archived training plans.",
-  "planNone": "No training plans",
   "planCount": "{count} plans · Local first",
   "@planCount": {
     "placeholders": {
@@ -43,9 +32,6 @@
       }
     }
   },
-  "planSwipeHint": "Swipe left to edit or delete a plan",
-  "planScheduleReady": "Schedule complete",
-  "planScheduleIncomplete": "Schedule incomplete",
   "planDeleteTitle": "Delete Training Plan",
   "planDeleteMessage": "Delete “{name}”? This change takes effect locally first and will be added to the sync queue.",
   "@planDeleteMessage": {
@@ -163,27 +149,16 @@
   "workoutEnd": "End Workout",
   "workoutTimer": "Workout Timer",
   "workoutSummary": "Workout Summary",
-  "workoutDefaultDay": "Default Training Day",
   "workoutElapsed": "Time",
-  "workoutExercise": "Exercise",
-  "workoutCurrentExercise": "Current Exercise",
   "workoutRestSeconds": "Rest s",
   "workoutRest": "Rest",
   "workoutWeight": "Weight",
   "workoutUnitKg": "kg",
   "workoutUnitSeconds": "s",
-  "workoutSaveSet": "Save Set and Continue",
   "workoutUndoSet": "Undo Current Set",
-  "workoutRestBetween": "Rest Between Sets",
-  "workoutNextSet": "Next Set",
-  "workoutSkipRest": "Skip Rest and Continue",
   "workoutComplete": "Workout Complete",
   "workoutFinishSave": "End and Save Workout",
-  "workoutOptional": "Optional",
   "workoutNote": "Note",
-  "workoutActionNote": "Action Note",
-  "workoutSpontaneousNote": "Set Note",
-  "workoutSpontaneousNoteHint": "Capture how this set felt; leave blank to keep the record empty",
   "workoutTrainingNote": "Workout Note",
   "workoutSavedBackup": "Workout saved and backed up automatically: {name}",
   "@workoutSavedBackup": {
@@ -202,8 +177,6 @@
     }
   },
   "workoutSetUndone": "Current set record undone",
-  "workoutFirstSet": "This is already the first set",
-  "workoutLastSet": "This is already the last set",
   "workoutTimerStartFailed": "Workout timer failed to start: {error}",
   "@workoutTimerStartFailed": {
     "placeholders": {
@@ -213,33 +186,7 @@
     }
   },
   "workoutNoActions": "This training plan has no exercises yet. Edit the plan and add exercises first.",
-  "workoutNextSummary": "Next: Workout Summary",
-  "workoutNextSetLabel": "Next set: {exercise} · Set {set}",
-  "@workoutNextSetLabel": {
-    "placeholders": {
-      "exercise": {
-        "type": "String"
-      },
-      "set": {
-        "type": "int"
-      }
-    }
-  },
-  "workoutUndoReturnLog": "Undo current set and return to logging",
-  "workoutCompletedSummary": "Completed {exercises} exercises · {sets} sets",
-  "@workoutCompletedSummary": {
-    "placeholders": {
-      "exercises": {
-        "type": "int"
-      },
-      "sets": {
-        "type": "int"
-      }
-    }
-  },
   "workoutUndoLastReturnLog": "Undo last set and return to logging",
-  "workoutNoteHint": "For example: RIR 2; rest 120s; rep range 6-8",
-  "homeTodayStatus": "Today",
   "homeMonthTitle": "{month}/{year}",
   "@homeMonthTitle": {
     "placeholders": {
@@ -252,32 +199,9 @@
     }
   },
   "homeWeekdays": "Mon,Tue,Wed,Thu,Fri,Sat,Sun",
-  "homeDateTitle": "{month}/{day} · {name}",
-  "@homeDateTitle": {
-    "placeholders": {
-      "month": {
-        "type": "int"
-      },
-      "day": {
-        "type": "int"
-      },
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "homeNoWorkout": "No workout",
-  "homeNoWorkoutRecord": "No workout record for this day",
-  "homeRecorded": "Recorded",
   "homeIncomplete": "Incomplete",
-  "homeTotalVolume": "Total volume kg",
-  "homeEffectiveSets": "Working sets",
-  "homeMinutes": "Minutes",
-  "homeEmptyRecordMessage": "No record for this day. Complete a workout to see volume, sets, duration, and notes here.",
   "homeDefaultRecordName": "Workout Record",
   "homeDefaultIncompleteRecordName": "Incomplete Workout",
-  "homeDefaultSavedNote": "This workout has been saved to the local database.",
-  "homeIncompleteWorkoutMarker": "Incomplete workout plan",
   "moodGreat": "Great",
   "moodGood": "Good",
   "moodMeh": "Okay",
@@ -289,17 +213,6 @@
   "homeMetricSetsUnit": "sets",
   "homeMetricItemsUnit": "items",
   "homeMetricMinutesUnit": "min",
-  "homeDateMonthWeekday": "{month} · {weekday}",
-  "@homeDateMonthWeekday": {
-    "placeholders": {
-      "month": {
-        "type": "int"
-      },
-      "weekday": {
-        "type": "String"
-      }
-    }
-  },
   "homeDateMonthDayWeekday": "{month}/{day} · {weekday}",
   "@homeDateMonthDayWeekday": {
     "placeholders": {
@@ -367,14 +280,6 @@
   },
   "homeSaving": "Saving...",
   "homeNoSetRecords": "No workout sets are available for this day.",
-  "homeSetCount": "{count} sets",
-  "@homeSetCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "homeRecordCount": "{count} set records",
   "@homeRecordCount": {
     "placeholders": {
@@ -394,28 +299,11 @@
   "homeSets": "Sets",
   "homeReps": "Reps",
   "homeWeightKg": "Weight kg",
-  "homeSetNote": "{exercise} · Set {setIndex}\n{note}",
-  "@homeSetNote": {
-    "placeholders": {
-      "exercise": {
-        "type": "String"
-      },
-      "setIndex": {
-        "type": "int"
-      },
-      "note": {
-        "type": "String"
-      }
-    }
-  },
   "homeDashboardSettings": "Dashboard Settings",
   "homeCalendar": "Calendar",
   "commonDone": "Done",
   "sharePosterCreate": "Create Poster",
-  "sharePosterTitle": "Create Poster",
-  "sharePosterSaveToPhotos": "Save to Photos",
   "sharePosterSaving": "Saving",
-  "sharePosterSavedToPhotos": "Saved to Photos",
   "sharePosterSaveFailed": "Save failed: {error}",
   "@sharePosterSaveFailed": {
     "placeholders": {
@@ -443,7 +331,6 @@
   "sharePosterBrand": "Yours Mark",
   "sharePosterBrandPill": "Yours",
   "sharePosterExercisesUnit": "ex",
-  "sharePosterPickPhoto": "Choose Photo",
   "sharePosterChangePhoto": "Change",
   "sharePosterSaveShort": "Save",
   "sharePosterDateLabel": "{weekday}, {month}/{day}/{year}",
@@ -467,8 +354,6 @@
   "sharePosterMoveTopRight": "Move to top-right",
   "sharePosterMoveBottomLeft": "Move to bottom-left",
   "sharePosterMoveBottomRight": "Move to bottom-right",
-  "sharePosterMoodHero": "Mood",
-  "sharePosterStats": "Stats",
   "sharePosterFreeRecord": "Free",
   "sharePosterBackSemantics": "Close share poster",
   "sharePosterSaveSemantics": "Save to Photos",
@@ -500,150 +385,22 @@
       }
     }
   },
-  "sharePosterPrevPoster": "Previous poster",
-  "sharePosterNextPoster": "Next poster",
   "exerciseLibrary": "Exercise Library",
   "profileTitle": "Profile",
   "dataManagement": "Data Management",
-  "dataManagementDescription": "Backup, Vault, and server sync",
-  "profileProcessingData": "Processing data...",
-  "profileAboutLinks": "Website and GitHub Repository",
-  "profileAboutLinksUpdate": "Website, GitHub Repository, and Updates",
-  "profileNewVersion": "New version {version}",
-  "@profileNewVersion": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "profileVaultPathPending": "Preparing path",
-  "profileVaultNotExported": "Not exported yet",
-  "profileLastVaultExport": "Last export: {date}",
-  "@profileLastVaultExport": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "profileExportVault": "Export Vault",
-  "profileImportInbox": "Import inbox",
-  "profileBackupDescription": "Create a backup, then save it to Files or another location",
   "profileBackupPlaintextWarning": "Backup files contain training data. Store them carefully and do not share them publicly.",
-  "profileBackupAndroidLocation": "Backup files contain training data. On Android, they are visible in Documents/有思/backups.",
-  "profileBackupNotCreated": "No backup yet",
-  "profileLastBackup": "Last backup: {date}",
-  "@profileLastBackup": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "profileLatestBackup": "Latest backup: {name}",
-  "@profileLatestBackup": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "profileCreateExport": "Create and Export",
-  "profileCreateBackup": "Create Backup",
-  "profileRestoreFromFile": "Restore from File",
-  "profileExportBackup": "Export Backup",
-  "profileRestoreFromICloud": "Restore from iCloud",
-  "profileCopyDiagnostics": "Copy Diagnostics",
-  "profileExportingVault": "Exporting Vault",
-  "profileNotCreated": "Not created",
-  "profileAvailable": "Available",
-  "profileFile": "File",
-  "profileReading": "Loading",
-  "profilePendingCount": "{count}",
-  "@profilePendingCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "profileConfigured": "Configured",
-  "profileNotConfigured": "Not configured",
-  "profileServerNotConfigured": "Server sync is not configured",
-  "profileServerConfiguredHint": "Server address is configured. Test the connection first.",
-  "profileServerConnectionFailed": "Connection failed: {error}",
-  "@profileServerConnectionFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "profileNoServerSnapshot": "No server snapshot",
-  "profileRecentSnapshot": "Latest snapshot: {date}",
-  "@profileRecentSnapshot": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "profileCheckingICloud": "Checking iCloud Drive status",
-  "profileICloudAvailable": "iCloud Drive is available.",
-  "profileICloudManualHint": "Use it for manual export and restore",
   "profileICloudSignedOut": "This device is not signed in to iCloud, or iCloud Drive is disabled.",
   "profileICloudContainerUnavailable": "No iCloud data directory is available. Check iCloud Drive and the App ID configuration.",
   "profileICloudUnsupported": "iCloud Drive is not supported on this platform.",
   "profileICloudUnknown": "iCloud Drive status is unknown.",
-  "profileToggleDark": "Switch to dark mode",
-  "profileToggleLight": "Switch to light mode",
-  "profileServer": "Server",
   "profileCheckUpdates": "Check for Updates",
-  "profileCheckingUpdates": "Checking...",
-  "profileUpToDate": "You are up to date",
-  "profileUpdateFailed": "Could not check for updates",
-  "profileAndroidUpdate": "Check for a new Android APK",
-  "profileNewVersionDownload": "Version {version} is available. Download it from the website.",
-  "@profileNewVersionDownload": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "profileServerSettings": "Server Backup Settings",
-  "profileServerAddress": "Yours backup server address",
-  "profileApiKeyOptional": "API key (optional)",
-  "profileApiKeyHint": "Leave blank to omit Authorization",
-  "profileClear": "Clear",
   "serverSync": "Server Sync",
-  "icloudDrive": "iCloud Drive",
-  "backupPackage": "Backup Package",
   "notCategorized": "Uncategorized",
-  "noDescription": "No description",
   "all": "All",
   "exerciseAdd": "Add Exercise",
-  "exerciseEdit": "Edit Exercise",
-  "exerciseSearchHint": "Search exercises, such as bench press or squat",
   "exerciseEmpty": "Your local exercise library is empty. Tap Add to create an exercise.",
-  "exerciseNoMatch": "No matching exercises. Try another category or clear the search.",
-  "exerciseLocalSubtitle": "Curated locally · Available offline",
   "exerciseName": "Name",
-  "exerciseCategoryOne": "Target Muscle",
-  "exerciseCategoryTwo": "Equipment",
   "exerciseDescription": "Description",
-  "exerciseSaveLocal": "Save to Local Exercise Library",
-  "exerciseNotFilled": "Not provided",
-  "profileOpenLinkFailed": "Could not open the link.",
-  "profileRecentVaultExport": "Last Vault export: {name}",
-  "@profileRecentVaultExport": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "profileVaultExportSummary": "Yours Vault exported: {plans} plans, {workouts} workout records, {exercises} exercises.",
   "@profileVaultExportSummary": {
     "placeholders": {
@@ -669,14 +426,6 @@
       },
       "exercises": {
         "type": "int"
-      }
-    }
-  },
-  "profileRecentVaultExportFailed": "Recent Vault export failed: {error}",
-  "@profileRecentVaultExportFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
       }
     }
   },
@@ -759,26 +508,10 @@
       }
     }
   },
-  "profileRecentBackupExport": "Last backup export: {name}",
-  "@profileRecentBackupExport": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "profileBackupExportedICloud": "Backup exported to iCloud Drive: {name}",
   "@profileBackupExportedICloud": {
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "profileRecentExportFailed": "Recent export failed: {error}",
-  "@profileRecentExportFailed": {
-    "placeholders": {
-      "error": {
         "type": "String"
       }
     }
@@ -791,56 +524,9 @@
       }
     }
   },
-  "profilePickBackupFailed": "Could not choose backup package: {error}",
-  "@profilePickBackupFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "profilePickBackupCancelled": "Backup selection canceled.",
-  "profileRestoreBackupTitle": "Restore from this backup?",
-  "profileRestoreBackupMessage": "Restore training plans, workout records, and the exercise library from {name}. Yours will create a safety snapshot first.",
-  "@profileRestoreBackupMessage": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "profileRecentRestoreFailed": "Recent restore failed: {error}",
-  "@profileRecentRestoreFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "profilePickICloudBackupFailed": "Could not choose an iCloud Drive backup: {error}",
-  "@profilePickICloudBackupFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "profilePickICloudBackupCancelled": "iCloud Drive backup selection canceled.",
-  "profileRestoreICloudTitle": "Restore from iCloud Drive?",
-  "profileRestoringICloud": "Restoring backup from iCloud Drive...",
-  "profileICloudRestoreComplete": "iCloud Drive restore complete",
-  "profileRecentICloudRestore": "Recently restored from iCloud Drive: {name}",
-  "@profileRecentICloudRestore": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "profileServerAddressSaved": "Server backup address saved.",
   "profileServerAddressCleared": "Server backup address cleared.",
   "profileConfigureServerFirst": "Configure the server backup address first.",
-  "profileConfigureServerSyncFirst": "Configure the server sync address first.",
   "profileServerSyncFailed": "Server sync failed: {error}",
   "@profileServerSyncFailed": {
     "placeholders": {
@@ -865,10 +551,6 @@
       }
     }
   },
-  "profileServerBackupFound": "Server backup found",
-  "profileServerBackupFoundMessage": "This device has no local training data yet. A server backup is available. Restore it to this device? Yours will create a local safety snapshot first.",
-  "profileRestoreToDevice": "Restore to this device",
-  "profileNormalSyncFailed": "Normal sync failed",
   "profileNormalSyncFailedMessage": "Normal sync failed: {error}\n\nYou can try restoring this device from the server backup. Yours will create a local safety snapshot first.",
   "@profileNormalSyncFailedMessage": {
     "placeholders": {
@@ -877,58 +559,7 @@
       }
     }
   },
-  "profileRestoreFromBackup": "Restore from backup",
-  "profileServerAvailable": "Server sync is available.",
-  "@profileServerAvailable": {
-    "placeholders": {
-      "version": {
-        "type": "int"
-      },
-      "events": {
-        "type": "int"
-      }
-    }
-  },
-  "profileServerTestFailed": "Server connection test failed: {error}",
-  "@profileServerTestFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "profileDiagnosticsCopied": "Server sync diagnostics copied.",
-  "profileDiagnosticsFallbackCopied": "Diagnostics were incomplete. Basic error info was copied.",
   "profileRestoreComplete": "Restore complete",
-  "profileRestoreSummary": "Restored {count} files.\nSafety snapshot: {snapshot}\n\nPage data has been reloaded.",
-  "@profileRestoreSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "snapshot": {
-        "type": "String"
-      }
-    }
-  },
-  "profileAcknowledged": "OK",
-  "profileRestoreFailed": "Restore failed: {error}",
-  "@profileRestoreFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "profileServerRestoreComplete": "Server restore complete",
-  "profileServerSnapshotRestoreFailed": "Server snapshot restore failed: {error}",
-  "@profileServerSnapshotRestoreFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "profileDatabasePreparing": "The database was just restored and is preparing its connection. Try again shortly.",
   "profileServerReturnedHtml": "The server returned a web page. Check that the address points to the Yours backup server.",
   "profileTargetServer": "target server",
@@ -951,7 +582,6 @@
   "workoutCompleteFreeRecord": "Complete Item",
   "workoutUndoFreeRecord": "Undo Item Record",
   "workoutActivityElapsed": "Item Time",
-  "workoutDurationSeconds": "Duration s",
   "workoutSavedLocal": "Workout saved locally.",
   "workoutCompletedMixedSummary": "Completed {exercises} exercises · {sets} sets · {freeRecords} free items",
   "@workoutCompletedMixedSummary": {
@@ -959,18 +589,6 @@
       "exercises": {
         "type": "int"
       },
-      "sets": {
-        "type": "int"
-      },
-      "freeRecords": {
-        "type": "int"
-      }
-    }
-  },
-  "homeFreeRecords": "Free Items",
-  "homeSessionRecordCount": "{sets} sets · {freeRecords} free items",
-  "@homeSessionRecordCount": {
-    "placeholders": {
       "sets": {
         "type": "int"
       },
@@ -988,20 +606,9 @@
     }
   },
   "settingsTitle": "Settings",
-  "settingsDescription": "Appearance, language, and About Yours",
   "appearanceTitle": "Appearance",
-  "themeTitle": "Theme",
   "themeLight": "Light",
   "themeDark": "Dark",
-  "languageDescription": "Choose the language used by Yours",
-  "settingsCurrentValue": "Current: {value}",
-  "@settingsCurrentValue": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
   "errorBackupMissing": "The backup package does not exist.",
   "errorBackupEmpty": "The server returned an empty backup package.",
   "errorInvalidBackup": "The selected file is not a valid Yours backup package.",
@@ -1039,28 +646,7 @@
   "backupShareTitle": "Export Yours Backup",
   "backupShareSubject": "Yours Backup",
   "backupShareText": "This is a Yours backup package. Save it to iCloud Drive, Files, or another location, then restore it from a file when needed.",
-  "exerciseExampleName": "Example: Bench Press",
-  "exerciseExampleCategory": "Example: Chest",
-  "exerciseExampleEquipment": "Example: Barbell",
   "yoursVaultName": "Yours Vault",
-  "workoutRestHint": "The timer will pause here when it ends. Swiping only previews sets; it will not write or undo records.",
-  "profileServerDetail": "{backup}, {events} events, cursor {cursor}",
-  "@profileServerDetail": {
-    "placeholders": {
-      "backup": {
-        "type": "String"
-      },
-      "events": {
-        "type": "int"
-      },
-      "cursor": {
-        "type": "int"
-      }
-    }
-  },
-  "exerciseCopyAsCustom": "Copy as Custom Exercise",
-  "exerciseCopyTitle": "Copy Built-in Exercise",
-  "exerciseSaveCustomCopy": "Save as Custom Exercise",
   "privacyPolicy": "Privacy Policy",
   "privacyConsentTitle": "Yours Privacy Policy",
   "privacyConsentMessage": "Yours uses a local-first data strategy. Workout data is stored on your device by default.",
@@ -1089,49 +675,9 @@
   "privacyConsentDecline": "Decline and Exit",
   "privacyInitializationFailed": "The app could not initialize. Try again.",
   "commonRetry": "Retry",
-  "workoutStatusDone": "Done",
-  "workoutStatusCurrent": "Up next",
-  "workoutStatusUpcoming": "Later",
-  "workoutActionProgress": "Exercise {current}/{total}",
-  "@workoutActionProgress": {
-    "placeholders": {
-      "current": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "workoutRestShort": "Rest {time}",
-  "@workoutRestShort": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "workoutRestPlanned": "Rest · {time}",
-  "@workoutRestPlanned": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "workoutRestReadyHint": "Resting · start anytime",
-  "workoutRestOvertime": "Ready +{time}",
-  "@workoutRestOvertime": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "workoutRestSkipShort": "Skip",
   "workoutLessRest15": "15s less rest",
   "workoutMoreRest15": "15s more rest",
-  "workoutRestSkipped": "Rest skipped",
   "workoutRestDoneToast": "Rest complete — next set",
   "workoutRestBubble": "Rest {time}",
   "@workoutRestBubble": {
@@ -1161,30 +707,6 @@
   "workoutSetUpdated": "Set {set} updated",
   "@workoutSetUpdated": {
     "placeholders": {
-      "set": {
-        "type": "int"
-      }
-    }
-  },
-  "workoutSkipAheadAction": "Skip ahead & complete",
-  "workoutSkipAheadConfirm": "Tap again to confirm",
-  "workoutSkipAheadWarning": "{exercise} Set {set} pending · Go back",
-  "@workoutSkipAheadWarning": {
-    "placeholders": {
-      "exercise": {
-        "type": "String"
-      },
-      "set": {
-        "type": "int"
-      }
-    }
-  },
-  "workoutBackToExpected": "Back to {exercise} Set {set}",
-  "@workoutBackToExpected": {
-    "placeholders": {
-      "exercise": {
-        "type": "String"
-      },
       "set": {
         "type": "int"
       }
@@ -1306,7 +828,7 @@
   "dataICloudSignedOut": "iCloud signed out",
   "dataICloudUnavailable": "iCloud unavailable",
   "dataBackupPlaintextNote": "Backups aren't encrypted; don't share publicly.",
-  "dataBackupAndroidPlaintextNote": "Backups aren't encrypted; don't share publicly. Saved under Documents/Yours/backups.",
+  "dataBackupAndroidPlaintextNote": "Backups aren't encrypted; don't share publicly. Saved under Documents/有思/backups.",
   "dataRestoreFromBackup": "Restore from Backup",
   "dataVaultExportedAt": "Exported {time}",
   "@dataVaultExportedAt": {

@@ -106,7 +106,12 @@ class HomeWeatherController extends ChangeNotifier {
       final old = _current!;
       old.active = false;
       old.shed(old.lastLedge);
-      _outgoing.add(old);
+      if (!isStaticMode) {
+        _outgoing.add(old);
+      }
+    }
+    if (isStaticMode) {
+      _outgoing.clear();
     }
 
     if (mood == null) {
@@ -121,7 +126,6 @@ class HomeWeatherController extends ChangeNotifier {
         initialSize: initialSize,
       );
       if (isStaticMode) {
-        _outgoing.clear();
         if (_viewportSize.isEmpty) {
           _needsStaticPrewarm = true;
           _current!.alpha = 1.0;

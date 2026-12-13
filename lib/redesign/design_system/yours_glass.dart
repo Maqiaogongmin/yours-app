@@ -85,7 +85,7 @@ class YoursGlass extends ThemeExtension<YoursGlass> {
     rim: const Color(0xFFFFFFFF),
     edge: const Color(0x99FFFFFF),
     chip: const Color(0x8CFFFFFF),
-    chipBorder: const Color(0xF2FFFFFF),
+    chipBorder: YoursPalette.light.border,
     cap: const Color(0xBDFFFFFF),
     frost: const Color(0x80FFFFFF),
     frostSolid: const Color(0xE8FFFFFF),
@@ -111,12 +111,12 @@ class YoursGlass extends ThemeExtension<YoursGlass> {
     chip: const Color(0x14FFFFFF),
     chipBorder: const Color(0x38FFFFFF),
     cap: const Color(0xBD2B2B39),
-    frost: const Color(0x78242431),
+    frost: const Color(0x52242431),
     frostSolid: const Color(0xE6242431),
     shadow: const Color(0xBF000000),
     shadowSpread: -24,
     solidFill: YoursPalette.dark.elevated,
-    bgNumberAlpha: 0.48,
+    bgNumberAlpha: 0.66,
     chromaticLeft: const Color(0x8CE8793A),
     chromaticRight: const Color(0x735A96FF),
     dayCardTint: const Color(0xCC242431),
@@ -212,6 +212,58 @@ extension YoursGlassContext on BuildContext {
       (Theme.of(this).brightness == Brightness.light ? YoursGlass.light : YoursGlass.dark);
 }
 
+List<double> _saturationMatrix(double s) {
+  final invS = 1.0 - s;
+  const rw = 0.2126;
+  const gw = 0.7152;
+  const bw = 0.0722;
+  final r = invS * rw;
+  final g = invS * gw;
+  final b = invS * bw;
+  return <double>[
+    r + s,
+    g,
+    b,
+    0,
+    0,
+    r,
+    g + s,
+    b,
+    0,
+    0,
+    r,
+    g,
+    b + s,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+  ];
+}
+
+/// Composes Gaussian backdrop blur with saturation boost matching CSS
+/// `backdrop-filter: blur(...) saturate(...)`.
+ui.ImageFilter yoursBackdropGlassFilter({
+  required double sigma,
+  double saturation = 1.0,
+}) {
+  final blur = ui.ImageFilter.blur(
+    sigmaX: sigma,
+    sigmaY: sigma,
+    tileMode: ui.TileMode.clamp,
+  );
+  if ((saturation - 1.0).abs() < 0.01) {
+    return blur;
+  }
+  return ui.ImageFilter.compose(
+    outer: ui.ColorFilter.matrix(_saturationMatrix(saturation)),
+    inner: blur,
+  );
+}
+
 /// Translucent glass card surface with optional cutout drop shadow, grouped
 /// backdrop blur, specular top sheen, and chromatic-tinted rim stroke.
 class YoursGlassSurface extends StatelessWidget {
@@ -237,6 +289,7 @@ class YoursGlassSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final g = context.yoursGlass;
+    final isDark = context.yoursPalette.brightness == Brightness.dark;
     final tier = YoursGlassTier.of(context);
     final borderRadius = BorderRadius.circular(radius);
 
@@ -247,10 +300,11 @@ class YoursGlassSurface extends StatelessWidget {
     } else if (useCapFill) {
       fillColors = [g.cap, g.cap, g.cap];
     } else if (!live) {
+      final scale = isDark ? 0.45 : 1.0;
       fillColors = [
-        g.fillTop.withValues(alpha: g.fillTop.a * 0.85),
-        g.fillMid.withValues(alpha: g.fillMid.a * 0.68),
-        g.fillBottom.withValues(alpha: g.fillBottom.a * 0.78),
+        g.fillTop.withValues(alpha: g.fillTop.a * 0.85 * scale),
+        g.fillMid.withValues(alpha: g.fillMid.a * 0.68 * scale),
+        g.fillBottom.withValues(alpha: g.fillBottom.a * 0.78 * scale),
       ];
     } else {
       fillColors = [g.fillTop, g.fillMid, g.fillBottom];
@@ -301,13 +355,12 @@ class YoursGlassSurface extends StatelessWidget {
 
     if (live && tier != YoursGlassTier.off) {
       final full = tier == YoursGlassTier.full;
-      final sigma = useCapFill ? (full ? 8.0 : 5.0) : (full ? 20.0 : 10.0);
+      final sigma = useCapFill ? (full ? 8.0 : 5.0) : (full ? 24.0 : 12.0);
+      final saturation = useCapFill
+          ? (isDark ? 1.35 : 1.2)
+          : (isDark ? 1.85 : 1.5);
       surface = BackdropFilter(
-        filter: ui.ImageFilter.blur(
-          sigmaX: sigma,
-          sigmaY: sigma,
-          tileMode: ui.TileMode.clamp,
-        ),
+        filter: yoursBackdropGlassFilter(sigma: sigma, saturation: saturation),
         child: surface,
       );
     }
@@ -526,6 +579,7 @@ class YoursGlassBackdrop extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final g = context.yoursGlass;
+    final isDark = context.yoursPalette.brightness == Brightness.dark;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final tier = YoursGlassTier.of(context);
     final numberAlpha = tier == YoursGlassTier.off ? g.bgNumberAlpha * 0.55 : g.bgNumberAlpha;
@@ -558,12 +612,21 @@ class YoursGlassBackdrop extends StatelessWidget {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         gradient: RadialGradient(
-                          colors: [
-                            color.withValues(alpha: 0.38),
-                            color.withValues(alpha: 0.16),
-                            color.withValues(alpha: 0.0),
-                          ],
-                          stops: const [0.0, 0.55, 1.0],
+                          center: isDark
+                              ? const Alignment(0.22, -0.04)
+                              : Alignment.center,
+                          colors: isDark
+                              ? [
+                                  color.withValues(alpha: 0.56),
+                                  color.withValues(alpha: 0.28),
+                                  color.withValues(alpha: 0.0),
+                                ]
+                              : [
+                                  color.withValues(alpha: 0.38),
+                                  color.withValues(alpha: 0.16),
+                                  color.withValues(alpha: 0.0),
+                                ],
+                          stops: isDark ? const [0.0, 0.52, 1.0] : const [0.0, 0.55, 1.0],
                         ),
                       ),
                     ),
@@ -690,16 +753,18 @@ class _YoursGlassChipButtonState extends State<YoursGlassChipButton> {
         borderRadius: BorderRadius.circular(widget.radius),
         border: widget.filledDark
             ? null
-            : Border.all(
-                color: palette.brightness == Brightness.light ? palette.border : g.chipBorder,
-              ),
+            : Border.all(color: g.chipBorder),
         gradient: widget.filledDark
             ? null
             : LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Color.lerp(g.chip, g.rim, 0.25)!,
+                  Color.lerp(
+                    g.chip,
+                    g.rim,
+                    palette.brightness == Brightness.dark ? 0.08 : 0.25,
+                  )!,
                   g.chip,
                 ],
               ),
@@ -802,5 +867,84 @@ class YoursGlassRestPill extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+ui.FragmentProgram? _rimRefractionProgram;
+Future<void>? _rimRefractionFuture;
+final ValueNotifier<bool> yoursRimRefractionReady = ValueNotifier<bool>(false);
+
+bool get isYoursRimRefractionReady =>
+    _rimRefractionProgram != null && ui.ImageFilter.isShaderFilterSupported;
+
+Future<void> loadYoursRimRefraction() {
+  if (!ui.ImageFilter.isShaderFilterSupported) {
+    return Future<void>.value();
+  }
+  return _rimRefractionFuture ??= () async {
+    try {
+      _rimRefractionProgram =
+          await ui.FragmentProgram.fromAsset('shaders/rim_refraction.frag');
+      yoursRimRefractionReady.value = _rimRefractionProgram != null;
+    } on Object {
+      _rimRefractionProgram = null;
+      yoursRimRefractionReady.value = false;
+    }
+  }();
+}
+
+ui.FragmentShader createYoursRimRefractionShader(
+  Size cardSize,
+  double dpr, {
+  double radius = 28,
+  double band = 22,
+  double shift = 17,
+}) {
+  return _rimRefractionProgram!.fragmentShader()
+    ..setFloat(0, cardSize.width * dpr)
+    ..setFloat(1, cardSize.height * dpr)
+    ..setFloat(2, radius * dpr)
+    ..setFloat(3, band * dpr)
+    ..setFloat(4, shift * dpr);
+}
+
+class YoursGlassRimStrokePainter extends CustomPainter {
+  const YoursGlassRimStrokePainter({
+    required this.radius,
+    required this.rim,
+    required this.edge,
+  });
+
+  final double radius;
+  final Color rim;
+  final Color edge;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) {
+      return;
+    }
+    final rr = RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius));
+    canvas.save();
+    canvas.clipRRect(rr);
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, size.width, 1),
+      Paint()..color = rim.withValues(alpha: 0.78),
+    );
+    canvas.restore();
+    canvas.drawRRect(
+      rr.deflate(0.5),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.0
+        ..color = edge,
+    );
+  }
+
+  @override
+  bool shouldRepaint(YoursGlassRimStrokePainter oldDelegate) {
+    return oldDelegate.radius != radius ||
+        oldDelegate.rim != rim ||
+        oldDelegate.edge != edge;
   }
 }

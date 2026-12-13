@@ -42,7 +42,6 @@ class YoursSurfaceCard extends StatelessWidget {
     this.role = YoursSurfaceRole.card,
     this.padding,
     this.margin,
-    this.shadow = false,
   });
 
   final Widget child;
@@ -50,7 +49,6 @@ class YoursSurfaceCard extends StatelessWidget {
   final YoursSurfaceRole role;
   final EdgeInsetsGeometry? padding;
   final EdgeInsetsGeometry? margin;
-  final bool shadow;
 
   @override
   Widget build(BuildContext context) {
@@ -63,7 +61,6 @@ class YoursSurfaceCard extends StatelessWidget {
         color: context.yoursSurface(role),
         borderRadius: borderRadius,
         border: Border.all(color: context.yoursSurfaceBorder(role)),
-        boxShadow: shadow ? context.yoursCardShadow : null,
       ),
       child: child,
     );

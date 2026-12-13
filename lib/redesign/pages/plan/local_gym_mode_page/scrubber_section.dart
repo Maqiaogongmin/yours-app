@@ -5,7 +5,6 @@ class _GymScrubberSection extends StatelessWidget {
     required this.session,
     required this.deck,
     required this.activeExerciseIndex,
-    required this.nearestIndex,
     required this.totalSets,
     required this.statusColorFor,
     required this.onScrubDrag,
@@ -16,7 +15,6 @@ class _GymScrubberSection extends StatelessWidget {
   final LocalGymSessionController session;
   final DeckPosition deck;
   final int activeExerciseIndex;
-  final int nearestIndex;
   final int totalSets;
   final Color Function(GymSetStatus status) statusColorFor;
   final ValueChanged<double> onScrubDrag;

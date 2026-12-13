@@ -10,7 +10,6 @@ class YoursListActionCard extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.status,
-    this.shadow = false,
     this.minHeight,
     this.enabled = true,
     this.busy = false,
@@ -24,7 +23,6 @@ class YoursListActionCard extends StatelessWidget {
   final Widget? trailing;
   final VoidCallback? onTap;
   final Widget? status;
-  final bool shadow;
   final double? minHeight;
   final bool enabled;
   final bool busy;
@@ -107,7 +105,6 @@ class YoursListActionCard extends StatelessWidget {
           constraints: BoxConstraints(minHeight: minHeight ?? 76),
           child: YoursSurfaceCard(
             onTap: canTap ? onTap : null,
-            shadow: shadow,
             padding: const EdgeInsets.all(16),
             child: content,
           ),

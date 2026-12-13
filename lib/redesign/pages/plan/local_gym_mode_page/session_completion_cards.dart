@@ -21,7 +21,7 @@ class _LocalGymSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.yoursPalette;
     return YoursGlassSurface(
-      radius: 30,
+      radius: kYoursWorkoutCardRadius,
       tint: palette.success,
       live: true,
       child: Padding(
@@ -55,11 +55,14 @@ class _LocalGymSummaryCard extends StatelessWidget {
             if (session.canUndoSet) ...[
               YoursDangerAction(
                 label: context.l10n.workoutUndoLastReturnLog,
-                onPressed: onUndoCurrentSet,
+                onPressed: session.isSaving ? null : onUndoCurrentSet,
               ),
               const SizedBox(height: 10),
             ],
-            YoursPrimaryAction(label: context.l10n.workoutFinishSave, onPressed: onFinishSession),
+            YoursPrimaryAction(
+              label: context.l10n.workoutFinishSave,
+              onPressed: session.isSaving ? null : () => onFinishSession(),
+            ),
             const SizedBox(height: 10),
             TextButton.icon(
               onPressed: session.isSaving ? null : () => onFinishSession(openPoster: true),

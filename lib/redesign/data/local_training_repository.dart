@@ -129,6 +129,50 @@ class LocalTrainingRepository {
     );
   }
 
+  Future<int> replaceSetLog({
+    int? existingLogId,
+    required int sessionId,
+    required int routineId,
+    int? dayId,
+    required String exerciseName,
+    int actionIndex = -1,
+    required int setIndex,
+    required double weight,
+    required int reps,
+    double? rir,
+    required int durationSeconds,
+    double? actualWeight,
+    int? actualReps,
+    int? actualDurationSeconds,
+    int? restSeconds,
+    bool hasActualValues = false,
+    String note = '',
+    bool? noteEdited,
+    String recordMode = localRecordModeStandard,
+  }) async {
+    return _workouts.replaceSetLog(
+      existingLogId: existingLogId,
+      sessionId: sessionId,
+      routineId: routineId,
+      dayId: dayId,
+      exerciseName: exerciseName,
+      actionIndex: actionIndex,
+      setIndex: setIndex,
+      weight: weight,
+      reps: reps,
+      rir: rir,
+      durationSeconds: durationSeconds,
+      actualWeight: actualWeight,
+      actualReps: actualReps,
+      actualDurationSeconds: actualDurationSeconds,
+      restSeconds: restSeconds,
+      hasActualValues: hasActualValues,
+      note: note,
+      noteEdited: noteEdited,
+      recordMode: recordMode,
+    );
+  }
+
   Future<void> deleteWorkoutLog(int logId) async {
     await _workouts.deleteWorkoutLog(logId);
   }

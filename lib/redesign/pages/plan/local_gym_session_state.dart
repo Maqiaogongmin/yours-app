@@ -43,10 +43,6 @@ mixin _LocalGymSessionState {
   set _restFromLogId(int? value);
   int? get _restOriginalSavedSeconds;
   set _restOriginalSavedSeconds(int? value);
-  int? get _restNextExerciseIndex;
-  set _restNextExerciseIndex(int? value);
-  int? get _restNextSetIndex;
-  set _restNextSetIndex(int? value);
   List<GymSetRef>? get _flatCache;
   set _flatCache(List<GymSetRef>? value);
   int? get _expectedFlat;
@@ -83,8 +79,6 @@ mixin _LocalGymSessionState {
   bool jumpToFlat(int i);
   Future<void> flushInputDrafts();
   Future<void> _clearCurrentInputDraft();
-  void advanceAfterRest();
-  void _moveToNextSet();
   void _startRest(
     int seconds, {
     int? targetFlat,

@@ -195,6 +195,4 @@ extension YoursDesignTokenContext on BuildContext {
   ];
 
   double get shellBottomInset => MediaQuery.paddingOf(this).bottom;
-
-  List<BoxShadow> get yoursCardShadow => const <BoxShadow>[];
 }

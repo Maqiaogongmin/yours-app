@@ -113,6 +113,7 @@ class _YoursSkillsPageState extends State<YoursSkillsPage> {
     if (_exportBusy) {
       return;
     }
+    final prevId = widget.snapshotListenable.value.vaultOutcome?.id;
     setState(() => _exportBusy = true);
     try {
       await widget.onExportVault();
@@ -120,7 +121,9 @@ class _YoursSkillsPageState extends State<YoursSkillsPage> {
         return;
       }
       final outcome = widget.snapshotListenable.value.vaultOutcome;
-      if (outcome?.tone != YoursOutcomeTone.danger) {
+      if (outcome != null &&
+          outcome.id != prevId &&
+          outcome.tone != YoursOutcomeTone.danger) {
         setState(() => _exportedThisVisit = true);
       }
     } finally {
@@ -227,7 +230,12 @@ class _YoursSkillsPageState extends State<YoursSkillsPage> {
               ),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 26, 16, 36),
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    26,
+                    16,
+                    36 + context.shellBottomInset,
+                  ),
                   children: [
                     Text(
                       l10n.skillsTitle,

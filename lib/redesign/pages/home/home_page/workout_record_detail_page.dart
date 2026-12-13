@@ -153,7 +153,7 @@ class _WorkoutRecordDetailPageState extends State<WorkoutRecordDetailPage> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: TextButton.styleFrom(foregroundColor: kRed),
+            style: TextButton.styleFrom(foregroundColor: context.yoursPalette.danger),
             child: Text(context.l10n.commonDelete),
           ),
         ],
@@ -234,7 +234,7 @@ class _WorkoutRecordDetailPageState extends State<WorkoutRecordDetailPage> {
         future: _sessionsFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator(color: kAccent));
+            return Center(child: CircularProgressIndicator(color: palette.accent));
           }
           final sessions = snapshot.data ?? [];
           if (sessions.isEmpty) {

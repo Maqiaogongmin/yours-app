@@ -7,6 +7,16 @@ import 'package:yours/redesign/data/workout_mood.dart';
 
 const double kPosterWidth = 340;
 const double kPosterHeight = 544;
+const double kPosterRadius = 18;
+const double kPosterInset = 14;
+const double kPosterExportWidth = 1080;
+const double kPosterZoomScale = 1.06;
+
+double computePosterBaseScale(Size areaSize) {
+  final fitW = (areaSize.width - 50) / kPosterWidth;
+  final fitH = (areaSize.height - 24) / kPosterHeight;
+  return math.min(1.0, math.min(fitW, fitH)).clamp(0.45, 1.0);
+}
 
 enum PosterKind { date, mood, photo }
 

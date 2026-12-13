@@ -25,13 +25,7 @@ extension _ProfilePageVaultActions on _ProfilePageActions {
               result.exerciseCount,
             );
       setState(() {
-        state._latestVaultDirectory = result.directory;
         state._latestVaultExportedAt = result.exportedAt;
-        if (Platform.isIOS || isHarmonyOS) {
-          state._iCloudActivity = YoursDataManagementActivity.recentVaultExport(
-            _dataManagementDateText(result.exportedAt),
-          );
-        }
         state._vaultOutcome = state._nextOutcome(summary);
       });
       state._publishDataManagementSnapshot();
@@ -40,12 +34,6 @@ extension _ProfilePageVaultActions on _ProfilePageActions {
         return;
       }
       setState(() {
-        if (Platform.isIOS || isHarmonyOS) {
-          state._iCloudActivity =
-              YoursDataManagementActivity.recentVaultExportFailed(
-                _dataManagementError(error),
-              );
-        }
         state._vaultOutcome = state._nextOutcome(
           _sanitizeOutcomeMessage(
             state.context.l10n.profileVaultExportFailed(_friendlyDataError(error)),
@@ -82,12 +70,13 @@ extension _ProfilePageVaultActions on _ProfilePageActions {
       if (!state.mounted) {
         return;
       }
+      final listSep = Localizations.localeOf(state.context).languageCode == 'en' ? ', ' : '、';
       if (result.importedPlans == 0 &&
           result.importedExercises == 0 &&
           result.skippedFiles.isEmpty) {
         setState(() {
           state._vaultOutcome = state._nextOutcome(
-            l10n.profileVaultImportNoFiles(result.scannedSources.join('、')),
+            l10n.profileVaultImportNoFiles(result.scannedSources.join(listSep)),
             tone: YoursOutcomeTone.muted,
           );
         });
@@ -109,7 +98,7 @@ extension _ProfilePageVaultActions on _ProfilePageActions {
           : ' ${l10n.profileVaultImportArchiveFailed(result.archiveFailures.length)}';
       final sourceNotice = result.unavailableSources.isEmpty
           ? ''
-          : ' ${l10n.profileVaultImportSourcesUnavailable(result.unavailableSources.join('、'))}';
+          : ' ${l10n.profileVaultImportSourcesUnavailable(result.unavailableSources.join(listSep))}';
       final fullMessage = firstFailure == null
           ? '$summary$archiveWarning$sourceNotice'
           : '$summary ${firstFailure.fileName}: ${firstFailure.message}$archiveWarning$sourceNotice';

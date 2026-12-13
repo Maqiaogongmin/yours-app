@@ -10,7 +10,6 @@ class YoursRestoreSheet extends StatefulWidget {
   const YoursRestoreSheet({
     super.key,
     required this.iCloudStatus,
-    this.latestBackupUpdatedAt,
     this.latestICloudExportedAt,
     this.onPickFile,
     this.onPickICloud,
@@ -22,7 +21,6 @@ class YoursRestoreSheet extends StatefulWidget {
   });
 
   final ICloudDriveStatus? iCloudStatus;
-  final DateTime? latestBackupUpdatedAt;
   final DateTime? latestICloudExportedAt;
   final Future<File?> Function()? onPickFile;
   final Future<File?> Function()? onPickICloud;

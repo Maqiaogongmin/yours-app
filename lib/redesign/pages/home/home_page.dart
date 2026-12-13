@@ -237,7 +237,7 @@ class _HomePageState extends State<HomePage> {
       left: rect.left,
       right: rect.right,
       top: rect.top,
-      radius: 28,
+      radius: kYoursHomeDayCardRadius,
     );
   }
 

@@ -154,47 +154,11 @@ abstract class AppLocalizations {
   /// **'添加'**
   String get commonAdd;
 
-  /// No description provided for @commonClose.
-  ///
-  /// In zh, this message translates to:
-  /// **'关闭'**
-  String get commonClose;
-
   /// No description provided for @commonRestore.
   ///
   /// In zh, this message translates to:
   /// **'恢复'**
   String get commonRestore;
-
-  /// No description provided for @commonSettings.
-  ///
-  /// In zh, this message translates to:
-  /// **'设置'**
-  String get commonSettings;
-
-  /// No description provided for @commonTest.
-  ///
-  /// In zh, this message translates to:
-  /// **'测试'**
-  String get commonTest;
-
-  /// No description provided for @commonSyncNow.
-  ///
-  /// In zh, this message translates to:
-  /// **'立即同步'**
-  String get commonSyncNow;
-
-  /// No description provided for @commonPendingSync.
-  ///
-  /// In zh, this message translates to:
-  /// **'待同步'**
-  String get commonPendingSync;
-
-  /// No description provided for @commonSynced.
-  ///
-  /// In zh, this message translates to:
-  /// **'已同步'**
-  String get commonSynced;
 
   /// No description provided for @commonUnknownError.
   ///
@@ -214,35 +178,11 @@ abstract class AppLocalizations {
   /// **'跟随系统'**
   String get languageSystem;
 
-  /// No description provided for @languageChinese.
-  ///
-  /// In zh, this message translates to:
-  /// **'简体中文'**
-  String get languageChinese;
-
-  /// No description provided for @languageEnglish.
-  ///
-  /// In zh, this message translates to:
-  /// **'English'**
-  String get languageEnglish;
-
   /// No description provided for @aboutYours.
   ///
   /// In zh, this message translates to:
   /// **'关于有思（Yours）'**
   String get aboutYours;
-
-  /// No description provided for @officialWebsite.
-  ///
-  /// In zh, this message translates to:
-  /// **'官网'**
-  String get officialWebsite;
-
-  /// No description provided for @githubRepository.
-  ///
-  /// In zh, this message translates to:
-  /// **'GitHub 仓库'**
-  String get githubRepository;
 
   /// No description provided for @planTitle.
   ///
@@ -298,35 +238,11 @@ abstract class AppLocalizations {
   /// **'还没有已归档的训练计划。'**
   String get planNoArchived;
 
-  /// No description provided for @planNone.
-  ///
-  /// In zh, this message translates to:
-  /// **'暂无训练计划'**
-  String get planNone;
-
   /// No description provided for @planCount.
   ///
   /// In zh, this message translates to:
   /// **'共 {count} 个计划 · 本地优先'**
   String planCount(int count);
-
-  /// No description provided for @planSwipeHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'左滑计划可以进行编辑或删除'**
-  String get planSwipeHint;
-
-  /// No description provided for @planScheduleReady.
-  ///
-  /// In zh, this message translates to:
-  /// **'已完成编排'**
-  String get planScheduleReady;
-
-  /// No description provided for @planScheduleIncomplete.
-  ///
-  /// In zh, this message translates to:
-  /// **'编排未完成'**
-  String get planScheduleIncomplete;
 
   /// No description provided for @planDeleteTitle.
   ///
@@ -598,29 +514,11 @@ abstract class AppLocalizations {
   /// **'训练总结'**
   String get workoutSummary;
 
-  /// No description provided for @workoutDefaultDay.
-  ///
-  /// In zh, this message translates to:
-  /// **'默认训练日'**
-  String get workoutDefaultDay;
-
   /// No description provided for @workoutElapsed.
   ///
   /// In zh, this message translates to:
   /// **'用时'**
   String get workoutElapsed;
-
-  /// No description provided for @workoutExercise.
-  ///
-  /// In zh, this message translates to:
-  /// **'动作'**
-  String get workoutExercise;
-
-  /// No description provided for @workoutCurrentExercise.
-  ///
-  /// In zh, this message translates to:
-  /// **'当前动作'**
-  String get workoutCurrentExercise;
 
   /// No description provided for @workoutRestSeconds.
   ///
@@ -652,35 +550,11 @@ abstract class AppLocalizations {
   /// **'s'**
   String get workoutUnitSeconds;
 
-  /// No description provided for @workoutSaveSet.
-  ///
-  /// In zh, this message translates to:
-  /// **'保存本组并继续'**
-  String get workoutSaveSet;
-
   /// No description provided for @workoutUndoSet.
   ///
   /// In zh, this message translates to:
   /// **'撤销当前组记录'**
   String get workoutUndoSet;
-
-  /// No description provided for @workoutRestBetween.
-  ///
-  /// In zh, this message translates to:
-  /// **'组间休息'**
-  String get workoutRestBetween;
-
-  /// No description provided for @workoutNextSet.
-  ///
-  /// In zh, this message translates to:
-  /// **'进入下一组'**
-  String get workoutNextSet;
-
-  /// No description provided for @workoutSkipRest.
-  ///
-  /// In zh, this message translates to:
-  /// **'跳过休息，进入下一组'**
-  String get workoutSkipRest;
 
   /// No description provided for @workoutComplete.
   ///
@@ -694,35 +568,11 @@ abstract class AppLocalizations {
   /// **'结束并保存训练'**
   String get workoutFinishSave;
 
-  /// No description provided for @workoutOptional.
-  ///
-  /// In zh, this message translates to:
-  /// **'可空'**
-  String get workoutOptional;
-
   /// No description provided for @workoutNote.
   ///
   /// In zh, this message translates to:
   /// **'备注'**
   String get workoutNote;
-
-  /// No description provided for @workoutActionNote.
-  ///
-  /// In zh, this message translates to:
-  /// **'动作备注'**
-  String get workoutActionNote;
-
-  /// No description provided for @workoutSpontaneousNote.
-  ///
-  /// In zh, this message translates to:
-  /// **'即兴备注'**
-  String get workoutSpontaneousNote;
-
-  /// No description provided for @workoutSpontaneousNoteHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'记录这一组的即时感受；留空则不写入训练记录'**
-  String get workoutSpontaneousNoteHint;
 
   /// No description provided for @workoutTrainingNote.
   ///
@@ -748,18 +598,6 @@ abstract class AppLocalizations {
   /// **'已撤销当前组记录'**
   String get workoutSetUndone;
 
-  /// No description provided for @workoutFirstSet.
-  ///
-  /// In zh, this message translates to:
-  /// **'已经是第一组了'**
-  String get workoutFirstSet;
-
-  /// No description provided for @workoutLastSet.
-  ///
-  /// In zh, this message translates to:
-  /// **'已经是最后一组了'**
-  String get workoutLastSet;
-
   /// No description provided for @workoutTimerStartFailed.
   ///
   /// In zh, this message translates to:
@@ -772,47 +610,11 @@ abstract class AppLocalizations {
   /// **'这个训练计划还没有可执行动作。请先编辑计划并补充动作。'**
   String get workoutNoActions;
 
-  /// No description provided for @workoutNextSummary.
-  ///
-  /// In zh, this message translates to:
-  /// **'下一步：训练总结'**
-  String get workoutNextSummary;
-
-  /// No description provided for @workoutNextSetLabel.
-  ///
-  /// In zh, this message translates to:
-  /// **'下一组：{exercise} · 第 {set} 组'**
-  String workoutNextSetLabel(String exercise, int set);
-
-  /// No description provided for @workoutUndoReturnLog.
-  ///
-  /// In zh, this message translates to:
-  /// **'撤销当前组，返回记录页'**
-  String get workoutUndoReturnLog;
-
-  /// No description provided for @workoutCompletedSummary.
-  ///
-  /// In zh, this message translates to:
-  /// **'完成 {exercises} 个动作 · {sets} 组'**
-  String workoutCompletedSummary(int exercises, int sets);
-
   /// No description provided for @workoutUndoLastReturnLog.
   ///
   /// In zh, this message translates to:
   /// **'撤销最后一组，返回记录页'**
   String get workoutUndoLastReturnLog;
-
-  /// No description provided for @workoutNoteHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'例如：RIR 2；休息 120s；次数范围 6-8'**
-  String get workoutNoteHint;
-
-  /// No description provided for @homeTodayStatus.
-  ///
-  /// In zh, this message translates to:
-  /// **'今日状态'**
-  String get homeTodayStatus;
 
   /// No description provided for @homeMonthTitle.
   ///
@@ -826,59 +628,11 @@ abstract class AppLocalizations {
   /// **'一,二,三,四,五,六,日'**
   String get homeWeekdays;
 
-  /// No description provided for @homeDateTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'{month}月{day}日 · {name}'**
-  String homeDateTitle(int month, int day, String name);
-
-  /// No description provided for @homeNoWorkout.
-  ///
-  /// In zh, this message translates to:
-  /// **'暂无训练'**
-  String get homeNoWorkout;
-
-  /// No description provided for @homeNoWorkoutRecord.
-  ///
-  /// In zh, this message translates to:
-  /// **'当天还没有训练记录'**
-  String get homeNoWorkoutRecord;
-
-  /// No description provided for @homeRecorded.
-  ///
-  /// In zh, this message translates to:
-  /// **'已记录'**
-  String get homeRecorded;
-
   /// No description provided for @homeIncomplete.
   ///
   /// In zh, this message translates to:
   /// **'未完成'**
   String get homeIncomplete;
-
-  /// No description provided for @homeTotalVolume.
-  ///
-  /// In zh, this message translates to:
-  /// **'总训练量 kg'**
-  String get homeTotalVolume;
-
-  /// No description provided for @homeEffectiveSets.
-  ///
-  /// In zh, this message translates to:
-  /// **'有效组'**
-  String get homeEffectiveSets;
-
-  /// No description provided for @homeMinutes.
-  ///
-  /// In zh, this message translates to:
-  /// **'分钟'**
-  String get homeMinutes;
-
-  /// No description provided for @homeEmptyRecordMessage.
-  ///
-  /// In zh, this message translates to:
-  /// **'当天还没有记录。完成训练后，这里会自动显示训练量、组数、时长和备注。'**
-  String get homeEmptyRecordMessage;
 
   /// No description provided for @homeDefaultRecordName.
   ///
@@ -891,18 +645,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'未完成训练'**
   String get homeDefaultIncompleteRecordName;
-
-  /// No description provided for @homeDefaultSavedNote.
-  ///
-  /// In zh, this message translates to:
-  /// **'当天训练已保存到本地数据库。'**
-  String get homeDefaultSavedNote;
-
-  /// No description provided for @homeIncompleteWorkoutMarker.
-  ///
-  /// In zh, this message translates to:
-  /// **'未完成训练计划'**
-  String get homeIncompleteWorkoutMarker;
 
   /// No description provided for @moodGreat.
   ///
@@ -969,12 +711,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'分钟'**
   String get homeMetricMinutesUnit;
-
-  /// No description provided for @homeDateMonthWeekday.
-  ///
-  /// In zh, this message translates to:
-  /// **'{month}月 周{weekday}'**
-  String homeDateMonthWeekday(int month, String weekday);
 
   /// No description provided for @homeDateMonthDayWeekday.
   ///
@@ -1054,12 +790,6 @@ abstract class AppLocalizations {
   /// **'当天还没有可查看的训练组记录。'**
   String get homeNoSetRecords;
 
-  /// No description provided for @homeSetCount.
-  ///
-  /// In zh, this message translates to:
-  /// **'{count} 组'**
-  String homeSetCount(int count);
-
   /// No description provided for @homeRecordCount.
   ///
   /// In zh, this message translates to:
@@ -1090,12 +820,6 @@ abstract class AppLocalizations {
   /// **'重量 kg'**
   String get homeWeightKg;
 
-  /// No description provided for @homeSetNote.
-  ///
-  /// In zh, this message translates to:
-  /// **'{exercise} · 第 {setIndex} 组\n{note}'**
-  String homeSetNote(String exercise, int setIndex, String note);
-
   /// No description provided for @homeDashboardSettings.
   ///
   /// In zh, this message translates to:
@@ -1120,29 +844,11 @@ abstract class AppLocalizations {
   /// **'生成海报'**
   String get sharePosterCreate;
 
-  /// No description provided for @sharePosterTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'生成海报'**
-  String get sharePosterTitle;
-
-  /// No description provided for @sharePosterSaveToPhotos.
-  ///
-  /// In zh, this message translates to:
-  /// **'保存到照片'**
-  String get sharePosterSaveToPhotos;
-
   /// No description provided for @sharePosterSaving.
   ///
   /// In zh, this message translates to:
   /// **'正在保存'**
   String get sharePosterSaving;
-
-  /// No description provided for @sharePosterSavedToPhotos.
-  ///
-  /// In zh, this message translates to:
-  /// **'已保存到照片'**
-  String get sharePosterSavedToPhotos;
 
   /// No description provided for @sharePosterSaveFailed.
   ///
@@ -1222,12 +928,6 @@ abstract class AppLocalizations {
   /// **'动作'**
   String get sharePosterExercisesUnit;
 
-  /// No description provided for @sharePosterPickPhoto.
-  ///
-  /// In zh, this message translates to:
-  /// **'选择照片'**
-  String get sharePosterPickPhoto;
-
   /// No description provided for @sharePosterChangePhoto.
   ///
   /// In zh, this message translates to:
@@ -1269,18 +969,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'移到右下'**
   String get sharePosterMoveBottomRight;
-
-  /// No description provided for @sharePosterMoodHero.
-  ///
-  /// In zh, this message translates to:
-  /// **'心情'**
-  String get sharePosterMoodHero;
-
-  /// No description provided for @sharePosterStats.
-  ///
-  /// In zh, this message translates to:
-  /// **'数据'**
-  String get sharePosterStats;
 
   /// No description provided for @sharePosterFreeRecord.
   ///
@@ -1348,18 +1036,6 @@ abstract class AppLocalizations {
   /// **'放回{label}'**
   String sharePosterRestoreElement(String label);
 
-  /// No description provided for @sharePosterPrevPoster.
-  ///
-  /// In zh, this message translates to:
-  /// **'上一张海报'**
-  String get sharePosterPrevPoster;
-
-  /// No description provided for @sharePosterNextPoster.
-  ///
-  /// In zh, this message translates to:
-  /// **'下一张海报'**
-  String get sharePosterNextPoster;
-
   /// No description provided for @exerciseLibrary.
   ///
   /// In zh, this message translates to:
@@ -1378,233 +1054,11 @@ abstract class AppLocalizations {
   /// **'数据管理'**
   String get dataManagement;
 
-  /// No description provided for @dataManagementDescription.
-  ///
-  /// In zh, this message translates to:
-  /// **'备份、Vault 与服务器同步'**
-  String get dataManagementDescription;
-
-  /// No description provided for @profileProcessingData.
-  ///
-  /// In zh, this message translates to:
-  /// **'正在处理数据...'**
-  String get profileProcessingData;
-
-  /// No description provided for @profileAboutLinks.
-  ///
-  /// In zh, this message translates to:
-  /// **'官网、GitHub 仓库'**
-  String get profileAboutLinks;
-
-  /// No description provided for @profileAboutLinksUpdate.
-  ///
-  /// In zh, this message translates to:
-  /// **'官网、GitHub 仓库、检查更新'**
-  String get profileAboutLinksUpdate;
-
-  /// No description provided for @profileNewVersion.
-  ///
-  /// In zh, this message translates to:
-  /// **'发现新版本 {version}'**
-  String profileNewVersion(String version);
-
-  /// No description provided for @profileVaultPathPending.
-  ///
-  /// In zh, this message translates to:
-  /// **'路径准备中'**
-  String get profileVaultPathPending;
-
-  /// No description provided for @profileVaultNotExported.
-  ///
-  /// In zh, this message translates to:
-  /// **'尚未导出'**
-  String get profileVaultNotExported;
-
-  /// No description provided for @profileLastVaultExport.
-  ///
-  /// In zh, this message translates to:
-  /// **'上次导出：{date}'**
-  String profileLastVaultExport(String date);
-
-  /// No description provided for @profileExportVault.
-  ///
-  /// In zh, this message translates to:
-  /// **'导出 Vault'**
-  String get profileExportVault;
-
-  /// No description provided for @profileImportInbox.
-  ///
-  /// In zh, this message translates to:
-  /// **'导入 inbox'**
-  String get profileImportInbox;
-
-  /// No description provided for @profileBackupDescription.
-  ///
-  /// In zh, this message translates to:
-  /// **'创建后可保存到文件 App 或其他位置'**
-  String get profileBackupDescription;
-
   /// No description provided for @profileBackupPlaintextWarning.
   ///
   /// In zh, this message translates to:
   /// **'备份文件包含训练数据，请妥善保存，不要公开分享。'**
   String get profileBackupPlaintextWarning;
-
-  /// No description provided for @profileBackupAndroidLocation.
-  ///
-  /// In zh, this message translates to:
-  /// **'备份文件包含训练数据，请妥善保存。Android 可在 Documents/有思/backups 中查看。'**
-  String get profileBackupAndroidLocation;
-
-  /// No description provided for @profileBackupNotCreated.
-  ///
-  /// In zh, this message translates to:
-  /// **'尚未创建'**
-  String get profileBackupNotCreated;
-
-  /// No description provided for @profileLastBackup.
-  ///
-  /// In zh, this message translates to:
-  /// **'上次备份：{date}'**
-  String profileLastBackup(String date);
-
-  /// No description provided for @profileLatestBackup.
-  ///
-  /// In zh, this message translates to:
-  /// **'最新备份：{name}'**
-  String profileLatestBackup(String name);
-
-  /// No description provided for @profileCreateExport.
-  ///
-  /// In zh, this message translates to:
-  /// **'创建并导出'**
-  String get profileCreateExport;
-
-  /// No description provided for @profileCreateBackup.
-  ///
-  /// In zh, this message translates to:
-  /// **'创建备份'**
-  String get profileCreateBackup;
-
-  /// No description provided for @profileRestoreFromFile.
-  ///
-  /// In zh, this message translates to:
-  /// **'从文件恢复'**
-  String get profileRestoreFromFile;
-
-  /// No description provided for @profileExportBackup.
-  ///
-  /// In zh, this message translates to:
-  /// **'导出备份'**
-  String get profileExportBackup;
-
-  /// No description provided for @profileRestoreFromICloud.
-  ///
-  /// In zh, this message translates to:
-  /// **'从 iCloud 恢复'**
-  String get profileRestoreFromICloud;
-
-  /// No description provided for @profileCopyDiagnostics.
-  ///
-  /// In zh, this message translates to:
-  /// **'复制诊断'**
-  String get profileCopyDiagnostics;
-
-  /// No description provided for @profileExportingVault.
-  ///
-  /// In zh, this message translates to:
-  /// **'正在导出 Vault'**
-  String get profileExportingVault;
-
-  /// No description provided for @profileNotCreated.
-  ///
-  /// In zh, this message translates to:
-  /// **'未创建'**
-  String get profileNotCreated;
-
-  /// No description provided for @profileAvailable.
-  ///
-  /// In zh, this message translates to:
-  /// **'已有'**
-  String get profileAvailable;
-
-  /// No description provided for @profileFile.
-  ///
-  /// In zh, this message translates to:
-  /// **'文件'**
-  String get profileFile;
-
-  /// No description provided for @profileReading.
-  ///
-  /// In zh, this message translates to:
-  /// **'读取中'**
-  String get profileReading;
-
-  /// No description provided for @profilePendingCount.
-  ///
-  /// In zh, this message translates to:
-  /// **'{count} 条'**
-  String profilePendingCount(int count);
-
-  /// No description provided for @profileConfigured.
-  ///
-  /// In zh, this message translates to:
-  /// **'已配置'**
-  String get profileConfigured;
-
-  /// No description provided for @profileNotConfigured.
-  ///
-  /// In zh, this message translates to:
-  /// **'未配置'**
-  String get profileNotConfigured;
-
-  /// No description provided for @profileServerNotConfigured.
-  ///
-  /// In zh, this message translates to:
-  /// **'未配置服务器同步地址'**
-  String get profileServerNotConfigured;
-
-  /// No description provided for @profileServerConfiguredHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'已配置服务器地址，建议先测试连接'**
-  String get profileServerConfiguredHint;
-
-  /// No description provided for @profileServerConnectionFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'连接失败：{error}'**
-  String profileServerConnectionFailed(String error);
-
-  /// No description provided for @profileNoServerSnapshot.
-  ///
-  /// In zh, this message translates to:
-  /// **'暂无服务器快照'**
-  String get profileNoServerSnapshot;
-
-  /// No description provided for @profileRecentSnapshot.
-  ///
-  /// In zh, this message translates to:
-  /// **'最近快照：{date}'**
-  String profileRecentSnapshot(String date);
-
-  /// No description provided for @profileCheckingICloud.
-  ///
-  /// In zh, this message translates to:
-  /// **'正在检查 iCloud Drive 状态'**
-  String get profileCheckingICloud;
-
-  /// No description provided for @profileICloudAvailable.
-  ///
-  /// In zh, this message translates to:
-  /// **'iCloud Drive 可用。'**
-  String get profileICloudAvailable;
-
-  /// No description provided for @profileICloudManualHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'用于手动导出和恢复'**
-  String get profileICloudManualHint;
 
   /// No description provided for @profileICloudSignedOut.
   ///
@@ -1630,89 +1084,11 @@ abstract class AppLocalizations {
   /// **'iCloud Drive 状态未知。'**
   String get profileICloudUnknown;
 
-  /// No description provided for @profileToggleDark.
-  ///
-  /// In zh, this message translates to:
-  /// **'切换到夜间模式'**
-  String get profileToggleDark;
-
-  /// No description provided for @profileToggleLight.
-  ///
-  /// In zh, this message translates to:
-  /// **'切换到白天模式'**
-  String get profileToggleLight;
-
-  /// No description provided for @profileServer.
-  ///
-  /// In zh, this message translates to:
-  /// **'服务器'**
-  String get profileServer;
-
   /// No description provided for @profileCheckUpdates.
   ///
   /// In zh, this message translates to:
   /// **'检查更新'**
   String get profileCheckUpdates;
-
-  /// No description provided for @profileCheckingUpdates.
-  ///
-  /// In zh, this message translates to:
-  /// **'正在检查...'**
-  String get profileCheckingUpdates;
-
-  /// No description provided for @profileUpToDate.
-  ///
-  /// In zh, this message translates to:
-  /// **'当前已是最新版本'**
-  String get profileUpToDate;
-
-  /// No description provided for @profileUpdateFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'暂时无法检查更新'**
-  String get profileUpdateFailed;
-
-  /// No description provided for @profileAndroidUpdate.
-  ///
-  /// In zh, this message translates to:
-  /// **'检查 Android APK 新版本'**
-  String get profileAndroidUpdate;
-
-  /// No description provided for @profileNewVersionDownload.
-  ///
-  /// In zh, this message translates to:
-  /// **'发现新版本 {version}，去官网下载'**
-  String profileNewVersionDownload(String version);
-
-  /// No description provided for @profileServerSettings.
-  ///
-  /// In zh, this message translates to:
-  /// **'服务器备份设置'**
-  String get profileServerSettings;
-
-  /// No description provided for @profileServerAddress.
-  ///
-  /// In zh, this message translates to:
-  /// **'Yours 备份服务器地址'**
-  String get profileServerAddress;
-
-  /// No description provided for @profileApiKeyOptional.
-  ///
-  /// In zh, this message translates to:
-  /// **'API 密钥（可选）'**
-  String get profileApiKeyOptional;
-
-  /// No description provided for @profileApiKeyHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'留空则不发送 Authorization'**
-  String get profileApiKeyHint;
-
-  /// No description provided for @profileClear.
-  ///
-  /// In zh, this message translates to:
-  /// **'清空'**
-  String get profileClear;
 
   /// No description provided for @serverSync.
   ///
@@ -1720,29 +1096,11 @@ abstract class AppLocalizations {
   /// **'服务器同步'**
   String get serverSync;
 
-  /// No description provided for @icloudDrive.
-  ///
-  /// In zh, this message translates to:
-  /// **'iCloud Drive'**
-  String get icloudDrive;
-
-  /// No description provided for @backupPackage.
-  ///
-  /// In zh, this message translates to:
-  /// **'备份包'**
-  String get backupPackage;
-
   /// No description provided for @notCategorized.
   ///
   /// In zh, this message translates to:
   /// **'未分类'**
   String get notCategorized;
-
-  /// No description provided for @noDescription.
-  ///
-  /// In zh, this message translates to:
-  /// **'暂无介绍'**
-  String get noDescription;
 
   /// No description provided for @all.
   ///
@@ -1756,35 +1114,11 @@ abstract class AppLocalizations {
   /// **'添加动作'**
   String get exerciseAdd;
 
-  /// No description provided for @exerciseEdit.
-  ///
-  /// In zh, this message translates to:
-  /// **'编辑动作'**
-  String get exerciseEdit;
-
-  /// No description provided for @exerciseSearchHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'搜索动作，例如 卧推 / 深蹲 / 划船'**
-  String get exerciseSearchHint;
-
   /// No description provided for @exerciseEmpty.
   ///
   /// In zh, this message translates to:
   /// **'本地动作库还没有动作。点击右上角「添加」先建立你的精选动作。'**
   String get exerciseEmpty;
-
-  /// No description provided for @exerciseNoMatch.
-  ///
-  /// In zh, this message translates to:
-  /// **'没有找到匹配动作。可以尝试切换分类或清空搜索。'**
-  String get exerciseNoMatch;
-
-  /// No description provided for @exerciseLocalSubtitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'本地精选动作 · 离线可用'**
-  String get exerciseLocalSubtitle;
 
   /// No description provided for @exerciseName.
   ///
@@ -1792,47 +1126,11 @@ abstract class AppLocalizations {
   /// **'名称'**
   String get exerciseName;
 
-  /// No description provided for @exerciseCategoryOne.
-  ///
-  /// In zh, this message translates to:
-  /// **'目标肌群'**
-  String get exerciseCategoryOne;
-
-  /// No description provided for @exerciseCategoryTwo.
-  ///
-  /// In zh, this message translates to:
-  /// **'所需器械'**
-  String get exerciseCategoryTwo;
-
   /// No description provided for @exerciseDescription.
   ///
   /// In zh, this message translates to:
   /// **'介绍'**
   String get exerciseDescription;
-
-  /// No description provided for @exerciseSaveLocal.
-  ///
-  /// In zh, this message translates to:
-  /// **'保存到本地动作库'**
-  String get exerciseSaveLocal;
-
-  /// No description provided for @exerciseNotFilled.
-  ///
-  /// In zh, this message translates to:
-  /// **'未填写'**
-  String get exerciseNotFilled;
-
-  /// No description provided for @profileOpenLinkFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'无法打开链接。'**
-  String get profileOpenLinkFailed;
-
-  /// No description provided for @profileRecentVaultExport.
-  ///
-  /// In zh, this message translates to:
-  /// **'上次导出 Vault：{name}'**
-  String profileRecentVaultExport(String name);
 
   /// No description provided for @profileVaultExportSummary.
   ///
@@ -1845,12 +1143,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'Yours Vault 已导出：{plans} 个计划、{workouts} 份记录、{exercises} 个动作。公共 Documents 会在后台同步。'**
   String profileVaultExportAndroidSummary(int plans, int workouts, int exercises);
-
-  /// No description provided for @profileRecentVaultExportFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'最近导出 Vault 失败：{error}'**
-  String profileRecentVaultExportFailed(String error);
 
   /// No description provided for @profileVaultExportFailed.
   ///
@@ -1912,95 +1204,17 @@ abstract class AppLocalizations {
   /// **'备份失败：{error}'**
   String profileBackupFailed(String error);
 
-  /// No description provided for @profileRecentBackupExport.
-  ///
-  /// In zh, this message translates to:
-  /// **'上次导出备份：{name}'**
-  String profileRecentBackupExport(String name);
-
   /// No description provided for @profileBackupExportedICloud.
   ///
   /// In zh, this message translates to:
   /// **'备份包已导出到 iCloud Drive：{name}'**
   String profileBackupExportedICloud(String name);
 
-  /// No description provided for @profileRecentExportFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'最近导出失败：{error}'**
-  String profileRecentExportFailed(String error);
-
   /// No description provided for @profileICloudExportFailed.
   ///
   /// In zh, this message translates to:
   /// **'iCloud Drive 导出失败：{error}'**
   String profileICloudExportFailed(String error);
-
-  /// No description provided for @profilePickBackupFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'选择备份包失败：{error}'**
-  String profilePickBackupFailed(String error);
-
-  /// No description provided for @profilePickBackupCancelled.
-  ///
-  /// In zh, this message translates to:
-  /// **'已取消选择备份包。'**
-  String get profilePickBackupCancelled;
-
-  /// No description provided for @profileRestoreBackupTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'从备份包恢复？'**
-  String get profileRestoreBackupTitle;
-
-  /// No description provided for @profileRestoreBackupMessage.
-  ///
-  /// In zh, this message translates to:
-  /// **'将从 {name} 恢复训练计划、训练记录和动作库。恢复前会自动创建安全快照。'**
-  String profileRestoreBackupMessage(String name);
-
-  /// No description provided for @profileRecentRestoreFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'最近恢复失败：{error}'**
-  String profileRecentRestoreFailed(String error);
-
-  /// No description provided for @profilePickICloudBackupFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'选择 iCloud Drive 备份包失败：{error}'**
-  String profilePickICloudBackupFailed(String error);
-
-  /// No description provided for @profilePickICloudBackupCancelled.
-  ///
-  /// In zh, this message translates to:
-  /// **'已取消选择 iCloud Drive 备份包。'**
-  String get profilePickICloudBackupCancelled;
-
-  /// No description provided for @profileRestoreICloudTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'从 iCloud Drive 恢复？'**
-  String get profileRestoreICloudTitle;
-
-  /// No description provided for @profileRestoringICloud.
-  ///
-  /// In zh, this message translates to:
-  /// **'正在从 iCloud Drive 恢复备份...'**
-  String get profileRestoringICloud;
-
-  /// No description provided for @profileICloudRestoreComplete.
-  ///
-  /// In zh, this message translates to:
-  /// **'iCloud Drive 恢复完成'**
-  String get profileICloudRestoreComplete;
-
-  /// No description provided for @profileRecentICloudRestore.
-  ///
-  /// In zh, this message translates to:
-  /// **'最近已从 iCloud Drive 恢复：{name}'**
-  String profileRecentICloudRestore(String name);
 
   /// No description provided for @profileServerAddressSaved.
   ///
@@ -2019,12 +1233,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'请先配置服务器备份地址。'**
   String get profileConfigureServerFirst;
-
-  /// No description provided for @profileConfigureServerSyncFirst.
-  ///
-  /// In zh, this message translates to:
-  /// **'请先配置服务器同步地址。'**
-  String get profileConfigureServerSyncFirst;
 
   /// No description provided for @profileServerSyncFailed.
   ///
@@ -2050,101 +1258,17 @@ abstract class AppLocalizations {
   /// **'已上传 {uploaded} 条变化，拉取 {downloaded} 条服务器事件，应用 {applied} 条。'**
   String profileServerSyncSummary(int uploaded, int downloaded, int applied);
 
-  /// No description provided for @profileServerBackupFound.
-  ///
-  /// In zh, this message translates to:
-  /// **'发现服务器备份'**
-  String get profileServerBackupFound;
-
-  /// No description provided for @profileServerBackupFoundMessage.
-  ///
-  /// In zh, this message translates to:
-  /// **'这台设备还没有本地训练数据。服务器上已有备份，是否恢复到本机？恢复前会自动创建本地安全快照。'**
-  String get profileServerBackupFoundMessage;
-
-  /// No description provided for @profileRestoreToDevice.
-  ///
-  /// In zh, this message translates to:
-  /// **'恢复到本机'**
-  String get profileRestoreToDevice;
-
-  /// No description provided for @profileNormalSyncFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'普通同步失败'**
-  String get profileNormalSyncFailed;
-
   /// No description provided for @profileNormalSyncFailedMessage.
   ///
   /// In zh, this message translates to:
   /// **'普通同步失败：{error}\n\n可以尝试从服务器备份恢复本机。恢复前会自动创建本地安全快照。'**
   String profileNormalSyncFailedMessage(String error);
 
-  /// No description provided for @profileRestoreFromBackup.
-  ///
-  /// In zh, this message translates to:
-  /// **'从备份恢复'**
-  String get profileRestoreFromBackup;
-
-  /// No description provided for @profileServerAvailable.
-  ///
-  /// In zh, this message translates to:
-  /// **'服务器同步可用。'**
-  String profileServerAvailable(int version, int events);
-
-  /// No description provided for @profileServerTestFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'服务器连接测试失败：{error}'**
-  String profileServerTestFailed(String error);
-
-  /// No description provided for @profileDiagnosticsCopied.
-  ///
-  /// In zh, this message translates to:
-  /// **'服务器同步诊断信息已复制。'**
-  String get profileDiagnosticsCopied;
-
-  /// No description provided for @profileDiagnosticsFallbackCopied.
-  ///
-  /// In zh, this message translates to:
-  /// **'诊断生成不完整，已复制基础错误信息。'**
-  String get profileDiagnosticsFallbackCopied;
-
   /// No description provided for @profileRestoreComplete.
   ///
   /// In zh, this message translates to:
   /// **'恢复完成'**
   String get profileRestoreComplete;
-
-  /// No description provided for @profileRestoreSummary.
-  ///
-  /// In zh, this message translates to:
-  /// **'已恢复 {count} 个文件。\n安全快照：{snapshot}\n\n页面数据已重新加载。'**
-  String profileRestoreSummary(int count, String snapshot);
-
-  /// No description provided for @profileAcknowledged.
-  ///
-  /// In zh, this message translates to:
-  /// **'知道了'**
-  String get profileAcknowledged;
-
-  /// No description provided for @profileRestoreFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'恢复失败：{error}'**
-  String profileRestoreFailed(String error);
-
-  /// No description provided for @profileServerRestoreComplete.
-  ///
-  /// In zh, this message translates to:
-  /// **'服务器恢复完成'**
-  String get profileServerRestoreComplete;
-
-  /// No description provided for @profileServerSnapshotRestoreFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'服务器快照恢复失败：{error}'**
-  String profileServerSnapshotRestoreFailed(String error);
 
   /// No description provided for @profileDatabasePreparing.
   ///
@@ -2218,12 +1342,6 @@ abstract class AppLocalizations {
   /// **'本项用时'**
   String get workoutActivityElapsed;
 
-  /// No description provided for @workoutDurationSeconds.
-  ///
-  /// In zh, this message translates to:
-  /// **'持续时间 s'**
-  String get workoutDurationSeconds;
-
   /// No description provided for @workoutSavedLocal.
   ///
   /// In zh, this message translates to:
@@ -2235,18 +1353,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'完成 {exercises} 个动作 · {sets} 组 · {freeRecords} 个自由项目'**
   String workoutCompletedMixedSummary(int exercises, int sets, int freeRecords);
-
-  /// No description provided for @homeFreeRecords.
-  ///
-  /// In zh, this message translates to:
-  /// **'自由项目'**
-  String get homeFreeRecords;
-
-  /// No description provided for @homeSessionRecordCount.
-  ///
-  /// In zh, this message translates to:
-  /// **'{sets} 组 · {freeRecords} 个自由项目'**
-  String homeSessionRecordCount(int sets, int freeRecords);
 
   /// No description provided for @homeActivityRecordCount.
   ///
@@ -2260,23 +1366,11 @@ abstract class AppLocalizations {
   /// **'设置'**
   String get settingsTitle;
 
-  /// No description provided for @settingsDescription.
-  ///
-  /// In zh, this message translates to:
-  /// **'外观、语言与关于有思'**
-  String get settingsDescription;
-
   /// No description provided for @appearanceTitle.
   ///
   /// In zh, this message translates to:
   /// **'外观'**
   String get appearanceTitle;
-
-  /// No description provided for @themeTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'主题'**
-  String get themeTitle;
 
   /// No description provided for @themeLight.
   ///
@@ -2289,18 +1383,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'深色'**
   String get themeDark;
-
-  /// No description provided for @languageDescription.
-  ///
-  /// In zh, this message translates to:
-  /// **'选择有思使用的语言'**
-  String get languageDescription;
-
-  /// No description provided for @settingsCurrentValue.
-  ///
-  /// In zh, this message translates to:
-  /// **'当前：{value}'**
-  String settingsCurrentValue(String value);
 
   /// No description provided for @errorBackupMissing.
   ///
@@ -2422,59 +1504,11 @@ abstract class AppLocalizations {
   /// **'这是有思备份包。你可以将它保存到 iCloud Drive、文件 App 或其他位置，需要时再从文件恢复。'**
   String get backupShareText;
 
-  /// No description provided for @exerciseExampleName.
-  ///
-  /// In zh, this message translates to:
-  /// **'例如：杠铃卧推'**
-  String get exerciseExampleName;
-
-  /// No description provided for @exerciseExampleCategory.
-  ///
-  /// In zh, this message translates to:
-  /// **'例如：胸部'**
-  String get exerciseExampleCategory;
-
-  /// No description provided for @exerciseExampleEquipment.
-  ///
-  /// In zh, this message translates to:
-  /// **'例如：杠铃'**
-  String get exerciseExampleEquipment;
-
   /// No description provided for @yoursVaultName.
   ///
   /// In zh, this message translates to:
   /// **'Yours Vault'**
   String get yoursVaultName;
-
-  /// No description provided for @workoutRestHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'倒计时结束后会停在这里；滑动只浏览，不会写入或撤销记录。'**
-  String get workoutRestHint;
-
-  /// No description provided for @profileServerDetail.
-  ///
-  /// In zh, this message translates to:
-  /// **'{backup}，事件 {events} 条，游标 {cursor}'**
-  String profileServerDetail(String backup, int events, int cursor);
-
-  /// No description provided for @exerciseCopyAsCustom.
-  ///
-  /// In zh, this message translates to:
-  /// **'复制为自定义动作'**
-  String get exerciseCopyAsCustom;
-
-  /// No description provided for @exerciseCopyTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'复制内置动作'**
-  String get exerciseCopyTitle;
-
-  /// No description provided for @exerciseSaveCustomCopy.
-  ///
-  /// In zh, this message translates to:
-  /// **'保存为自定义动作'**
-  String get exerciseSaveCustomCopy;
 
   /// No description provided for @privacyPolicy.
   ///
@@ -2644,54 +1678,6 @@ abstract class AppLocalizations {
   /// **'重试'**
   String get commonRetry;
 
-  /// No description provided for @workoutStatusDone.
-  ///
-  /// In zh, this message translates to:
-  /// **'已完成'**
-  String get workoutStatusDone;
-
-  /// No description provided for @workoutStatusCurrent.
-  ///
-  /// In zh, this message translates to:
-  /// **'该做这组'**
-  String get workoutStatusCurrent;
-
-  /// No description provided for @workoutStatusUpcoming.
-  ///
-  /// In zh, this message translates to:
-  /// **'还没轮到'**
-  String get workoutStatusUpcoming;
-
-  /// No description provided for @workoutActionProgress.
-  ///
-  /// In zh, this message translates to:
-  /// **'动作 {current}/{total}'**
-  String workoutActionProgress(int current, int total);
-
-  /// No description provided for @workoutRestShort.
-  ///
-  /// In zh, this message translates to:
-  /// **'组间 {time}'**
-  String workoutRestShort(String time);
-
-  /// No description provided for @workoutRestPlanned.
-  ///
-  /// In zh, this message translates to:
-  /// **'组间休息 · 计划 {time}'**
-  String workoutRestPlanned(String time);
-
-  /// No description provided for @workoutRestReadyHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'休息中 · 准备好了也可以直接开始'**
-  String get workoutRestReadyHint;
-
-  /// No description provided for @workoutRestOvertime.
-  ///
-  /// In zh, this message translates to:
-  /// **'该练了 +{time}'**
-  String workoutRestOvertime(String time);
-
   /// No description provided for @workoutRestSkipShort.
   ///
   /// In zh, this message translates to:
@@ -2709,12 +1695,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'多休息 15 秒'**
   String get workoutMoreRest15;
-
-  /// No description provided for @workoutRestSkipped.
-  ///
-  /// In zh, this message translates to:
-  /// **'已跳过休息'**
-  String get workoutRestSkipped;
 
   /// No description provided for @workoutRestDoneToast.
   ///
@@ -2751,30 +1731,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'第 {set} 组已更新'**
   String workoutSetUpdated(int set);
-
-  /// No description provided for @workoutSkipAheadAction.
-  ///
-  /// In zh, this message translates to:
-  /// **'先跳过前面，完成这组'**
-  String get workoutSkipAheadAction;
-
-  /// No description provided for @workoutSkipAheadConfirm.
-  ///
-  /// In zh, this message translates to:
-  /// **'再点一次，确认跳过'**
-  String get workoutSkipAheadConfirm;
-
-  /// No description provided for @workoutSkipAheadWarning.
-  ///
-  /// In zh, this message translates to:
-  /// **'{exercise} 第 {set} 组还没做 · 点这里回去'**
-  String workoutSkipAheadWarning(String exercise, int set);
-
-  /// No description provided for @workoutBackToExpected.
-  ///
-  /// In zh, this message translates to:
-  /// **'回到该做的：{exercise} 第 {set} 组'**
-  String workoutBackToExpected(String exercise, int set);
 
   /// No description provided for @workoutSetOfTotal.
   ///

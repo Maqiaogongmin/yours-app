@@ -5,19 +5,24 @@ import 'package:yours/redesign/data/local_training_models.dart';
 
 const profileVolumeRangePrefKey = 'profile.volumeRange';
 
-Future<VolumeRange> loadProfileVolumeRange() async {
+Future<VolumeRange> loadProfileVolumeRange({
+  SharedPreferencesAsync? preferences,
+}) async {
   try {
-    final prefs = await SharedPreferences.getInstance();
-    final name = prefs.getString(profileVolumeRangePrefKey);
+    final prefs = preferences ?? SharedPreferencesAsync();
+    final name = await prefs.getString(profileVolumeRangePrefKey);
     return VolumeRange.values.asNameMap()[name] ?? VolumeRange.week;
   } on Object {
     return VolumeRange.week;
   }
 }
 
-Future<void> saveProfileVolumeRange(VolumeRange range) async {
+Future<void> saveProfileVolumeRange(
+  VolumeRange range, {
+  SharedPreferencesAsync? preferences,
+}) async {
   try {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = preferences ?? SharedPreferencesAsync();
     await prefs.setString(profileVolumeRangePrefKey, range.name);
   } on Object {
     // UI preference failure should not interrupt range switching.

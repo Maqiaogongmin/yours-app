@@ -270,7 +270,7 @@ class _PosterBrandIcon extends StatelessWidget {
                       maxHeight: kPosterHeight,
                       alignment: Alignment.topLeft,
                       child: Transform.translate(
-                        offset: const Offset(-14, -14),
+                        offset: const Offset(-kPosterInset, -kPosterInset),
                         child: SizedBox(
                           width: kPosterWidth,
                           height: kPosterHeight,

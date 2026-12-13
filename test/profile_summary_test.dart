@@ -1,7 +1,10 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+// ignore: depend_on_referenced_packages
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+// ignore: depend_on_referenced_packages
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:yours/redesign/data/local_training_database.dart';
 import 'package:yours/redesign/data/local_training_models.dart';
 import 'package:yours/redesign/data/local_training_repository.dart';
@@ -76,13 +79,16 @@ void main() {
 
   group('profile volume range preferences', () {
     test('defaults to week, persists saved enum names, and falls back on unknown', () async {
-      SharedPreferences.setMockInitialValues({});
+      final previousPlatform = SharedPreferencesAsyncPlatform.instance;
+      SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
+      addTearDown(() => SharedPreferencesAsyncPlatform.instance = previousPlatform);
+
       expect(await loadProfileVolumeRange(), VolumeRange.week);
 
       await saveProfileVolumeRange(VolumeRange.month);
       expect(await loadProfileVolumeRange(), VolumeRange.month);
 
-      SharedPreferences.setMockInitialValues({
+      SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.withData({
         profileVolumeRangePrefKey: 'unexpected_value',
       });
       expect(await loadProfileVolumeRange(), VolumeRange.week);

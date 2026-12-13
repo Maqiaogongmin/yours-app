@@ -7,7 +7,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
 import 'package:yours/l10n/app_localizations.dart';
 import 'package:yours/redesign/navigation/main_shell.dart';
@@ -107,7 +106,7 @@ void main() async {
   };
 
   // Application
-  runApp(const ProviderScope(child: MainApp()));
+  runApp(const MainApp());
 }
 
 class _HarmonySmokeApp extends StatelessWidget {

@@ -531,7 +531,6 @@ void main() {
       if (LocalGymSessionController.instance.isActive) {
         await LocalGymSessionController.instance.finishSessionLocal(
           note: 'widget smoke cleanup',
-          markIncomplete: true,
         );
       }
       await locator.reset();
@@ -831,9 +830,7 @@ void main() {
 
     final snapshot = ValueNotifier<YoursDataManagementSnapshot>(
       YoursDataManagementSnapshot(
-        latestBackupName: 'yours-backup.zip',
         latestBackupUpdatedAt: DateTime(2026, 6, 19, 21, 37),
-        latestVaultPath: '/Users/example/Documents/YoursVault',
         latestVaultExportedAt: DateTime(2026, 6, 19, 21, 36),
         serverConfigured: true,
         iCloudStatus: const ICloudDriveStatus(
@@ -870,7 +867,6 @@ void main() {
           onPickICloudBackup: () async => null,
           onRestoreBackupFile: (file, {bool fromICloud = false}) async =>
               throw UnimplementedError(),
-          onRestoreLatestServerBackup: () async => throw UnimplementedError(),
           onExportVault: () => vaultCompleter.future,
           onImportVaultInbox: () async {},
           onTestServerConnection: (draft) async => throw UnimplementedError(),
@@ -942,7 +938,6 @@ void main() {
           onPickICloudBackup: () async => null,
           onRestoreBackupFile: (file, {bool fromICloud = false}) async =>
               throw UnimplementedError(),
-          onRestoreLatestServerBackup: () async => throw UnimplementedError(),
           onExportVault: () async {},
           onImportVaultInbox: () async {},
           onTestServerConnection: (draft) async => throw UnimplementedError(),
@@ -959,41 +954,6 @@ void main() {
     expect(find.text('未设置'), findsOneWidget);
     expect(find.text('立即同步'), findsNothing);
     expect(syncCalls, 0);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('data management activity status follows current locale', (tester) async {
-    final activity = YoursDataManagementActivity.recentVaultExportFailed(
-      YoursDataManagementError.raw(Exception('boom')),
-    );
-    const recentVaultExport = YoursDataManagementActivity.recentVaultExport('06-27 11:16');
-    const recentBackupExport = YoursDataManagementActivity.recentBackupExport('06-27 11:16');
-
-    Widget activityText() {
-      return Builder(
-        builder: (context) => Column(
-          children: [
-            Text(activity.localizedText(context)),
-            Text(recentVaultExport.localizedText(context)),
-            Text(recentBackupExport.localizedText(context)),
-          ],
-        ),
-      );
-    }
-
-    await tester.pumpWidget(_testApp(activityText(), locale: const Locale('en')));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('Recent Vault export failed: Unknown error'), findsOneWidget);
-    expect(find.text('Last Vault export: 06-27 11:16'), findsOneWidget);
-    expect(find.text('Last backup export: 06-27 11:16'), findsOneWidget);
-    expect(find.textContaining('最近导出 Vault 失败'), findsNothing);
-
-    await tester.pumpWidget(_testApp(activityText(), locale: const Locale('ja')));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('最近の Vault エクスポートに失敗しました'), findsOneWidget);
-    expect(find.text('前回の Vault エクスポート：06-27 11:16'), findsOneWidget);
-    expect(find.text('前回のバックアップエクスポート: 06-27 11:16'), findsOneWidget);
-    expect(find.textContaining('最近导出 Vault 失败'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

@@ -8,7 +8,7 @@ class _CardAnchor extends SingleChildLayoutDelegate {
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
     return BoxConstraints(
-      maxWidth: kPosterWidth - 28,
+      maxWidth: kPosterWidth - kPosterInset * 2,
       maxHeight: kPosterHeight - PosterLayout.minGap * 2,
     );
   }
@@ -26,7 +26,6 @@ class _CardAnchor extends SingleChildLayoutDelegate {
 class _RemovableElementTap extends StatelessWidget {
   const _RemovableElementTap({
     required this.elementKey,
-    required this.interactive,
     required this.justRestored,
     required this.semanticLabel,
     required this.hideHint,
@@ -35,7 +34,6 @@ class _RemovableElementTap extends StatelessWidget {
   });
 
   final GlobalKey elementKey;
-  final bool interactive;
   final bool justRestored;
   final String semanticLabel;
   final String hideHint;
@@ -72,12 +70,12 @@ class _RemovableElementTap extends StatelessWidget {
           );
 
     return Semantics(
-      button: interactive,
+      button: true,
       label: semanticLabel,
-      onTapHint: interactive ? hideHint : null,
+      onTapHint: hideHint,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: interactive ? onRemove : null,
+        onTap: onRemove,
         child: animatedChild,
       ),
     );
@@ -91,7 +89,6 @@ Widget _buildPosterStatsRow({
   required YoursPalette palette,
   required Map<PosterElement, GlobalKey> elementKeys,
   required PosterElement? recentlyRestored,
-  required bool interactive,
   required ValueChanged<PosterElement> onRemove,
 }) {
   final items = <Widget>[
@@ -103,7 +100,6 @@ Widget _buildPosterStatsRow({
         palette: palette,
         elementKeys: elementKeys,
         recentlyRestored: recentlyRestored,
-        interactive: interactive,
         onRemove: onRemove,
       ),
   ];
@@ -138,13 +134,12 @@ Widget _buildSingleStat({
   required YoursPalette palette,
   required Map<PosterElement, GlobalKey> elementKeys,
   required PosterElement? recentlyRestored,
-  required bool interactive,
   required ValueChanged<PosterElement> onRemove,
 }) {
   final (value, unit, label) = switch (stat) {
     PosterElement.volume => (
-        _formatPosterVolume(data.totalVolume.round()),
-        'kg',
+        formatYoursWholeNumber(data.totalVolume.round()),
+        l10n.workoutUnitKg,
         l10n.sharePosterTotalVolume,
       ),
     PosterElement.sets => (
@@ -172,7 +167,6 @@ Widget _buildSingleStat({
 
   return _RemovableElementTap(
     elementKey: elementKeys[stat]!,
-    interactive: interactive,
     justRestored: recentlyRestored == stat,
     semanticLabel: label,
     hideHint: l10n.sharePosterHideElement,
@@ -206,38 +200,21 @@ Widget _buildSingleStat({
   );
 }
 
-Map<CustomSemanticsAction, VoidCallback>? _buildCardCornerSemantics({
-  required bool isFront,
+Map<CustomSemanticsAction, VoidCallback> _buildCardCornerSemantics({
   required AppLocalizations l10n,
   required PosterLayout layout,
 }) {
-  if (!isFront) {
-    return null;
-  }
   final size = layout.cardSize;
-  final topY = math.max(14.0, kPosterHeight - size.height - 14.0);
-  final rightX = math.max(14.0, kPosterWidth - size.width - 14.0);
+  final topY = math.max(kPosterInset, kPosterHeight - size.height - kPosterInset);
+  final rightX = math.max(kPosterInset, kPosterWidth - size.width - kPosterInset);
   return <CustomSemanticsAction, VoidCallback>{
     CustomSemanticsAction(label: l10n.sharePosterMoveTopLeft): () =>
-        layout.updateAnchor(Offset(14, topY), size),
+        layout.updateAnchor(Offset(kPosterInset, topY), size),
     CustomSemanticsAction(label: l10n.sharePosterMoveTopRight): () =>
         layout.updateAnchor(Offset(rightX, topY), size),
     CustomSemanticsAction(label: l10n.sharePosterMoveBottomLeft): () =>
-        layout.updateAnchor(const Offset(14, 14), size),
+        layout.updateAnchor(const Offset(kPosterInset, kPosterInset), size),
     CustomSemanticsAction(label: l10n.sharePosterMoveBottomRight): () =>
-        layout.updateAnchor(Offset(rightX, 14), size),
+        layout.updateAnchor(Offset(rightX, kPosterInset), size),
   };
-}
-
-String _formatPosterVolume(int value) {
-  final sign = value < 0 ? '-' : '';
-  final digits = value.abs().toString();
-  final buffer = StringBuffer(sign);
-  for (var i = 0; i < digits.length; i++) {
-    if (i > 0 && (digits.length - i) % 3 == 0) {
-      buffer.write(',');
-    }
-    buffer.write(digits[i]);
-  }
-  return buffer.toString();
 }

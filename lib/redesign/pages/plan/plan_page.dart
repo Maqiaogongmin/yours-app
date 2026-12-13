@@ -110,7 +110,7 @@ class _PlanPageState extends State<PlanPage> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: TextButton.styleFrom(foregroundColor: kRed),
+            style: TextButton.styleFrom(foregroundColor: context.yoursPalette.danger),
             child: Text(
               context.l10n.commonDelete,
               style: context
@@ -267,7 +267,6 @@ class _PlanPageState extends State<PlanPage> {
                               subtitle: subtitle,
                               detail: null,
                               minHeight: 110,
-                              shadow: true,
                               trailing: PopupMenuButton<String>(
                                 key: ValueKey('plan-menu-${p.id ?? i}'),
                                 onSelected: (value) {

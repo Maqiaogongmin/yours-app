@@ -39,25 +39,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonAdd => 'Add';
 
   @override
-  String get commonClose => 'Close';
-
-  @override
   String get commonRestore => 'Restore';
-
-  @override
-  String get commonSettings => 'Settings';
-
-  @override
-  String get commonTest => 'Test';
-
-  @override
-  String get commonSyncNow => 'Sync Now';
-
-  @override
-  String get commonPendingSync => 'Pending';
-
-  @override
-  String get commonSynced => 'Synced';
 
   @override
   String get commonUnknownError => 'Unknown error';
@@ -69,19 +51,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageSystem => 'System';
 
   @override
-  String get languageChinese => '简体中文';
-
-  @override
-  String get languageEnglish => 'English';
-
-  @override
   String get aboutYours => 'About Yours';
-
-  @override
-  String get officialWebsite => 'Website';
-
-  @override
-  String get githubRepository => 'GitHub Repository';
 
   @override
   String get planTitle => 'Training Plans';
@@ -111,21 +81,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planNoArchived => 'No archived training plans.';
 
   @override
-  String get planNone => 'No training plans';
-
-  @override
   String planCount(int count) {
     return '$count plans · Local first';
   }
-
-  @override
-  String get planSwipeHint => 'Swipe left to edit or delete a plan';
-
-  @override
-  String get planScheduleReady => 'Schedule complete';
-
-  @override
-  String get planScheduleIncomplete => 'Schedule incomplete';
 
   @override
   String get planDeleteTitle => 'Delete Training Plan';
@@ -284,16 +242,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get workoutSummary => 'Workout Summary';
 
   @override
-  String get workoutDefaultDay => 'Default Training Day';
-
-  @override
   String get workoutElapsed => 'Time';
-
-  @override
-  String get workoutExercise => 'Exercise';
-
-  @override
-  String get workoutCurrentExercise => 'Current Exercise';
 
   @override
   String get workoutRestSeconds => 'Rest s';
@@ -311,19 +260,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get workoutUnitSeconds => 's';
 
   @override
-  String get workoutSaveSet => 'Save Set and Continue';
-
-  @override
   String get workoutUndoSet => 'Undo Current Set';
-
-  @override
-  String get workoutRestBetween => 'Rest Between Sets';
-
-  @override
-  String get workoutNextSet => 'Next Set';
-
-  @override
-  String get workoutSkipRest => 'Skip Rest and Continue';
 
   @override
   String get workoutComplete => 'Workout Complete';
@@ -332,20 +269,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get workoutFinishSave => 'End and Save Workout';
 
   @override
-  String get workoutOptional => 'Optional';
-
-  @override
   String get workoutNote => 'Note';
-
-  @override
-  String get workoutActionNote => 'Action Note';
-
-  @override
-  String get workoutSpontaneousNote => 'Set Note';
-
-  @override
-  String get workoutSpontaneousNoteHint =>
-      'Capture how this set felt; leave blank to keep the record empty';
 
   @override
   String get workoutTrainingNote => 'Workout Note';
@@ -364,12 +288,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get workoutSetUndone => 'Current set record undone';
 
   @override
-  String get workoutFirstSet => 'This is already the first set';
-
-  @override
-  String get workoutLastSet => 'This is already the last set';
-
-  @override
   String workoutTimerStartFailed(String error) {
     return 'Workout timer failed to start: $error';
   }
@@ -379,29 +297,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'This training plan has no exercises yet. Edit the plan and add exercises first.';
 
   @override
-  String get workoutNextSummary => 'Next: Workout Summary';
-
-  @override
-  String workoutNextSetLabel(String exercise, int set) {
-    return 'Next set: $exercise · Set $set';
-  }
-
-  @override
-  String get workoutUndoReturnLog => 'Undo current set and return to logging';
-
-  @override
-  String workoutCompletedSummary(int exercises, int sets) {
-    return 'Completed $exercises exercises · $sets sets';
-  }
-
-  @override
   String get workoutUndoLastReturnLog => 'Undo last set and return to logging';
-
-  @override
-  String get workoutNoteHint => 'For example: RIR 2; rest 120s; rep range 6-8';
-
-  @override
-  String get homeTodayStatus => 'Today';
 
   @override
   String homeMonthTitle(int year, int month) {
@@ -412,46 +308,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeWeekdays => 'Mon,Tue,Wed,Thu,Fri,Sat,Sun';
 
   @override
-  String homeDateTitle(int month, int day, String name) {
-    return '$month/$day · $name';
-  }
-
-  @override
-  String get homeNoWorkout => 'No workout';
-
-  @override
-  String get homeNoWorkoutRecord => 'No workout record for this day';
-
-  @override
-  String get homeRecorded => 'Recorded';
-
-  @override
   String get homeIncomplete => 'Incomplete';
-
-  @override
-  String get homeTotalVolume => 'Total volume kg';
-
-  @override
-  String get homeEffectiveSets => 'Working sets';
-
-  @override
-  String get homeMinutes => 'Minutes';
-
-  @override
-  String get homeEmptyRecordMessage =>
-      'No record for this day. Complete a workout to see volume, sets, duration, and notes here.';
 
   @override
   String get homeDefaultRecordName => 'Workout Record';
 
   @override
   String get homeDefaultIncompleteRecordName => 'Incomplete Workout';
-
-  @override
-  String get homeDefaultSavedNote => 'This workout has been saved to the local database.';
-
-  @override
-  String get homeIncompleteWorkoutMarker => 'Incomplete workout plan';
 
   @override
   String get moodGreat => 'Great';
@@ -485,11 +348,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeMetricMinutesUnit => 'min';
-
-  @override
-  String homeDateMonthWeekday(int month, String weekday) {
-    return '$month · $weekday';
-  }
 
   @override
   String homeDateMonthDayWeekday(int month, int day, String weekday) {
@@ -543,11 +401,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeNoSetRecords => 'No workout sets are available for this day.';
 
   @override
-  String homeSetCount(int count) {
-    return '$count sets';
-  }
-
-  @override
   String homeRecordCount(int count) {
     return '$count set records';
   }
@@ -567,11 +420,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeWeightKg => 'Weight kg';
 
   @override
-  String homeSetNote(String exercise, int setIndex, String note) {
-    return '$exercise · Set $setIndex\n$note';
-  }
-
-  @override
   String get homeDashboardSettings => 'Dashboard Settings';
 
   @override
@@ -584,16 +432,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sharePosterCreate => 'Create Poster';
 
   @override
-  String get sharePosterTitle => 'Create Poster';
-
-  @override
-  String get sharePosterSaveToPhotos => 'Save to Photos';
-
-  @override
   String get sharePosterSaving => 'Saving';
-
-  @override
-  String get sharePosterSavedToPhotos => 'Saved to Photos';
 
   @override
   String sharePosterSaveFailed(String error) {
@@ -639,9 +478,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sharePosterExercisesUnit => 'ex';
 
   @override
-  String get sharePosterPickPhoto => 'Choose Photo';
-
-  @override
   String get sharePosterChangePhoto => 'Change';
 
   @override
@@ -663,12 +499,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sharePosterMoveBottomRight => 'Move to bottom-right';
-
-  @override
-  String get sharePosterMoodHero => 'Mood';
-
-  @override
-  String get sharePosterStats => 'Stats';
 
   @override
   String get sharePosterFreeRecord => 'Free';
@@ -708,12 +538,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get sharePosterPrevPoster => 'Previous poster';
-
-  @override
-  String get sharePosterNextPoster => 'Next poster';
-
-  @override
   String get exerciseLibrary => 'Exercise Library';
 
   @override
@@ -723,136 +547,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dataManagement => 'Data Management';
 
   @override
-  String get dataManagementDescription => 'Backup, Vault, and server sync';
-
-  @override
-  String get profileProcessingData => 'Processing data...';
-
-  @override
-  String get profileAboutLinks => 'Website and GitHub Repository';
-
-  @override
-  String get profileAboutLinksUpdate => 'Website, GitHub Repository, and Updates';
-
-  @override
-  String profileNewVersion(String version) {
-    return 'New version $version';
-  }
-
-  @override
-  String get profileVaultPathPending => 'Preparing path';
-
-  @override
-  String get profileVaultNotExported => 'Not exported yet';
-
-  @override
-  String profileLastVaultExport(String date) {
-    return 'Last export: $date';
-  }
-
-  @override
-  String get profileExportVault => 'Export Vault';
-
-  @override
-  String get profileImportInbox => 'Import inbox';
-
-  @override
-  String get profileBackupDescription =>
-      'Create a backup, then save it to Files or another location';
-
-  @override
   String get profileBackupPlaintextWarning =>
       'Backup files contain training data. Store them carefully and do not share them publicly.';
-
-  @override
-  String get profileBackupAndroidLocation =>
-      'Backup files contain training data. On Android, they are visible in Documents/有思/backups.';
-
-  @override
-  String get profileBackupNotCreated => 'No backup yet';
-
-  @override
-  String profileLastBackup(String date) {
-    return 'Last backup: $date';
-  }
-
-  @override
-  String profileLatestBackup(String name) {
-    return 'Latest backup: $name';
-  }
-
-  @override
-  String get profileCreateExport => 'Create and Export';
-
-  @override
-  String get profileCreateBackup => 'Create Backup';
-
-  @override
-  String get profileRestoreFromFile => 'Restore from File';
-
-  @override
-  String get profileExportBackup => 'Export Backup';
-
-  @override
-  String get profileRestoreFromICloud => 'Restore from iCloud';
-
-  @override
-  String get profileCopyDiagnostics => 'Copy Diagnostics';
-
-  @override
-  String get profileExportingVault => 'Exporting Vault';
-
-  @override
-  String get profileNotCreated => 'Not created';
-
-  @override
-  String get profileAvailable => 'Available';
-
-  @override
-  String get profileFile => 'File';
-
-  @override
-  String get profileReading => 'Loading';
-
-  @override
-  String profilePendingCount(int count) {
-    return '$count';
-  }
-
-  @override
-  String get profileConfigured => 'Configured';
-
-  @override
-  String get profileNotConfigured => 'Not configured';
-
-  @override
-  String get profileServerNotConfigured => 'Server sync is not configured';
-
-  @override
-  String get profileServerConfiguredHint =>
-      'Server address is configured. Test the connection first.';
-
-  @override
-  String profileServerConnectionFailed(String error) {
-    return 'Connection failed: $error';
-  }
-
-  @override
-  String get profileNoServerSnapshot => 'No server snapshot';
-
-  @override
-  String profileRecentSnapshot(String date) {
-    return 'Latest snapshot: $date';
-  }
-
-  @override
-  String get profileCheckingICloud => 'Checking iCloud Drive status';
-
-  @override
-  String get profileICloudAvailable => 'iCloud Drive is available.';
-
-  @override
-  String get profileICloudManualHint => 'Use it for manual export and restore';
 
   @override
   String get profileICloudSignedOut =>
@@ -869,63 +565,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileICloudUnknown => 'iCloud Drive status is unknown.';
 
   @override
-  String get profileToggleDark => 'Switch to dark mode';
-
-  @override
-  String get profileToggleLight => 'Switch to light mode';
-
-  @override
-  String get profileServer => 'Server';
-
-  @override
   String get profileCheckUpdates => 'Check for Updates';
-
-  @override
-  String get profileCheckingUpdates => 'Checking...';
-
-  @override
-  String get profileUpToDate => 'You are up to date';
-
-  @override
-  String get profileUpdateFailed => 'Could not check for updates';
-
-  @override
-  String get profileAndroidUpdate => 'Check for a new Android APK';
-
-  @override
-  String profileNewVersionDownload(String version) {
-    return 'Version $version is available. Download it from the website.';
-  }
-
-  @override
-  String get profileServerSettings => 'Server Backup Settings';
-
-  @override
-  String get profileServerAddress => 'Yours backup server address';
-
-  @override
-  String get profileApiKeyOptional => 'API key (optional)';
-
-  @override
-  String get profileApiKeyHint => 'Leave blank to omit Authorization';
-
-  @override
-  String get profileClear => 'Clear';
 
   @override
   String get serverSync => 'Server Sync';
 
   @override
-  String get icloudDrive => 'iCloud Drive';
-
-  @override
-  String get backupPackage => 'Backup Package';
-
-  @override
   String get notCategorized => 'Uncategorized';
-
-  @override
-  String get noDescription => 'No description';
 
   @override
   String get all => 'All';
@@ -934,46 +580,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exerciseAdd => 'Add Exercise';
 
   @override
-  String get exerciseEdit => 'Edit Exercise';
-
-  @override
-  String get exerciseSearchHint => 'Search exercises, such as bench press or squat';
-
-  @override
   String get exerciseEmpty =>
       'Your local exercise library is empty. Tap Add to create an exercise.';
-
-  @override
-  String get exerciseNoMatch => 'No matching exercises. Try another category or clear the search.';
-
-  @override
-  String get exerciseLocalSubtitle => 'Curated locally · Available offline';
 
   @override
   String get exerciseName => 'Name';
 
   @override
-  String get exerciseCategoryOne => 'Target Muscle';
-
-  @override
-  String get exerciseCategoryTwo => 'Equipment';
-
-  @override
   String get exerciseDescription => 'Description';
-
-  @override
-  String get exerciseSaveLocal => 'Save to Local Exercise Library';
-
-  @override
-  String get exerciseNotFilled => 'Not provided';
-
-  @override
-  String get profileOpenLinkFailed => 'Could not open the link.';
-
-  @override
-  String profileRecentVaultExport(String name) {
-    return 'Last Vault export: $name';
-  }
 
   @override
   String profileVaultExportSummary(int plans, int workouts, int exercises) {
@@ -983,11 +597,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String profileVaultExportAndroidSummary(int plans, int workouts, int exercises) {
     return 'Yours Vault exported: $plans plans, $workouts workout records, $exercises exercises. Public Documents will sync in the background.';
-  }
-
-  @override
-  String profileRecentVaultExportFailed(String error) {
-    return 'Recent Vault export failed: $error';
   }
 
   @override
@@ -1040,66 +649,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String profileRecentBackupExport(String name) {
-    return 'Last backup export: $name';
-  }
-
-  @override
   String profileBackupExportedICloud(String name) {
     return 'Backup exported to iCloud Drive: $name';
   }
 
   @override
-  String profileRecentExportFailed(String error) {
-    return 'Recent export failed: $error';
-  }
-
-  @override
   String profileICloudExportFailed(String error) {
     return 'iCloud Drive export failed: $error';
-  }
-
-  @override
-  String profilePickBackupFailed(String error) {
-    return 'Could not choose backup package: $error';
-  }
-
-  @override
-  String get profilePickBackupCancelled => 'Backup selection canceled.';
-
-  @override
-  String get profileRestoreBackupTitle => 'Restore from this backup?';
-
-  @override
-  String profileRestoreBackupMessage(String name) {
-    return 'Restore training plans, workout records, and the exercise library from $name. Yours will create a safety snapshot first.';
-  }
-
-  @override
-  String profileRecentRestoreFailed(String error) {
-    return 'Recent restore failed: $error';
-  }
-
-  @override
-  String profilePickICloudBackupFailed(String error) {
-    return 'Could not choose an iCloud Drive backup: $error';
-  }
-
-  @override
-  String get profilePickICloudBackupCancelled => 'iCloud Drive backup selection canceled.';
-
-  @override
-  String get profileRestoreICloudTitle => 'Restore from iCloud Drive?';
-
-  @override
-  String get profileRestoringICloud => 'Restoring backup from iCloud Drive...';
-
-  @override
-  String get profileICloudRestoreComplete => 'iCloud Drive restore complete';
-
-  @override
-  String profileRecentICloudRestore(String name) {
-    return 'Recently restored from iCloud Drive: $name';
   }
 
   @override
@@ -1110,9 +666,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileConfigureServerFirst => 'Configure the server backup address first.';
-
-  @override
-  String get profileConfigureServerSyncFirst => 'Configure the server sync address first.';
 
   @override
   String profileServerSyncFailed(String error) {
@@ -1131,66 +684,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get profileServerBackupFound => 'Server backup found';
-
-  @override
-  String get profileServerBackupFoundMessage =>
-      'This device has no local training data yet. A server backup is available. Restore it to this device? Yours will create a local safety snapshot first.';
-
-  @override
-  String get profileRestoreToDevice => 'Restore to this device';
-
-  @override
-  String get profileNormalSyncFailed => 'Normal sync failed';
-
-  @override
   String profileNormalSyncFailedMessage(String error) {
     return 'Normal sync failed: $error\n\nYou can try restoring this device from the server backup. Yours will create a local safety snapshot first.';
   }
 
   @override
-  String get profileRestoreFromBackup => 'Restore from backup';
-
-  @override
-  String profileServerAvailable(int version, int events) {
-    return 'Server sync is available.';
-  }
-
-  @override
-  String profileServerTestFailed(String error) {
-    return 'Server connection test failed: $error';
-  }
-
-  @override
-  String get profileDiagnosticsCopied => 'Server sync diagnostics copied.';
-
-  @override
-  String get profileDiagnosticsFallbackCopied =>
-      'Diagnostics were incomplete. Basic error info was copied.';
-
-  @override
   String get profileRestoreComplete => 'Restore complete';
-
-  @override
-  String profileRestoreSummary(int count, String snapshot) {
-    return 'Restored $count files.\nSafety snapshot: $snapshot\n\nPage data has been reloaded.';
-  }
-
-  @override
-  String get profileAcknowledged => 'OK';
-
-  @override
-  String profileRestoreFailed(String error) {
-    return 'Restore failed: $error';
-  }
-
-  @override
-  String get profileServerRestoreComplete => 'Server restore complete';
-
-  @override
-  String profileServerSnapshotRestoreFailed(String error) {
-    return 'Server snapshot restore failed: $error';
-  }
 
   @override
   String get profileDatabasePreparing =>
@@ -1233,22 +732,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get workoutActivityElapsed => 'Item Time';
 
   @override
-  String get workoutDurationSeconds => 'Duration s';
-
-  @override
   String get workoutSavedLocal => 'Workout saved locally.';
 
   @override
   String workoutCompletedMixedSummary(int exercises, int sets, int freeRecords) {
     return 'Completed $exercises exercises · $sets sets · $freeRecords free items';
-  }
-
-  @override
-  String get homeFreeRecords => 'Free Items';
-
-  @override
-  String homeSessionRecordCount(int sets, int freeRecords) {
-    return '$sets sets · $freeRecords free items';
   }
 
   @override
@@ -1260,27 +748,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTitle => 'Settings';
 
   @override
-  String get settingsDescription => 'Appearance, language, and About Yours';
-
-  @override
   String get appearanceTitle => 'Appearance';
-
-  @override
-  String get themeTitle => 'Theme';
 
   @override
   String get themeLight => 'Light';
 
   @override
   String get themeDark => 'Dark';
-
-  @override
-  String get languageDescription => 'Choose the language used by Yours';
-
-  @override
-  String settingsCurrentValue(String value) {
-    return 'Current: $value';
-  }
 
   @override
   String get errorBackupMissing => 'The backup package does not exist.';
@@ -1355,34 +829,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'This is a Yours backup package. Save it to iCloud Drive, Files, or another location, then restore it from a file when needed.';
 
   @override
-  String get exerciseExampleName => 'Example: Bench Press';
-
-  @override
-  String get exerciseExampleCategory => 'Example: Chest';
-
-  @override
-  String get exerciseExampleEquipment => 'Example: Barbell';
-
-  @override
   String get yoursVaultName => 'Yours Vault';
-
-  @override
-  String get workoutRestHint =>
-      'The timer will pause here when it ends. Swiping only previews sets; it will not write or undo records.';
-
-  @override
-  String profileServerDetail(String backup, int events, int cursor) {
-    return '$backup, $events events, cursor $cursor';
-  }
-
-  @override
-  String get exerciseCopyAsCustom => 'Copy as Custom Exercise';
-
-  @override
-  String get exerciseCopyTitle => 'Copy Built-in Exercise';
-
-  @override
-  String get exerciseSaveCustomCopy => 'Save as Custom Exercise';
 
   @override
   String get privacyPolicy => 'Privacy Policy';
@@ -1480,38 +927,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonRetry => 'Retry';
 
   @override
-  String get workoutStatusDone => 'Done';
-
-  @override
-  String get workoutStatusCurrent => 'Up next';
-
-  @override
-  String get workoutStatusUpcoming => 'Later';
-
-  @override
-  String workoutActionProgress(int current, int total) {
-    return 'Exercise $current/$total';
-  }
-
-  @override
-  String workoutRestShort(String time) {
-    return 'Rest $time';
-  }
-
-  @override
-  String workoutRestPlanned(String time) {
-    return 'Rest · $time';
-  }
-
-  @override
-  String get workoutRestReadyHint => 'Resting · start anytime';
-
-  @override
-  String workoutRestOvertime(String time) {
-    return 'Ready +$time';
-  }
-
-  @override
   String get workoutRestSkipShort => 'Skip';
 
   @override
@@ -1519,9 +934,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get workoutMoreRest15 => '15s more rest';
-
-  @override
-  String get workoutRestSkipped => 'Rest skipped';
 
   @override
   String get workoutRestDoneToast => 'Rest complete — next set';
@@ -1547,22 +959,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String workoutSetUpdated(int set) {
     return 'Set $set updated';
-  }
-
-  @override
-  String get workoutSkipAheadAction => 'Skip ahead & complete';
-
-  @override
-  String get workoutSkipAheadConfirm => 'Tap again to confirm';
-
-  @override
-  String workoutSkipAheadWarning(String exercise, int set) {
-    return '$exercise Set $set pending · Go back';
-  }
-
-  @override
-  String workoutBackToExpected(String exercise, int set) {
-    return 'Back to $exercise Set $set';
   }
 
   @override
@@ -1735,7 +1131,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dataBackupAndroidPlaintextNote =>
-      'Backups aren\'t encrypted; don\'t share publicly. Saved under Documents/Yours/backups.';
+      'Backups aren\'t encrypted; don\'t share publicly. Saved under Documents/有思/backups.';
 
   @override
   String get dataRestoreFromBackup => 'Restore from Backup';

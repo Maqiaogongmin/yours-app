@@ -30,7 +30,6 @@ extension _ProfilePageSettingsActions on _ProfilePageActions {
           onPickBackupFile: pickBackupFile,
           onPickICloudBackup: pickICloudBackup,
           onRestoreBackupFile: restoreBackupFile,
-          onRestoreLatestServerBackup: restoreLatestServerBackup,
           onExportVault: exportYoursVault,
           onImportVaultInbox: importYoursVaultInbox,
           onTestServerConnection: testServerConnection,

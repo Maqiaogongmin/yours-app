@@ -10,21 +10,11 @@
   "commonEdit": "編集",
   "commonSave": "保存",
   "commonAdd": "追加",
-  "commonClose": "閉じる",
   "commonRestore": "復元",
-  "commonSettings": "設定",
-  "commonTest": "テスト",
-  "commonSyncNow": "今すぐ同期",
-  "commonPendingSync": "保留中",
-  "commonSynced": "同期済み",
   "commonUnknownError": "不明なエラー",
   "language": "言語",
   "languageSystem": "システム",
-  "languageChinese": "简体中文",
-  "languageEnglish": "英語",
   "aboutYours": "Yoursについて",
-  "officialWebsite": "Webサイト",
-  "githubRepository": "GitHub リポジトリ",
   "planTitle": "トレーニングプラン",
   "planCreate": "新規",
   "planNewName": "新しいトレーニングプラン",
@@ -34,7 +24,6 @@
   "planRestoreActive": "復元",
   "planNoActive": "トレーニングプランはまだありません。",
   "planNoArchived": "アーカイブ済みのトレーニングプランはありません。",
-  "planNone": "トレーニングプランなし",
   "planCount": "{count} プラン · ローカルファースト",
   "@planCount": {
     "placeholders": {
@@ -43,9 +32,6 @@
       }
     }
   },
-  "planSwipeHint": "左にスワイプしてプランを編集または削除します",
-  "planScheduleReady": "スケジュール設定済み",
-  "planScheduleIncomplete": "スケジュール未完了",
   "planDeleteTitle": "トレーニングプランを削除",
   "planDeleteMessage": "「{name}」を削除しますか?この変更は最初にローカルで有効になり、同期キューに追加されます。",
   "@planDeleteMessage": {
@@ -163,27 +149,16 @@
   "workoutEnd": "ワークアウトを終了する",
   "workoutTimer": "ワークアウトタイマー",
   "workoutSummary": "ワークアウトの概要",
-  "workoutDefaultDay": "デフォルトのトレーニング日",
   "workoutElapsed": "時間",
-  "workoutExercise": "エクササイズ",
-  "workoutCurrentExercise": "現在のエクササイズ",
   "workoutRestSeconds": "休息",
   "workoutRest": "休息",
   "workoutWeight": "重量",
   "workoutUnitKg": "kg",
   "workoutUnitSeconds": "秒",
-  "workoutSaveSet": "セットを保存して続行",
   "workoutUndoSet": "現在のセットを元に戻す",
-  "workoutRestBetween": "セット間の休憩",
-  "workoutNextSet": "次のセット",
-  "workoutSkipRest": "休憩をスキップして続行",
   "workoutComplete": "ワークアウト完了",
   "workoutFinishSave": "ワークアウトを終了して保存する",
-  "workoutOptional": "任意",
   "workoutNote": "メモ",
-  "workoutActionNote": "動作メモ",
-  "workoutSpontaneousNote": "セットメモ",
-  "workoutSpontaneousNoteHint": "このセットで感じたことを記録します。空欄の場合は記録されません",
   "workoutTrainingNote": "トレーニングノート",
   "workoutSavedBackup": "ワークアウトが自動的に保存およびバックアップされました: {name}",
   "@workoutSavedBackup": {
@@ -202,8 +177,6 @@
     }
   },
   "workoutSetUndone": "現在のセット記録を取り消しました",
-  "workoutFirstSet": "これはすでに最初のセットです",
-  "workoutLastSet": "もうこれが最終セットです",
   "workoutTimerStartFailed": "ワークアウトタイマーを開始できませんでした: {error}",
   "@workoutTimerStartFailed": {
     "placeholders": {
@@ -213,33 +186,7 @@
     }
   },
   "workoutNoActions": "このトレーニングプランにはエクササイズがありません。先にプランを編集して追加してください。",
-  "workoutNextSummary": "次へ: ワークアウトの概要",
-  "workoutNextSetLabel": "次のセット：{exercise} · セット {set}",
-  "@workoutNextSetLabel": {
-    "placeholders": {
-      "exercise": {
-        "type": "String"
-      },
-      "set": {
-        "type": "int"
-      }
-    }
-  },
-  "workoutUndoReturnLog": "現在の設定を元に戻してログ記録に戻ります",
-  "workoutCompletedSummary": "{exercises} 種目完了 · {sets} セット",
-  "@workoutCompletedSummary": {
-    "placeholders": {
-      "exercises": {
-        "type": "int"
-      },
-      "sets": {
-        "type": "int"
-      }
-    }
-  },
   "workoutUndoLastReturnLog": "最後の設定を元に戻してログ記録に戻ります",
-  "workoutNoteHint": "例：RIR 2、休憩120秒、回数範囲6～8",
-  "homeTodayStatus": "今日",
   "homeMonthTitle": "{month}/{year}",
   "@homeMonthTitle": {
     "placeholders": {
@@ -252,32 +199,9 @@
     }
   },
   "homeWeekdays": "月、火、水、木、金、土、日",
-  "homeDateTitle": "{month}/{day}・{name}",
-  "@homeDateTitle": {
-    "placeholders": {
-      "month": {
-        "type": "int"
-      },
-      "day": {
-        "type": "int"
-      },
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "homeNoWorkout": "トレーニングなし",
-  "homeNoWorkoutRecord": "この日のトレーニング記録はありません",
-  "homeRecorded": "記録済み",
   "homeIncomplete": "未完了",
-  "homeTotalVolume": "総ボリューム kg",
-  "homeEffectiveSets": "ワーキングセット",
-  "homeMinutes": "分",
-  "homeEmptyRecordMessage": "この日の記録はありません。ワークアウトを完了すると、ここでボリューム、セット、期間、メモが表示されます。",
   "homeDefaultRecordName": "トレーニング記録",
   "homeDefaultIncompleteRecordName": "未完了のトレーニング",
-  "homeDefaultSavedNote": "このワークアウトはローカル データベースに保存されています。",
-  "homeIncompleteWorkoutMarker": "未完了のトレーニングプラン",
   "moodGreat": "最高",
   "moodGood": "ちょうどいい",
   "moodMeh": "まあまあ",
@@ -289,17 +213,6 @@
   "homeMetricSetsUnit": "セット",
   "homeMetricItemsUnit": "件",
   "homeMetricMinutesUnit": "分",
-  "homeDateMonthWeekday": "{month}月 ({weekday})",
-  "@homeDateMonthWeekday": {
-    "placeholders": {
-      "month": {
-        "type": "int"
-      },
-      "weekday": {
-        "type": "String"
-      }
-    }
-  },
   "homeDateMonthDayWeekday": "{month}月{day}日 ({weekday})",
   "@homeDateMonthDayWeekday": {
     "placeholders": {
@@ -367,14 +280,6 @@
   },
   "homeSaving": "保存中...",
   "homeNoSetRecords": "この日のセット記録はありません。",
-  "homeSetCount": "{count} セット",
-  "@homeSetCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "homeRecordCount": "{count} 件のセット記録",
   "@homeRecordCount": {
     "placeholders": {
@@ -394,28 +299,11 @@
   "homeSets": "セット",
   "homeReps": "回数",
   "homeWeightKg": "重量kg",
-  "homeSetNote": "{exercise} · {setIndex} を設定する\n{note}",
-  "@homeSetNote": {
-    "placeholders": {
-      "exercise": {
-        "type": "String"
-      },
-      "setIndex": {
-        "type": "int"
-      },
-      "note": {
-        "type": "String"
-      }
-    }
-  },
   "homeDashboardSettings": "ダッシュボードの設定",
   "homeCalendar": "カレンダー",
   "commonDone": "完了",
   "sharePosterCreate": "ポスターを作成",
-  "sharePosterTitle": "ポスターを作成",
-  "sharePosterSaveToPhotos": "写真に保存",
   "sharePosterSaving": "保存中",
-  "sharePosterSavedToPhotos": "写真に保存しました",
   "sharePosterSaveFailed": "保存に失敗しました: {error}",
   "@sharePosterSaveFailed": {
     "placeholders": {
@@ -443,7 +331,6 @@
   "sharePosterBrand": "Yours 表示",
   "sharePosterBrandPill": "Yours",
   "sharePosterExercisesUnit": "種目",
-  "sharePosterPickPhoto": "写真を選択",
   "sharePosterChangePhoto": "変更",
   "sharePosterSaveShort": "保存",
   "sharePosterDateLabel": "{year}年{month}月{day}日 ({weekday})",
@@ -467,8 +354,6 @@
   "sharePosterMoveTopRight": "右上に移動",
   "sharePosterMoveBottomLeft": "左下に移動",
   "sharePosterMoveBottomRight": "右下に移動",
-  "sharePosterMoodHero": "気分",
-  "sharePosterStats": "データ",
   "sharePosterFreeRecord": "フリー",
   "sharePosterBackSemantics": "共有ポスターを閉じる",
   "sharePosterSaveSemantics": "写真に保存",
@@ -500,150 +385,22 @@
       }
     }
   },
-  "sharePosterPrevPoster": "前のポスター",
-  "sharePosterNextPoster": "次のポスター",
   "exerciseLibrary": "エクササイズ",
   "profileTitle": "プロフィール",
   "dataManagement": "データ管理",
-  "dataManagementDescription": "バックアップ・Vault・サーバー同期",
-  "profileProcessingData": "データを処理中...",
-  "profileAboutLinks": "Web サイトと GitHub リポジトリ",
-  "profileAboutLinksUpdate": "Web サイト、GitHub リポジトリ、およびアップデート",
-  "profileNewVersion": "新バージョン {version}",
-  "@profileNewVersion": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "profileVaultPathPending": "パスの準備中",
-  "profileVaultNotExported": "まだエクスポートされていません",
-  "profileLastVaultExport": "前回のエクスポート: {date}",
-  "@profileLastVaultExport": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "profileExportVault": "Vaultをエクスポート",
-  "profileImportInbox": "inboxをインポート",
-  "profileBackupDescription": "バックアップを作成し、ファイルまたは別の場所に保存します。",
   "profileBackupPlaintextWarning": "バックアップファイルにはトレーニングデータが含まれます。大切に保管し、公開共有しないでください。",
-  "profileBackupAndroidLocation": "バックアップファイルにはトレーニングデータが含まれます。Androidでは Documents/有思/backups で確認できます。",
-  "profileBackupNotCreated": "まだ作成されていません",
-  "profileLastBackup": "前回のバックアップ: {date}",
-  "@profileLastBackup": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "profileLatestBackup": "最新のバックアップ: {name}",
-  "@profileLatestBackup": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "profileCreateExport": "作成してエクスポート",
-  "profileCreateBackup": "バックアップを作成",
-  "profileRestoreFromFile": "ファイルから復元",
-  "profileExportBackup": "バックアップのエクスポート",
-  "profileRestoreFromICloud": "iCloudから復元",
-  "profileCopyDiagnostics": "診断情報をコピー",
-  "profileExportingVault": "Vault をエクスポート中",
-  "profileNotCreated": "作成されていません",
-  "profileAvailable": "利用可能",
-  "profileFile": "ファイル",
-  "profileReading": "読み込み中",
-  "profilePendingCount": "{count}",
-  "@profilePendingCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "profileConfigured": "設定済み",
-  "profileNotConfigured": "未設定",
-  "profileServerNotConfigured": "サーバー同期が構成されていません",
-  "profileServerConfiguredHint": "サーバーアドレスが設定されています。まず接続をテストします。",
-  "profileServerConnectionFailed": "接続に失敗しました: {error}",
-  "@profileServerConnectionFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "profileNoServerSnapshot": "サーバーのスナップショットがありません",
-  "profileRecentSnapshot": "最新のスナップショット: {date}",
-  "@profileRecentSnapshot": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "profileCheckingICloud": "iCloud Driveの状態を確認中",
-  "profileICloudAvailable": "iCloudドライブが利用可能です。",
-  "profileICloudManualHint": "手動エクスポートと復元に使用します",
   "profileICloudSignedOut": "このデバイスは iCloud にサインインしていないか、iCloud Drive が無効になっています。",
   "profileICloudContainerUnavailable": "使用可能な iCloud データ ディレクトリがありません。 iCloud DriveとApp IDの設定を確認してください。",
   "profileICloudUnsupported": "iCloud Drive はこのプラットフォームではサポートされていません。",
   "profileICloudUnknown": "iCloudドライブのステータスが不明です。",
-  "profileToggleDark": "ダークモードに切り替える",
-  "profileToggleLight": "ライトモードに切り替える",
-  "profileServer": "サーバ",
   "profileCheckUpdates": "アップデートをチェックする",
-  "profileCheckingUpdates": "チェック中...",
-  "profileUpToDate": "最新バージョンです",
-  "profileUpdateFailed": "アップデートを確認できませんでした",
-  "profileAndroidUpdate": "新しい Android APK を確認する",
-  "profileNewVersionDownload": "バージョン {version} が利用可能です。ウェブサイトからダウンロードしてください。",
-  "@profileNewVersionDownload": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "profileServerSettings": "サーバーバックアップ設定",
-  "profileServerAddress": "Yoursバックアップサーバーのアドレス",
-  "profileApiKeyOptional": "APIキー(オプション)",
-  "profileApiKeyHint": "認証を省略するには空白のままにします",
-  "profileClear": "クリア",
   "serverSync": "サーバー同期",
-  "icloudDrive": "iCloudドライブ",
-  "backupPackage": "バックアップパッケージ",
   "notCategorized": "未分類",
-  "noDescription": "説明なし",
   "all": "全て",
   "exerciseAdd": "エクササイズを追加",
-  "exerciseEdit": "エクササイズを編集",
-  "exerciseSearchHint": "ベンチプレスやスクワットなどのエクササイズを検索する",
   "exerciseEmpty": "ローカルのエクササイズ ライブラリが空です。 「追加」をタップしてエクササイズを作成します。",
-  "exerciseNoMatch": "一致するエクササイズがありません。カテゴリを変更するか検索をクリアしてください。",
-  "exerciseLocalSubtitle": "ローカルで厳選・オフラインで利用可能",
   "exerciseName": "名前",
-  "exerciseCategoryOne": "対象部位",
-  "exerciseCategoryTwo": "使用器具",
   "exerciseDescription": "説明",
-  "exerciseSaveLocal": "ローカルエクササイズライブラリに保存",
-  "exerciseNotFilled": "未入力",
-  "profileOpenLinkFailed": "リンクを開けませんでした。",
-  "profileRecentVaultExport": "前回の Vault エクスポート：{name}",
-  "@profileRecentVaultExport": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "profileVaultExportSummary": "エクスポートされた Vault: {plans} プラン、{workouts} ワークアウト記録、{exercises} エクササイズ。",
   "@profileVaultExportSummary": {
     "placeholders": {
@@ -669,14 +426,6 @@
       },
       "exercises": {
         "type": "int"
-      }
-    }
-  },
-  "profileRecentVaultExportFailed": "最近の Vault エクスポートに失敗しました: {error}",
-  "@profileRecentVaultExportFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
       }
     }
   },
@@ -759,26 +508,10 @@
       }
     }
   },
-  "profileRecentBackupExport": "前回のバックアップエクスポート: {name}",
-  "@profileRecentBackupExport": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "profileBackupExportedICloud": "iCloud Drive にエクスポートされたバックアップ: {name}",
   "@profileBackupExportedICloud": {
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "profileRecentExportFailed": "最近のエクスポートに失敗しました: {error}",
-  "@profileRecentExportFailed": {
-    "placeholders": {
-      "error": {
         "type": "String"
       }
     }
@@ -791,56 +524,9 @@
       }
     }
   },
-  "profilePickBackupFailed": "バックアップ パッケージを選択できませんでした: {error}",
-  "@profilePickBackupFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "profilePickBackupCancelled": "バックアップの選択がキャンセルされました。",
-  "profileRestoreBackupTitle": "このバックアップから復元しますか?",
-  "profileRestoreBackupMessage": "{name} からトレーニング プラン、トレーニング記録、エクササイズ ライブラリを復元します。まず安全スナップショットを作成します。",
-  "@profileRestoreBackupMessage": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "profileRecentRestoreFailed": "最近の復元に失敗しました: {error}",
-  "@profileRecentRestoreFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "profilePickICloudBackupFailed": "iCloud Drive バックアップを選択できませんでした: {error}",
-  "@profilePickICloudBackupFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "profilePickICloudBackupCancelled": "iCloud Drive バックアップの選択がキャンセルされました。",
-  "profileRestoreICloudTitle": "iCloud Driveから復元しますか？",
-  "profileRestoringICloud": "iCloud Drive からバックアップを復元しています...",
-  "profileICloudRestoreComplete": "iCloudドライブの復元が完了しました",
-  "profileRecentICloudRestore": "最近 iCloud Drive から復元されました: {name}",
-  "@profileRecentICloudRestore": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "profileServerAddressSaved": "サーバーのバックアップアドレスが保存されました。",
   "profileServerAddressCleared": "サーバーのバックアップアドレスがクリアされました。",
   "profileConfigureServerFirst": "最初にサーバーのバックアップ アドレスを構成します。",
-  "profileConfigureServerSyncFirst": "最初にサーバー同期アドレスを構成します。",
   "profileServerSyncFailed": "サーバー同期に失敗しました: {error}",
   "@profileServerSyncFailed": {
     "placeholders": {
@@ -865,10 +551,6 @@
       }
     }
   },
-  "profileServerBackupFound": "サーバーのバックアップが見つかりました",
-  "profileServerBackupFoundMessage": "このデバイスにはまだローカル トレーニング データがありません。サーバーのバックアップが利用可能です。このデバイスに復元しますか?まずローカルの安全スナップショットを作成します。",
-  "profileRestoreToDevice": "このデバイスに復元",
-  "profileNormalSyncFailed": "通常の同期に失敗しました",
   "profileNormalSyncFailedMessage": "通常の同期に失敗しました: {error}\n\nサーバーのバックアップからこのデバイスを復元してみてください。まずローカルの安全スナップショットを作成します。",
   "@profileNormalSyncFailedMessage": {
     "placeholders": {
@@ -877,58 +559,7 @@
       }
     }
   },
-  "profileRestoreFromBackup": "バックアップから復元する",
-  "profileServerAvailable": "サーバー同期が利用可能です。",
-  "@profileServerAvailable": {
-    "placeholders": {
-      "version": {
-        "type": "int"
-      },
-      "events": {
-        "type": "int"
-      }
-    }
-  },
-  "profileServerTestFailed": "サーバー接続テストが失敗しました: {error}",
-  "@profileServerTestFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "profileDiagnosticsCopied": "サーバー同期診断がコピーされました。",
-  "profileDiagnosticsFallbackCopied": "診断情報を完全に取得できなかったため、基本的なエラー情報をコピーしました。",
   "profileRestoreComplete": "復元が完了しました",
-  "profileRestoreSummary": "{count} ファイルを復元しました。\n安全スナップショット: {snapshot}\n\nページデータがリロードされました。",
-  "@profileRestoreSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "snapshot": {
-        "type": "String"
-      }
-    }
-  },
-  "profileAcknowledged": "わかりました",
-  "profileRestoreFailed": "復元に失敗しました: {error}",
-  "@profileRestoreFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "profileServerRestoreComplete": "サーバーの復元が完了しました",
-  "profileServerSnapshotRestoreFailed": "サーバースナップショットの復元に失敗しました: {error}",
-  "@profileServerSnapshotRestoreFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "profileDatabasePreparing": "データベースは復元されたばかりで、接続の準備中です。しばらくしてからもう一度お試しください。",
   "profileServerReturnedHtml": "サーバーからWebページが返されました。アドレスがYoursバックアップサーバーを指しているか確認してください。",
   "profileTargetServer": "ターゲットサーバー",
@@ -951,7 +582,6 @@
   "workoutCompleteFreeRecord": "この項目を完了",
   "workoutUndoFreeRecord": "項目の記録を取り消す",
   "workoutActivityElapsed": "項目の所要時間",
-  "workoutDurationSeconds": "継続時間 s",
   "workoutSavedLocal": "ワークアウトをローカルに保存しました。",
   "workoutCompletedMixedSummary": "{exercises}種目 · {sets}セット · フリー項目{freeRecords}件を完了",
   "@workoutCompletedMixedSummary": {
@@ -959,18 +589,6 @@
       "exercises": {
         "type": "int"
       },
-      "sets": {
-        "type": "int"
-      },
-      "freeRecords": {
-        "type": "int"
-      }
-    }
-  },
-  "homeFreeRecords": "フリー項目",
-  "homeSessionRecordCount": "{sets}セット · フリー項目{freeRecords}件",
-  "@homeSessionRecordCount": {
-    "placeholders": {
       "sets": {
         "type": "int"
       },
@@ -988,20 +606,9 @@
     }
   },
   "settingsTitle": "設定",
-  "settingsDescription": "外観、言語、Yoursについて",
   "appearanceTitle": "外観",
-  "themeTitle": "テーマ",
   "themeLight": "ライト",
   "themeDark": "ダーク",
-  "languageDescription": "Yoursで使用する言語を選択",
-  "settingsCurrentValue": "現在: {value}",
-  "@settingsCurrentValue": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
   "errorBackupMissing": "バックアップパッケージが存在しません。",
   "errorBackupEmpty": "サーバーは空のバックアップ パッケージを返しました。",
   "errorInvalidBackup": "選択したファイルは有効なバックアップ パッケージではありません。",
@@ -1039,28 +646,7 @@
   "backupShareTitle": "Yoursバックアップをエクスポート",
   "backupShareSubject": "Yoursバックアップ",
   "backupShareText": "これはYoursのバックアップパッケージです。iCloud Drive、ファイル、または別の場所に保存し、必要なときにファイルから復元できます。",
-  "exerciseExampleName": "例: ベンチプレス",
-  "exerciseExampleCategory": "例: 胸部",
-  "exerciseExampleEquipment": "例: バーベル",
   "yoursVaultName": "Yours Vault",
-  "workoutRestHint": "タイマーが終了するとここで一時停止します。スワイプするとセットのプレビューのみが表示されます。レコードの書き込みや取り消しは行いません。",
-  "profileServerDetail": "{backup}、{events} イベント、カーソル {cursor}",
-  "@profileServerDetail": {
-    "placeholders": {
-      "backup": {
-        "type": "String"
-      },
-      "events": {
-        "type": "int"
-      },
-      "cursor": {
-        "type": "int"
-      }
-    }
-  },
-  "exerciseCopyAsCustom": "カスタム種目として複製",
-  "exerciseCopyTitle": "内蔵種目を複製",
-  "exerciseSaveCustomCopy": "カスタム種目として保存",
   "privacyPolicy": "プライバシーポリシー",
   "privacyConsentTitle": "Yours プライバシーポリシー",
   "privacyConsentMessage": "Yoursはローカルファーストのデータ方針を採用しています。トレーニングデータはデフォルトで端末に保存されます。",
@@ -1089,49 +675,9 @@
   "privacyConsentDecline": "同意せず終了",
   "privacyInitializationFailed": "アプリを初期化できませんでした。もう一度お試しください。",
   "commonRetry": "再試行",
-  "workoutStatusDone": "完了",
-  "workoutStatusCurrent": "次のセット",
-  "workoutStatusUpcoming": "あとで",
-  "workoutActionProgress": "種目 {current}/{total}",
-  "@workoutActionProgress": {
-    "placeholders": {
-      "current": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "workoutRestShort": "休憩 {time}",
-  "@workoutRestShort": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "workoutRestPlanned": "休憩 · 予定 {time}",
-  "@workoutRestPlanned": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "workoutRestReadyHint": "休憩中・いつでも開始できます",
-  "workoutRestOvertime": "再開 +{time}",
-  "@workoutRestOvertime": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "workoutRestSkipShort": "スキップ",
   "workoutLessRest15": "休憩を15秒短縮",
   "workoutMoreRest15": "休憩を15秒延長",
-  "workoutRestSkipped": "休憩をスキップしました",
   "workoutRestDoneToast": "休憩終了・次のセットへ",
   "workoutRestBubble": "休憩 {time}",
   "@workoutRestBubble": {
@@ -1161,30 +707,6 @@
   "workoutSetUpdated": "第{set}セットを更新しました",
   "@workoutSetUpdated": {
     "placeholders": {
-      "set": {
-        "type": "int"
-      }
-    }
-  },
-  "workoutSkipAheadAction": "前を飛ばして完了",
-  "workoutSkipAheadConfirm": "もう一度タップして確定",
-  "workoutSkipAheadWarning": "{exercise} 第{set}セット未完了・戻る",
-  "@workoutSkipAheadWarning": {
-    "placeholders": {
-      "exercise": {
-        "type": "String"
-      },
-      "set": {
-        "type": "int"
-      }
-    }
-  },
-  "workoutBackToExpected": "次の組へ戻る：{exercise} 第{set}セット",
-  "@workoutBackToExpected": {
-    "placeholders": {
-      "exercise": {
-        "type": "String"
-      },
       "set": {
         "type": "int"
       }
@@ -1306,7 +828,7 @@
   "dataICloudSignedOut": "iCloud 未サインイン",
   "dataICloudUnavailable": "iCloud 利用不可",
   "dataBackupPlaintextNote": "バックアップは暗号化されていません。公開しないでください。",
-  "dataBackupAndroidPlaintextNote": "バックアップは暗号化されていません。公開しないでください。Documents/Yours/backups に保存されます。",
+  "dataBackupAndroidPlaintextNote": "バックアップは暗号化されていません。公開しないでください。Documents/有思/backups に保存されます。",
   "dataRestoreFromBackup": "バックアップから復元",
   "dataVaultExportedAt": "{time} エクスポート済",
   "@dataVaultExportedAt": {

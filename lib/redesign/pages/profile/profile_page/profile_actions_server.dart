@@ -118,7 +118,6 @@ extension _ProfilePageServerActions on _ProfilePageActions {
           return;
         }
         setState(() {
-          state._latestBackup = sync.backup.file;
           state._latestBackupUpdatedAt = sync.backup.createdAt;
         });
         state._publishDataManagementSnapshot();
@@ -225,7 +224,6 @@ extension _ProfilePageServerActions on _ProfilePageActions {
       if (!state.mounted) {
         return result;
       }
-      setState(() => state._latestBackup = result.source);
       RedesignDataRefresh.instance.notifyRestored();
       await state._loadLatestBackup();
       await state._loadPendingSyncCount();

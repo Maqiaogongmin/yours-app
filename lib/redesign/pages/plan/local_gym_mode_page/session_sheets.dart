@@ -2,6 +2,9 @@ part of '../local_gym_mode_page.dart';
 
 extension _LocalGymSheetsFlow on _LocalGymModePageState {
   Future<void> _finishSession({bool openPoster = false}) async {
+    if (_session.isSaving) {
+      return;
+    }
     final shareDate = DateTime.now();
     final messenger = ScaffoldMessenger.of(context);
     await _session.finishSessionLocal(
@@ -228,7 +231,7 @@ class _RestEditorSheet extends StatelessWidget {
             children: [
               for (final sec in const [0, 60, 90, 120, 180])
                 ActionChip(
-                  label: Text('${sec}s'),
+                  label: Text('$sec${context.l10n.workoutUnitSeconds}'),
                   onPressed: () {
                     controller.text = '$sec';
                     onChanged();

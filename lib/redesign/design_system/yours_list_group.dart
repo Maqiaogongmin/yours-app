@@ -80,10 +80,12 @@ class YoursProfileRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.yoursPalette;
+    final badgeFg = iconMuted ? palette.subtle : context.yoursTone(iconTone);
     final badgeBg = iconMuted
         ? palette.fg.withValues(alpha: 0.06)
-        : palette.accentSoft;
-    final badgeFg = iconMuted ? palette.subtle : context.yoursTone(iconTone);
+        : (iconTone == YoursTone.accent
+              ? palette.accentSoft
+              : badgeFg.withValues(alpha: 0.14));
     final valueText = trailingValue?.trim();
 
     final row = ConstrainedBox(

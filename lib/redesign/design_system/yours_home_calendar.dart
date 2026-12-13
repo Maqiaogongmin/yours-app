@@ -2,7 +2,6 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:yours/redesign/data/local_training_models.dart';
-import 'package:yours/redesign/design_system/yours_design_tokens.dart';
 import 'package:yours/redesign/localization/localization.dart';
 import 'package:yours/redesign/theme/redesign_theme.dart';
 
@@ -170,7 +169,6 @@ class _YoursHomeCalendarCardState extends State<YoursHomeCalendarCard> {
         color: palette.surface,
         borderRadius: BorderRadius.circular(26),
         border: Border.all(color: palette.border.withValues(alpha: 0.7)),
-        boxShadow: context.yoursCardShadow,
       ),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
       child: Column(

@@ -23,8 +23,6 @@ enum GymSetStatus { done, expected, pending }
 @immutable
 class GymSetCardData {
   const GymSetCardData({
-    required this.flatIndex,
-    required this.exerciseIndex,
     required this.setIndex,
     required this.targetSets,
     required this.action,
@@ -34,14 +32,9 @@ class GymSetCardData {
     required this.weightText,
     required this.repsText,
     required this.durationText,
-    required this.restText,
     required this.noteText,
-    required this.noteEdited,
-    this.completedRestSeconds,
   });
 
-  final int flatIndex;
-  final int exerciseIndex;
   final int setIndex;
   final int targetSets;
   final LocalTrainingActionModel action;
@@ -51,10 +44,7 @@ class GymSetCardData {
   final String weightText;
   final String repsText;
   final String durationText;
-  final String restText;
   final String noteText;
-  final bool noteEdited;
-  final int? completedRestSeconds;
 }
 
 mixin _LocalGymSessionDeck on ChangeNotifier, _LocalGymSessionState {
@@ -195,27 +185,21 @@ mixin _LocalGymSessionDeck on ChangeNotifier, _LocalGymSessionState {
     String weightText;
     String repsText;
     String durationText;
-    String restText;
     if (draft != null) {
       weightText = draft.weightText;
       repsText = draft.repsText;
       durationText = draft.durationText;
-      restText = draft.restText;
     } else if (saved != null) {
       weightText = _formatWeightValue(saved.weight);
       repsText = saved.reps?.toString() ?? '';
       durationText = saved.durationSeconds?.toString() ?? '';
-      restText = saved.restSeconds?.toString() ?? '';
     } else {
       weightText = _formatWeightValue(action.targetWeight);
       repsText = action.targetReps.toString();
       durationText = action.targetDurationSeconds?.toString() ?? '';
-      restText = action.targetRestSeconds?.toString() ?? '';
     }
 
     return GymSetCardData(
-      flatIndex: i,
-      exerciseIndex: ref.exerciseIndex,
       setIndex: ref.setIndex,
       targetSets: targetSets,
       action: action,
@@ -225,10 +209,7 @@ mixin _LocalGymSessionDeck on ChangeNotifier, _LocalGymSessionState {
       weightText: weightText,
       repsText: repsText,
       durationText: durationText,
-      restText: restText,
       noteText: noteText,
-      noteEdited: noteEdited,
-      completedRestSeconds: saved?.restSeconds,
     );
   }
 

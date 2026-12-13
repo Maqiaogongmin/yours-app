@@ -41,9 +41,7 @@ class _MainShellState extends State<MainShell>
   final GlobalKey _weatherLayerKey = GlobalKey();
   late final HomeWeatherController _weather = HomeWeatherController(vsync: this);
   ModalRoute<void>? _subscribedRoute;
-  int _selectedIndex = _screenshotInitialTab < 0
-      ? 0
-      : (_screenshotInitialTab > 3 ? 3 : _screenshotInitialTab);
+  int _selectedIndex = _screenshotInitialTab.clamp(0, TabItem.values.length - 1);
   late final ValueNotifier<int> _selectedTab = ValueNotifier<int>(_selectedIndex);
   int _dataRevision = 0;
   late List<Widget> _tabPages = _buildTabPages();
@@ -90,11 +88,11 @@ class _MainShellState extends State<MainShell>
                 left: barRect.left,
                 right: barRect.right,
                 top: barRect.top,
-                radius: 31,
+                radius: YoursFloatingTabBar.barRadius,
               );
     _weather.setFallbackBarLedge(barLedge);
     _weather.syncEnvironment(
-      homeTabSelected: _selectedIndex == 0,
+      homeTabSelected: _selectedIndex == TabItem.home.index,
       reduceMotion: mq.disableAnimations,
       tier: YoursGlassTier.of(context),
     );
@@ -155,7 +153,7 @@ class _MainShellState extends State<MainShell>
     }
     setState(() => _selectedIndex = index);
     _selectedTab.value = index;
-    _weather.syncEnvironment(homeTabSelected: index == 0);
+    _weather.syncEnvironment(homeTabSelected: index == TabItem.home.index);
   }
 
   Future<void> _createDailyBackupIfNeeded() async {
@@ -235,13 +233,14 @@ class _MainShellState extends State<MainShell>
     final pages = IndexedStack(
       index: _selectedIndex,
       children: [
-        TickerMode(
-          enabled: _selectedIndex == 0,
-          child: _tabPages[0],
-        ),
-        _tabPages[1],
-        _tabPages[2],
-        _tabPages[3],
+        for (var i = 0; i < _tabPages.length; i++)
+          if (i == TabItem.home.index)
+            TickerMode(
+              enabled: _selectedIndex == TabItem.home.index,
+              child: _tabPages[i],
+            )
+          else
+            _tabPages[i],
       ],
     );
 
@@ -257,7 +256,7 @@ class _MainShellState extends State<MainShell>
               child: HomeWeatherLayer(
                 controller: _weather,
                 layerKey: _weatherLayerKey,
-                enabled: _selectedIndex == 0,
+                enabled: _selectedIndex == TabItem.home.index,
               ),
             ),
             SafeArea(
@@ -465,7 +464,6 @@ class _ActiveWorkoutBubble extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: isOvertime ? palette.success : palette.accent,
                   borderRadius: BorderRadius.circular(999),
-                  boxShadow: context.yoursCardShadow,
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,

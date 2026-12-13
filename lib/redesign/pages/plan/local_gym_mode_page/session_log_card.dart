@@ -54,9 +54,7 @@ class _LocalGymGlassSetCard extends StatelessWidget {
     final weightController = data.isFreeRecord ? freeWeightCtrl : weightCtrl;
     final secondaryController = data.isFreeRecord ? freeDurationCtrl : repsCtrl;
     final secondaryText = data.isFreeRecord ? data.durationText : data.repsText;
-    final noteDisplay = editable
-        ? _liveNotePreview(session)
-        : data.noteText;
+    final noteDisplay = editable ? session.currentSetNote : data.noteText;
 
     final cardBody = LayoutBuilder(
       builder: (context, constraints) {
@@ -203,7 +201,7 @@ class _LocalGymGlassSetCard extends StatelessWidget {
           );
 
     return YoursGlassSurface(
-      radius: 30,
+      radius: kYoursWorkoutCardRadius,
       tint: tint,
       live: isFrontLive,
       showShadow: showShadow,
@@ -211,16 +209,15 @@ class _LocalGymGlassSetCard extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          if (contentOpacity < 0.999)
-            Opacity(opacity: contentOpacity, child: cardBody)
-          else
-            cardBody,
+          Opacity(opacity: contentOpacity, child: cardBody),
           Positioned.fill(
             child: YoursWorkoutRestFrostOverlay(
               active: isRestingHere,
               isFront: isFrontLive,
+              opacity: contentOpacity,
+              clockTick: session.clockTick,
               remainingFraction: () => session.restRemainingFraction,
-              radius: 30,
+              radius: kYoursWorkoutCardRadius,
             ),
           ),
           if (isRestingHere)
@@ -230,6 +227,7 @@ class _LocalGymGlassSetCard extends StatelessWidget {
               bottom: 14,
               child: YoursWorkoutRestControlBar(
                 isFront: isFrontLive,
+                opacity: contentOpacity,
                 clockTick: session.clockTick,
                 countdownText: () => _formatRestMinutesSeconds(session.restRemainingSeconds),
                 skipLabel: context.l10n.workoutRestSkipShort,
@@ -242,15 +240,11 @@ class _LocalGymGlassSetCard extends StatelessWidget {
           Positioned.fill(
             child: YoursWorkoutSheenOverlay(
               triggerId: sheenTriggerId,
-              radius: 30,
+              radius: kYoursWorkoutCardRadius,
             ),
           ),
         ],
       ),
     );
-  }
-
-  String _liveNotePreview(LocalGymSessionController session) {
-    return session.currentSetNote;
   }
 }

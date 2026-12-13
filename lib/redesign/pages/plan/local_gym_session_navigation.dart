@@ -27,34 +27,6 @@ mixin _LocalGymSessionNavigation on ChangeNotifier, _LocalGymSessionState {
     notifyListeners();
   }
 
-  Future<void> replaceCurrentExercise(String exerciseName) async {
-    if (_actions.isEmpty) {
-      return;
-    }
-    await replaceCurrentAction(currentAction.copyWith(name: exerciseName));
-  }
-
-  @override
-  void advanceAfterRest() {
-    if (_finished || _actions.isEmpty) {
-      return;
-    }
-    final nextExerciseIndex = _restNextExerciseIndex;
-    final nextSetIndex = _restNextSetIndex;
-    _clearRest();
-    if (nextExerciseIndex != null && nextSetIndex != null) {
-      final exerciseChanged = _exerciseIndex != nextExerciseIndex;
-      _exerciseIndex = nextExerciseIndex;
-      _setIndex = nextSetIndex;
-      if (exerciseChanged) {
-        _markActionStartedIfNeeded(_exerciseIndex);
-      }
-    } else {
-      _moveToNextSet();
-    }
-    notifyListeners();
-  }
-
   void adjustRest(int deltaSeconds) {
     if (!isResting || _restStartedAt == null) {
       return;
@@ -112,94 +84,73 @@ mixin _LocalGymSessionNavigation on ChangeNotifier, _LocalGymSessionState {
     return jumpToFlat(flatIndex - 1);
   }
 
-  @override
-  void _moveToNextSet() {
-    final previousExerciseIndex = _exerciseIndex;
-    if (_setIndex >= currentTargetSets) {
-      if (_exerciseIndex < _actions.length - 1) {
-        _exerciseIndex += 1;
-        _setIndex = 1;
-      }
-      if (isRestComplete) {
-        _clearRest();
-      }
-    } else {
-      _setIndex += 1;
-    }
-    if (_exerciseIndex != previousExerciseIndex) {
-      _markActionStartedIfNeeded(_exerciseIndex);
-    }
-  }
-
   Future<CompletedSetUndo?> undoCurrentSet() async {
     if (!_active || _saving) {
       return null;
     }
-
     final snapshotIndex = _currentSetSnapshotIndex;
     if (snapshotIndex == -1) {
       return null;
     }
-
-    final snapshot = _history.removeAt(snapshotIndex);
-    _clearRest();
-    _finished = false;
-    _saving = false;
-    _exerciseIndex = snapshot.exerciseIndex;
-    _setIndex = snapshot.setIndex;
-    _expectedFlat = flatIndex;
-    _actionStartedAtByIndex[snapshot.exerciseIndex] = DateTime.now();
-    _actionStartedAt = _actionStartedAtByIndex[snapshot.exerciseIndex]!;
-    if (!_stopwatch.isRunning) {
-      _stopwatch.start();
-    }
-    _ensureTicker();
-    await _repository.deleteWorkoutLog(snapshot.logId);
-    notifyListeners();
-    return snapshot.toUndo();
+    return _undoSnapshotAt(snapshotIndex);
   }
 
   Future<CompletedSetUndo?> undoLastCompletedSet() async {
     if (!_active || _history.isEmpty || _saving) {
       return null;
     }
+    return _undoSnapshotAt(_history.length - 1);
+  }
 
-    final snapshot = _history.removeLast();
-    _clearRest();
-    _finished = false;
-    _saving = false;
-    _exerciseIndex = snapshot.exerciseIndex;
-    _setIndex = snapshot.setIndex;
-    _expectedFlat = flatIndex;
-    _actionStartedAtByIndex[snapshot.exerciseIndex] = DateTime.now();
-    _actionStartedAt = _actionStartedAtByIndex[snapshot.exerciseIndex]!;
-    if (!_stopwatch.isRunning) {
-      _stopwatch.start();
-    }
-    _ensureTicker();
-    await _repository.deleteWorkoutLog(snapshot.logId);
+  Future<CompletedSetUndo?> _undoSnapshotAt(int snapshotIndex) async {
+    final snapshot = _history[snapshotIndex];
+    _saving = true;
     notifyListeners();
-    return snapshot.toUndo();
+    try {
+      await _repository.deleteWorkoutLog(snapshot.logId);
+      _history.removeAt(snapshotIndex);
+      _clearRest();
+      _finished = false;
+      _exerciseIndex = snapshot.exerciseIndex;
+      _setIndex = snapshot.setIndex;
+      _expectedFlat = flatIndex;
+      _actionStartedAtByIndex[snapshot.exerciseIndex] = DateTime.now();
+      _actionStartedAt = _actionStartedAtByIndex[snapshot.exerciseIndex]!;
+      if (!_stopwatch.isRunning) {
+        _stopwatch.start();
+      }
+      _ensureTicker();
+      return snapshot.toUndo();
+    } finally {
+      _saving = false;
+      notifyListeners();
+    }
   }
 
   Future<void> finishSessionLocal({
     String note = '',
-    bool markIncomplete = false,
     WorkoutMood? mood,
   }) async {
-    final sessionId = _sessionId;
-    final finalNote = _buildFinalNote(note: note, markIncomplete: markIncomplete);
-    _saving = true;
-    _finishWorkoutState();
-    if (sessionId != null) {
-      await flushInputDrafts();
-      await _repository.deleteWorkoutInputDraftsForSession(sessionId);
-      await _repository.finishSession(sessionId, note: finalNote, mood: mood);
+    if (_saving) {
+      return;
     }
-    _inputDrafts.clear();
-    _saving = false;
-    _active = false;
+    final sessionId = _sessionId;
+    final finalNote = note.trim();
+    _saving = true;
     notifyListeners();
+    try {
+      if (sessionId != null) {
+        await flushInputDrafts();
+        await _repository.deleteWorkoutInputDraftsForSession(sessionId);
+        await _repository.finishSession(sessionId, note: finalNote, mood: mood);
+      }
+      _finishWorkoutState();
+      _inputDrafts.clear();
+      _active = false;
+    } finally {
+      _saving = false;
+      notifyListeners();
+    }
   }
 
   Future<LocalGymFinishResult> createFinishBackup() async {
@@ -221,10 +172,9 @@ mixin _LocalGymSessionNavigation on ChangeNotifier, _LocalGymSessionState {
 
   Future<LocalGymFinishResult> finishSession({
     String note = '',
-    bool markIncomplete = false,
     WorkoutMood? mood,
   }) async {
-    await finishSessionLocal(note: note, markIncomplete: markIncomplete, mood: mood);
+    await finishSessionLocal(note: note, mood: mood);
     return createFinishBackup();
   }
 
@@ -232,10 +182,6 @@ mixin _LocalGymSessionNavigation on ChangeNotifier, _LocalGymSessionState {
     final normalized = path.replaceAll(r'\', '/');
     final index = normalized.lastIndexOf('/');
     return index == -1 ? normalized : normalized.substring(index + 1);
-  }
-
-  String _buildFinalNote({required String note, required bool markIncomplete}) {
-    return note.trim();
   }
 
   @override
@@ -255,13 +201,6 @@ mixin _LocalGymSessionNavigation on ChangeNotifier, _LocalGymSessionState {
     _restTargetFlat = sets.isEmpty ? null : resolvedTarget.clamp(0, sets.length - 1);
     _restFromLogId = fromLogId;
     _restOriginalSavedSeconds = savedRestSeconds;
-    if (_restTargetFlat != null && sets.isNotEmpty) {
-      final targetRef = sets[_restTargetFlat!];
-      _restNextExerciseIndex = targetRef.exerciseIndex;
-      _restNextSetIndex = targetRef.setIndex;
-    } else {
-      _captureRestAdvanceTarget();
-    }
     var reachedEnd = false;
     _restTicker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!isResting) {
@@ -280,21 +219,6 @@ mixin _LocalGymSessionNavigation on ChangeNotifier, _LocalGymSessionState {
     notifyListeners();
   }
 
-  void _captureRestAdvanceTarget() {
-    if (_setIndex >= currentTargetSets) {
-      if (_exerciseIndex < _actions.length - 1) {
-        _restNextExerciseIndex = _exerciseIndex + 1;
-        _restNextSetIndex = 1;
-      } else {
-        _restNextExerciseIndex = _exerciseIndex;
-        _restNextSetIndex = _setIndex;
-      }
-    } else {
-      _restNextExerciseIndex = _exerciseIndex;
-      _restNextSetIndex = _setIndex + 1;
-    }
-  }
-
   @override
   void _clearRest() {
     _restTicker?.cancel();
@@ -304,8 +228,6 @@ mixin _LocalGymSessionNavigation on ChangeNotifier, _LocalGymSessionState {
     _restTargetFlat = null;
     _restFromLogId = null;
     _restOriginalSavedSeconds = null;
-    _restNextExerciseIndex = null;
-    _restNextSetIndex = null;
   }
 
   DateTime _actionStartedAtFor(int actionIndex) {

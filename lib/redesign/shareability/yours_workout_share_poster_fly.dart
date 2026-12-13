@@ -68,9 +68,7 @@ OverlayEntry _buildFlyOverlayEntry({
     return (Offset.zero, ui.lerpDouble(0.86, 1.0, ease)!);
   }
   final stackCenter = stackBox.localToGlobal(stackBox.size.center(Offset.zero));
-  final fitW = (stackBox.size.width - 50) / kPosterWidth;
-  final fitH = (stackBox.size.height - 24) / kPosterHeight;
-  final baseScale = math.min(1.0, math.min(fitW, fitH)).clamp(0.45, 1.0);
+  final baseScale = computePosterBaseScale(stackBox.size);
   final startScale = (fromRect.width / (kPosterWidth * baseScale)).clamp(0.45, 1.15);
   final ease = const Cubic(0.22, 1, 0.36, 1).transform(t);
   return (
@@ -334,5 +332,36 @@ class _PosterPageBodyState extends State<_PosterPageBody> {
         },
       ),
     );
+  }
+}
+
+extension _PosterPageHelpers on _YoursWorkoutSharePosterPageState {
+  void _dismissFlyOverlay() {
+    final existing = _flyOverlay;
+    _flyOverlay = null;
+    existing?.remove();
+  }
+
+  void _showError(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  void _cycleFront(int delta) {
+    if (_isZoomed || _kinds.length <= 1) {
+      return;
+    }
+    _setFrontIndex(
+      ((_frontIndex + delta) % _kinds.length + _kinds.length) % _kinds.length,
+    );
+  }
+
+  void _handleClose() {
+    if (_isZoomed) {
+      _setZoomed(false);
+      return;
+    }
+    Navigator.of(context).maybePop();
   }
 }

@@ -10,21 +10,11 @@
   "commonEdit": "编辑",
   "commonSave": "保存",
   "commonAdd": "添加",
-  "commonClose": "关闭",
   "commonRestore": "恢复",
-  "commonSettings": "设置",
-  "commonTest": "测试",
-  "commonSyncNow": "立即同步",
-  "commonPendingSync": "待同步",
-  "commonSynced": "已同步",
   "commonUnknownError": "未知错误",
   "language": "语言",
   "languageSystem": "跟随系统",
-  "languageChinese": "简体中文",
-  "languageEnglish": "English",
   "aboutYours": "关于有思（Yours）",
-  "officialWebsite": "官网",
-  "githubRepository": "GitHub 仓库",
   "planTitle": "训练计划",
   "planCreate": "新建",
   "planNewName": "新训练计划",
@@ -34,7 +24,6 @@
   "planRestoreActive": "恢复使用",
   "planNoActive": "还没有训练计划。",
   "planNoArchived": "还没有已归档的训练计划。",
-  "planNone": "暂无训练计划",
   "planCount": "共 {count} 个计划 · 本地优先",
   "@planCount": {
     "placeholders": {
@@ -43,9 +32,6 @@
       }
     }
   },
-  "planSwipeHint": "左滑计划可以进行编辑或删除",
-  "planScheduleReady": "已完成编排",
-  "planScheduleIncomplete": "编排未完成",
   "planDeleteTitle": "删除训练计划",
   "planDeleteMessage": "确定要删除「{name}」吗？此操作会先在本地生效，并进入待同步队列。",
   "@planDeleteMessage": {
@@ -163,27 +149,16 @@
   "workoutEnd": "结束训练",
   "workoutTimer": "训练计时",
   "workoutSummary": "训练总结",
-  "workoutDefaultDay": "默认训练日",
   "workoutElapsed": "用时",
-  "workoutExercise": "动作",
-  "workoutCurrentExercise": "当前动作",
   "workoutRestSeconds": "休息时间 s",
   "workoutRest": "休息时间",
   "workoutWeight": "重量",
   "workoutUnitKg": "kg",
   "workoutUnitSeconds": "s",
-  "workoutSaveSet": "保存本组并继续",
   "workoutUndoSet": "撤销当前组记录",
-  "workoutRestBetween": "组间休息",
-  "workoutNextSet": "进入下一组",
-  "workoutSkipRest": "跳过休息，进入下一组",
   "workoutComplete": "训练完成",
   "workoutFinishSave": "结束并保存训练",
-  "workoutOptional": "可空",
   "workoutNote": "备注",
-  "workoutActionNote": "动作备注",
-  "workoutSpontaneousNote": "即兴备注",
-  "workoutSpontaneousNoteHint": "记录这一组的即时感受；留空则不写入训练记录",
   "workoutTrainingNote": "训练备注",
   "workoutSavedBackup": "训练已保存，并已自动备份：{name}",
   "@workoutSavedBackup": {
@@ -202,8 +177,6 @@
     }
   },
   "workoutSetUndone": "已撤销当前组记录",
-  "workoutFirstSet": "已经是第一组了",
-  "workoutLastSet": "已经是最后一组了",
   "workoutTimerStartFailed": "训练计时启动失败：{error}",
   "@workoutTimerStartFailed": {
     "placeholders": {
@@ -213,33 +186,7 @@
     }
   },
   "workoutNoActions": "这个训练计划还没有可执行动作。请先编辑计划并补充动作。",
-  "workoutNextSummary": "下一步：训练总结",
-  "workoutNextSetLabel": "下一组：{exercise} · 第 {set} 组",
-  "@workoutNextSetLabel": {
-    "placeholders": {
-      "exercise": {
-        "type": "String"
-      },
-      "set": {
-        "type": "int"
-      }
-    }
-  },
-  "workoutUndoReturnLog": "撤销当前组，返回记录页",
-  "workoutCompletedSummary": "完成 {exercises} 个动作 · {sets} 组",
-  "@workoutCompletedSummary": {
-    "placeholders": {
-      "exercises": {
-        "type": "int"
-      },
-      "sets": {
-        "type": "int"
-      }
-    }
-  },
   "workoutUndoLastReturnLog": "撤销最后一组，返回记录页",
-  "workoutNoteHint": "例如：RIR 2；休息 120s；次数范围 6-8",
-  "homeTodayStatus": "今日状态",
   "homeMonthTitle": "{year}年{month}月",
   "@homeMonthTitle": {
     "placeholders": {
@@ -252,32 +199,9 @@
     }
   },
   "homeWeekdays": "一,二,三,四,五,六,日",
-  "homeDateTitle": "{month}月{day}日 · {name}",
-  "@homeDateTitle": {
-    "placeholders": {
-      "month": {
-        "type": "int"
-      },
-      "day": {
-        "type": "int"
-      },
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "homeNoWorkout": "暂无训练",
-  "homeNoWorkoutRecord": "当天还没有训练记录",
-  "homeRecorded": "已记录",
   "homeIncomplete": "未完成",
-  "homeTotalVolume": "总训练量 kg",
-  "homeEffectiveSets": "有效组",
-  "homeMinutes": "分钟",
-  "homeEmptyRecordMessage": "当天还没有记录。完成训练后，这里会自动显示训练量、组数、时长和备注。",
   "homeDefaultRecordName": "训练记录",
   "homeDefaultIncompleteRecordName": "未完成训练",
-  "homeDefaultSavedNote": "当天训练已保存到本地数据库。",
-  "homeIncompleteWorkoutMarker": "未完成训练计划",
   "moodGreat": "状态好",
   "moodGood": "正好",
   "moodMeh": "一般",
@@ -289,17 +213,6 @@
   "homeMetricSetsUnit": "组",
   "homeMetricItemsUnit": "项",
   "homeMetricMinutesUnit": "分钟",
-  "homeDateMonthWeekday": "{month}月 周{weekday}",
-  "@homeDateMonthWeekday": {
-    "placeholders": {
-      "month": {
-        "type": "int"
-      },
-      "weekday": {
-        "type": "String"
-      }
-    }
-  },
   "homeDateMonthDayWeekday": "{month}月{day}日 周{weekday}",
   "@homeDateMonthDayWeekday": {
     "placeholders": {
@@ -367,14 +280,6 @@
   },
   "homeSaving": "保存中...",
   "homeNoSetRecords": "当天还没有可查看的训练组记录。",
-  "homeSetCount": "{count} 组",
-  "@homeSetCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "homeRecordCount": "{count} 组记录",
   "@homeRecordCount": {
     "placeholders": {
@@ -394,28 +299,11 @@
   "homeSets": "组数",
   "homeReps": "次数",
   "homeWeightKg": "重量 kg",
-  "homeSetNote": "{exercise} · 第 {setIndex} 组\n{note}",
-  "@homeSetNote": {
-    "placeholders": {
-      "exercise": {
-        "type": "String"
-      },
-      "setIndex": {
-        "type": "int"
-      },
-      "note": {
-        "type": "String"
-      }
-    }
-  },
   "homeDashboardSettings": "仪表盘设置",
   "homeCalendar": "日历",
   "commonDone": "完成",
   "sharePosterCreate": "生成海报",
-  "sharePosterTitle": "生成海报",
-  "sharePosterSaveToPhotos": "保存到照片",
   "sharePosterSaving": "正在保存",
-  "sharePosterSavedToPhotos": "已保存到照片",
   "sharePosterSaveFailed": "保存失败：{error}",
   "@sharePosterSaveFailed": {
     "placeholders": {
@@ -443,7 +331,6 @@
   "sharePosterBrand": "有思标识",
   "sharePosterBrandPill": "有思",
   "sharePosterExercisesUnit": "动作",
-  "sharePosterPickPhoto": "选择照片",
   "sharePosterChangePhoto": "换一张",
   "sharePosterSaveShort": "保存",
   "sharePosterDateLabel": "{year}年{month}月{day}日 周{weekday}",
@@ -467,8 +354,6 @@
   "sharePosterMoveTopRight": "移到右上",
   "sharePosterMoveBottomLeft": "移到左下",
   "sharePosterMoveBottomRight": "移到右下",
-  "sharePosterMoodHero": "心情",
-  "sharePosterStats": "数据",
   "sharePosterFreeRecord": "自由",
   "sharePosterBackSemantics": "关闭分享海报",
   "sharePosterSaveSemantics": "保存到照片",
@@ -500,150 +385,22 @@
       }
     }
   },
-  "sharePosterPrevPoster": "上一张海报",
-  "sharePosterNextPoster": "下一张海报",
   "exerciseLibrary": "动作库",
   "profileTitle": "我的",
   "dataManagement": "数据管理",
-  "dataManagementDescription": "备份、Vault 与服务器同步",
-  "profileProcessingData": "正在处理数据...",
-  "profileAboutLinks": "官网、GitHub 仓库",
-  "profileAboutLinksUpdate": "官网、GitHub 仓库、检查更新",
-  "profileNewVersion": "发现新版本 {version}",
-  "@profileNewVersion": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "profileVaultPathPending": "路径准备中",
-  "profileVaultNotExported": "尚未导出",
-  "profileLastVaultExport": "上次导出：{date}",
-  "@profileLastVaultExport": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "profileExportVault": "导出 Vault",
-  "profileImportInbox": "导入 inbox",
-  "profileBackupDescription": "创建后可保存到文件 App 或其他位置",
   "profileBackupPlaintextWarning": "备份文件包含训练数据，请妥善保存，不要公开分享。",
-  "profileBackupAndroidLocation": "备份文件包含训练数据，请妥善保存。Android 可在 Documents/有思/backups 中查看。",
-  "profileBackupNotCreated": "尚未创建",
-  "profileLastBackup": "上次备份：{date}",
-  "@profileLastBackup": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "profileLatestBackup": "最新备份：{name}",
-  "@profileLatestBackup": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "profileCreateExport": "创建并导出",
-  "profileCreateBackup": "创建备份",
-  "profileRestoreFromFile": "从文件恢复",
-  "profileExportBackup": "导出备份",
-  "profileRestoreFromICloud": "从 iCloud 恢复",
-  "profileCopyDiagnostics": "复制诊断",
-  "profileExportingVault": "正在导出 Vault",
-  "profileNotCreated": "未创建",
-  "profileAvailable": "已有",
-  "profileFile": "文件",
-  "profileReading": "读取中",
-  "profilePendingCount": "{count} 条",
-  "@profilePendingCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "profileConfigured": "已配置",
-  "profileNotConfigured": "未配置",
-  "profileServerNotConfigured": "未配置服务器同步地址",
-  "profileServerConfiguredHint": "已配置服务器地址，建议先测试连接",
-  "profileServerConnectionFailed": "连接失败：{error}",
-  "@profileServerConnectionFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "profileNoServerSnapshot": "暂无服务器快照",
-  "profileRecentSnapshot": "最近快照：{date}",
-  "@profileRecentSnapshot": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "profileCheckingICloud": "正在检查 iCloud Drive 状态",
-  "profileICloudAvailable": "iCloud Drive 可用。",
-  "profileICloudManualHint": "用于手动导出和恢复",
   "profileICloudSignedOut": "当前设备未登录 iCloud，或 iCloud Drive 未启用。",
   "profileICloudContainerUnavailable": "当前设备没有可用的 iCloud 数据目录。请检查 iCloud Drive 与 App ID 配置。",
   "profileICloudUnsupported": "当前平台不支持 iCloud Drive。",
   "profileICloudUnknown": "iCloud Drive 状态未知。",
-  "profileToggleDark": "切换到夜间模式",
-  "profileToggleLight": "切换到白天模式",
-  "profileServer": "服务器",
   "profileCheckUpdates": "检查更新",
-  "profileCheckingUpdates": "正在检查...",
-  "profileUpToDate": "当前已是最新版本",
-  "profileUpdateFailed": "暂时无法检查更新",
-  "profileAndroidUpdate": "检查 Android APK 新版本",
-  "profileNewVersionDownload": "发现新版本 {version}，去官网下载",
-  "@profileNewVersionDownload": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "profileServerSettings": "服务器备份设置",
-  "profileServerAddress": "Yours 备份服务器地址",
-  "profileApiKeyOptional": "API 密钥（可选）",
-  "profileApiKeyHint": "留空则不发送 Authorization",
-  "profileClear": "清空",
   "serverSync": "服务器同步",
-  "icloudDrive": "iCloud Drive",
-  "backupPackage": "备份包",
   "notCategorized": "未分类",
-  "noDescription": "暂无介绍",
   "all": "全部",
   "exerciseAdd": "添加动作",
-  "exerciseEdit": "编辑动作",
-  "exerciseSearchHint": "搜索动作，例如 卧推 / 深蹲 / 划船",
   "exerciseEmpty": "本地动作库还没有动作。点击右上角「添加」先建立你的精选动作。",
-  "exerciseNoMatch": "没有找到匹配动作。可以尝试切换分类或清空搜索。",
-  "exerciseLocalSubtitle": "本地精选动作 · 离线可用",
   "exerciseName": "名称",
-  "exerciseCategoryOne": "目标肌群",
-  "exerciseCategoryTwo": "所需器械",
   "exerciseDescription": "介绍",
-  "exerciseSaveLocal": "保存到本地动作库",
-  "exerciseNotFilled": "未填写",
-  "profileOpenLinkFailed": "无法打开链接。",
-  "profileRecentVaultExport": "上次导出 Vault：{name}",
-  "@profileRecentVaultExport": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "profileVaultExportSummary": "Yours Vault 已导出：{plans} 个计划、{workouts} 份记录、{exercises} 个动作。",
   "@profileVaultExportSummary": {
     "placeholders": {
@@ -669,14 +426,6 @@
       },
       "exercises": {
         "type": "int"
-      }
-    }
-  },
-  "profileRecentVaultExportFailed": "最近导出 Vault 失败：{error}",
-  "@profileRecentVaultExportFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
       }
     }
   },
@@ -759,26 +508,10 @@
       }
     }
   },
-  "profileRecentBackupExport": "上次导出备份：{name}",
-  "@profileRecentBackupExport": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "profileBackupExportedICloud": "备份包已导出到 iCloud Drive：{name}",
   "@profileBackupExportedICloud": {
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "profileRecentExportFailed": "最近导出失败：{error}",
-  "@profileRecentExportFailed": {
-    "placeholders": {
-      "error": {
         "type": "String"
       }
     }
@@ -791,56 +524,9 @@
       }
     }
   },
-  "profilePickBackupFailed": "选择备份包失败：{error}",
-  "@profilePickBackupFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "profilePickBackupCancelled": "已取消选择备份包。",
-  "profileRestoreBackupTitle": "从备份包恢复？",
-  "profileRestoreBackupMessage": "将从 {name} 恢复训练计划、训练记录和动作库。恢复前会自动创建安全快照。",
-  "@profileRestoreBackupMessage": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "profileRecentRestoreFailed": "最近恢复失败：{error}",
-  "@profileRecentRestoreFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "profilePickICloudBackupFailed": "选择 iCloud Drive 备份包失败：{error}",
-  "@profilePickICloudBackupFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "profilePickICloudBackupCancelled": "已取消选择 iCloud Drive 备份包。",
-  "profileRestoreICloudTitle": "从 iCloud Drive 恢复？",
-  "profileRestoringICloud": "正在从 iCloud Drive 恢复备份...",
-  "profileICloudRestoreComplete": "iCloud Drive 恢复完成",
-  "profileRecentICloudRestore": "最近已从 iCloud Drive 恢复：{name}",
-  "@profileRecentICloudRestore": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "profileServerAddressSaved": "服务器备份地址已保存。",
   "profileServerAddressCleared": "已清空服务器备份地址。",
   "profileConfigureServerFirst": "请先配置服务器备份地址。",
-  "profileConfigureServerSyncFirst": "请先配置服务器同步地址。",
   "profileServerSyncFailed": "服务器同步失败：{error}",
   "@profileServerSyncFailed": {
     "placeholders": {
@@ -865,10 +551,6 @@
       }
     }
   },
-  "profileServerBackupFound": "发现服务器备份",
-  "profileServerBackupFoundMessage": "这台设备还没有本地训练数据。服务器上已有备份，是否恢复到本机？恢复前会自动创建本地安全快照。",
-  "profileRestoreToDevice": "恢复到本机",
-  "profileNormalSyncFailed": "普通同步失败",
   "profileNormalSyncFailedMessage": "普通同步失败：{error}\n\n可以尝试从服务器备份恢复本机。恢复前会自动创建本地安全快照。",
   "@profileNormalSyncFailedMessage": {
     "placeholders": {
@@ -877,58 +559,7 @@
       }
     }
   },
-  "profileRestoreFromBackup": "从备份恢复",
-  "profileServerAvailable": "服务器同步可用。",
-  "@profileServerAvailable": {
-    "placeholders": {
-      "version": {
-        "type": "int"
-      },
-      "events": {
-        "type": "int"
-      }
-    }
-  },
-  "profileServerTestFailed": "服务器连接测试失败：{error}",
-  "@profileServerTestFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "profileDiagnosticsCopied": "服务器同步诊断信息已复制。",
-  "profileDiagnosticsFallbackCopied": "诊断生成不完整，已复制基础错误信息。",
   "profileRestoreComplete": "恢复完成",
-  "profileRestoreSummary": "已恢复 {count} 个文件。\n安全快照：{snapshot}\n\n页面数据已重新加载。",
-  "@profileRestoreSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "snapshot": {
-        "type": "String"
-      }
-    }
-  },
-  "profileAcknowledged": "知道了",
-  "profileRestoreFailed": "恢复失败：{error}",
-  "@profileRestoreFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "profileServerRestoreComplete": "服务器恢复完成",
-  "profileServerSnapshotRestoreFailed": "服务器快照恢复失败：{error}",
-  "@profileServerSnapshotRestoreFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "profileDatabasePreparing": "数据库刚刚完成恢复，连接正在重新准备。请稍后重试。",
   "profileServerReturnedHtml": "服务器返回了网页页面，请检查地址是否为 Yours 备份服务器。",
   "profileTargetServer": "目标服务器",
@@ -951,7 +582,6 @@
   "workoutCompleteFreeRecord": "完成本项",
   "workoutUndoFreeRecord": "撤销本项记录",
   "workoutActivityElapsed": "本项用时",
-  "workoutDurationSeconds": "持续时间 s",
   "workoutSavedLocal": "训练已保存到本地。",
   "workoutCompletedMixedSummary": "完成 {exercises} 个动作 · {sets} 组 · {freeRecords} 个自由项目",
   "@workoutCompletedMixedSummary": {
@@ -959,18 +589,6 @@
       "exercises": {
         "type": "int"
       },
-      "sets": {
-        "type": "int"
-      },
-      "freeRecords": {
-        "type": "int"
-      }
-    }
-  },
-  "homeFreeRecords": "自由项目",
-  "homeSessionRecordCount": "{sets} 组 · {freeRecords} 个自由项目",
-  "@homeSessionRecordCount": {
-    "placeholders": {
       "sets": {
         "type": "int"
       },
@@ -988,20 +606,9 @@
     }
   },
   "settingsTitle": "设置",
-  "settingsDescription": "外观、语言与关于有思",
   "appearanceTitle": "外观",
-  "themeTitle": "主题",
   "themeLight": "浅色",
   "themeDark": "深色",
-  "languageDescription": "选择有思使用的语言",
-  "settingsCurrentValue": "当前：{value}",
-  "@settingsCurrentValue": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
   "errorBackupMissing": "备份包不存在。",
   "errorBackupEmpty": "服务器返回的备份包为空。",
   "errorInvalidBackup": "所选文件不是有效的有思备份包。",
@@ -1039,28 +646,7 @@
   "backupShareTitle": "导出有思备份包",
   "backupShareSubject": "有思备份包",
   "backupShareText": "这是有思备份包。你可以将它保存到 iCloud Drive、文件 App 或其他位置，需要时再从文件恢复。",
-  "exerciseExampleName": "例如：杠铃卧推",
-  "exerciseExampleCategory": "例如：胸部",
-  "exerciseExampleEquipment": "例如：杠铃",
   "yoursVaultName": "Yours Vault",
-  "workoutRestHint": "倒计时结束后会停在这里；滑动只浏览，不会写入或撤销记录。",
-  "profileServerDetail": "{backup}，事件 {events} 条，游标 {cursor}",
-  "@profileServerDetail": {
-    "placeholders": {
-      "backup": {
-        "type": "String"
-      },
-      "events": {
-        "type": "int"
-      },
-      "cursor": {
-        "type": "int"
-      }
-    }
-  },
-  "exerciseCopyAsCustom": "复制为自定义动作",
-  "exerciseCopyTitle": "复制内置动作",
-  "exerciseSaveCustomCopy": "保存为自定义动作",
   "privacyPolicy": "隐私政策",
   "privacyConsentTitle": "有思（Yours）隐私政策",
   "privacyConsentMessage": "有思采用本地优先的数据策略。训练数据默认保存在你的设备上。",
@@ -1089,49 +675,9 @@
   "privacyConsentDecline": "不同意并退出",
   "privacyInitializationFailed": "应用初始化失败，请重试。",
   "commonRetry": "重试",
-  "workoutStatusDone": "已完成",
-  "workoutStatusCurrent": "该做这组",
-  "workoutStatusUpcoming": "还没轮到",
-  "workoutActionProgress": "动作 {current}/{total}",
-  "@workoutActionProgress": {
-    "placeholders": {
-      "current": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "workoutRestShort": "组间 {time}",
-  "@workoutRestShort": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "workoutRestPlanned": "组间休息 · 计划 {time}",
-  "@workoutRestPlanned": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "workoutRestReadyHint": "休息中 · 准备好了也可以直接开始",
-  "workoutRestOvertime": "该练了 +{time}",
-  "@workoutRestOvertime": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "workoutRestSkipShort": "跳过",
   "workoutLessRest15": "少休息 15 秒",
   "workoutMoreRest15": "多休息 15 秒",
-  "workoutRestSkipped": "已跳过休息",
   "workoutRestDoneToast": "休息结束，该做下一组了",
   "workoutRestBubble": "休息 {time}",
   "@workoutRestBubble": {
@@ -1161,30 +707,6 @@
   "workoutSetUpdated": "第 {set} 组已更新",
   "@workoutSetUpdated": {
     "placeholders": {
-      "set": {
-        "type": "int"
-      }
-    }
-  },
-  "workoutSkipAheadAction": "先跳过前面，完成这组",
-  "workoutSkipAheadConfirm": "再点一次，确认跳过",
-  "workoutSkipAheadWarning": "{exercise} 第 {set} 组还没做 · 点这里回去",
-  "@workoutSkipAheadWarning": {
-    "placeholders": {
-      "exercise": {
-        "type": "String"
-      },
-      "set": {
-        "type": "int"
-      }
-    }
-  },
-  "workoutBackToExpected": "回到该做的：{exercise} 第 {set} 组",
-  "@workoutBackToExpected": {
-    "placeholders": {
-      "exercise": {
-        "type": "String"
-      },
       "set": {
         "type": "int"
       }

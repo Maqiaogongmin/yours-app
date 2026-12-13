@@ -61,7 +61,7 @@ class _PosterGlassCardState extends State<_PosterGlassCard> {
       _shader = createYoursRimRefractionShader(
         cardSize,
         dpr,
-        radius: math.min(18, cardSize.height / 2),
+        radius: math.min(kPosterRadius, cardSize.height / 2),
         band: 18,
         shift: 14,
       );
@@ -166,7 +166,6 @@ class _PosterGlassCardState extends State<_PosterGlassCard> {
                         palette: palette,
                         elementKeys: widget.elementKeys,
                         recentlyRestored: widget.recentlyRestored,
-                        interactive: true,
                         onRemove: widget.onRemove,
                       ),
                     ),
@@ -197,7 +196,7 @@ class _PosterGlassCardState extends State<_PosterGlassCard> {
           ),
         );
 
-        final radius = BorderRadius.circular(18);
+        final radius = BorderRadius.circular(kPosterRadius);
         final cardBody = Stack(
           children: <Widget>[
             Positioned.fill(
@@ -244,7 +243,7 @@ class _PosterGlassCardState extends State<_PosterGlassCard> {
               child: IgnorePointer(
                 child: CustomPaint(
                   painter: YoursGlassRimStrokePainter(
-                    radius: 18,
+                    radius: kPosterRadius,
                     rim: glass.rim,
                     edge: glass.edge,
                   ),
@@ -256,7 +255,7 @@ class _PosterGlassCardState extends State<_PosterGlassCard> {
 
         final shadowed = CustomPaint(
           painter: YoursOuterShadowPainter(
-            radius: 18,
+            radius: kPosterRadius,
             color: glass.dayCardShadow,
             blur: _dragging ? 46 : 40,
             dy: _dragging ? 34 : 26,
@@ -268,7 +267,6 @@ class _PosterGlassCardState extends State<_PosterGlassCard> {
 
         final interactiveCard = Semantics(
           customSemanticsActions: _buildCardCornerSemantics(
-            isFront: true,
             l10n: l10n,
             layout: layout,
           ),
@@ -344,7 +342,6 @@ class _PosterGlassCardState extends State<_PosterGlassCard> {
   Widget _wrapElement(PosterElement element, String label, Widget child) {
     return _RemovableElementTap(
       elementKey: widget.elementKeys[element]!,
-      interactive: true,
       justRestored: widget.recentlyRestored == element,
       semanticLabel: label,
       hideHint: context.l10n.sharePosterHideElement,

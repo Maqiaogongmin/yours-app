@@ -163,6 +163,64 @@ mixin _WorkoutSessionWriteMixin {
     return logId;
   }
 
+  /// Atomically replaces existing log(s) for a set and inserts the new log in
+  /// a single database transaction so an insert failure never loses the prior
+  /// record.
+  Future<int> replaceSetLog({
+    int? existingLogId,
+    required int sessionId,
+    required int routineId,
+    int? dayId,
+    required String exerciseName,
+    int actionIndex = -1,
+    required int setIndex,
+    required double weight,
+    required int reps,
+    double? rir,
+    required int durationSeconds,
+    double? actualWeight,
+    int? actualReps,
+    int? actualDurationSeconds,
+    int? restSeconds,
+    bool hasActualValues = false,
+    String note = '',
+    bool? noteEdited,
+    String recordMode = localRecordModeStandard,
+  }) {
+    return database.transaction(() async {
+      if (existingLogId != null) {
+        await deleteWorkoutLog(existingLogId);
+      } else {
+        await deleteSetLogs(
+          sessionId: sessionId,
+          exerciseName: exerciseName,
+          actionIndex: actionIndex,
+          setIndex: setIndex,
+        );
+      }
+      return addLog(
+        sessionId: sessionId,
+        routineId: routineId,
+        dayId: dayId,
+        exerciseName: exerciseName,
+        actionIndex: actionIndex,
+        setIndex: setIndex,
+        weight: weight,
+        reps: reps,
+        rir: rir,
+        durationSeconds: durationSeconds,
+        actualWeight: actualWeight,
+        actualReps: actualReps,
+        actualDurationSeconds: actualDurationSeconds,
+        restSeconds: restSeconds,
+        hasActualValues: hasActualValues,
+        note: note,
+        noteEdited: noteEdited,
+        recordMode: recordMode,
+      );
+    });
+  }
+
   Future<void> deleteWorkoutLog(int logId) async {
     await database.transaction(() async {
       final log = await (database.select(

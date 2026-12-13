@@ -845,19 +845,22 @@ class _ScrubberThumb extends StatelessWidget {
               height: trackHeight,
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: overlay,
+                  color: overlay.withValues(alpha: overlay.a * hc),
                   borderRadius: BorderRadius.circular(13),
                 ),
-                child: CustomPaint(
-                  painter: _SegmentsPainter(
-                    geometry: geometry,
-                    segmentStateAt: segmentStateAt,
-                    palette: context.yoursPalette,
-                    pulseCtrl: pulseCtrl,
-                    disableAnimations: disableAnimations,
-                    restProgressFraction: restProgressFraction,
-                    popIndex: popIndex,
-                    repaint: repaint,
+                child: Opacity(
+                  opacity: hc,
+                  child: CustomPaint(
+                    painter: _SegmentsPainter(
+                      geometry: geometry,
+                      segmentStateAt: segmentStateAt,
+                      palette: context.yoursPalette,
+                      pulseCtrl: pulseCtrl,
+                      disableAnimations: disableAnimations,
+                      restProgressFraction: restProgressFraction,
+                      popIndex: popIndex,
+                      repaint: repaint,
+                    ),
                   ),
                 ),
               ),
@@ -867,16 +870,18 @@ class _ScrubberThumb extends StatelessWidget {
       ),
     );
     if (hc > 0.05 && tier != YoursGlassTier.off) {
+      final blurSigma = 3.0 * hc;
       lensContent = BackdropFilter(
         filter: ui.ImageFilter.blur(
-          sigmaX: 3,
-          sigmaY: 3,
+          sigmaX: blurSigma,
+          sigmaY: blurSigma,
           tileMode: ui.TileMode.clamp,
         ),
         child: lensContent,
       );
     }
 
+    final palette = context.yoursPalette;
     return CustomPaint(
       painter: YoursOuterShadowPainter(
         radius: thumbH / 2,
@@ -891,19 +896,15 @@ class _ScrubberThumb extends StatelessWidget {
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            if (hc > 0.01)
-              Opacity(
-                opacity: hc,
-                child: lensContent,
-              ),
+            if (hc > 0.01) lensContent,
             if (1 - hc > 0.01)
               Opacity(
                 opacity: (1 - hc).clamp(0.0, 1.0),
                 child: Container(
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: palette.elevated,
                     borderRadius: pillRadius,
-                    border: Border.all(color: Colors.black.withValues(alpha: 0.1), width: 0.5),
+                    border: Border.all(color: palette.border, width: 0.75),
                   ),
                   alignment: Alignment.center,
                   child: AnimatedContainer(
@@ -1005,5 +1006,7 @@ class _LensGlintPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_LensGlintPainter oldDelegate) => false;
+  bool shouldRepaint(_LensGlintPainter oldDelegate) =>
+      oldDelegate.chromaticLeft != chromaticLeft ||
+      oldDelegate.chromaticRight != chromaticRight;
 }

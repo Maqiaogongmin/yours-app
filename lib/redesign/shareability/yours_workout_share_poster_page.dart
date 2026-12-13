@@ -165,8 +165,7 @@ class _YoursWorkoutSharePosterPageState extends State<YoursWorkoutSharePosterPag
     _posterWeatherResources?.dispose();
     _doneTimer?.cancel();
     _restoreClearTimer?.cancel();
-    _flyOverlay?.remove();
-    _flyOverlay = null;
+    _dismissFlyOverlay();
     _flyCtrl.dispose();
     for (final layout in _layouts.values) {
       layout.dispose();
@@ -187,6 +186,7 @@ class _YoursWorkoutSharePosterPageState extends State<YoursWorkoutSharePosterPag
           _frontIndex = photoIdx;
         }
       });
+      _syncPosterWeatherEnv();
     } on PlatformException catch (error) {
       if (!mounted) {
         return;
@@ -240,12 +240,6 @@ class _YoursWorkoutSharePosterPageState extends State<YoursWorkoutSharePosterPag
     }
   }
 
-  void _showError(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
-  }
-
   void _removeElement(PosterKind kind, PosterElement element) {
     if (kind != _frontKind) {
       return;
@@ -274,7 +268,7 @@ class _YoursWorkoutSharePosterPageState extends State<YoursWorkoutSharePosterPag
         });
         return;
       }
-      _flyOverlay?.remove();
+      _dismissFlyOverlay();
       final entry = _buildFlyOverlayEntry(
         controller: _flyCtrl,
         label: _elementLabel(context.l10n, element),
@@ -285,10 +279,11 @@ class _YoursWorkoutSharePosterPageState extends State<YoursWorkoutSharePosterPag
       _flyOverlay = entry;
       overlay.insert(entry);
       _flyCtrl.forward(from: 0).whenCompleteOrCancel(() {
-        entry.remove();
-        if (_flyOverlay == entry) {
-          _flyOverlay = null;
+        if (_flyOverlay != entry) {
+          return;
         }
+        _flyOverlay = null;
+        entry.remove();
         if (mounted) {
           setState(() {
             _pendingFlyElement = null;
@@ -316,25 +311,11 @@ class _YoursWorkoutSharePosterPageState extends State<YoursWorkoutSharePosterPag
     });
   }
 
-  void _cycleFront(int delta) {
-    if (_isZoomed || _kinds.length <= 1) {
-      return;
-    }
-    _setFrontIndex(((_frontIndex + delta) % _kinds.length + _kinds.length) % _kinds.length);
-  }
-
-  void _handleClose() {
-    if (_isZoomed) {
-      _setZoomed(false);
-      return;
-    }
-    Navigator.of(context).maybePop();
-  }
-
   @override
   Widget build(BuildContext context) {
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    final exportPixelRatio = math.max(MediaQuery.devicePixelRatioOf(context), 1080 / kPosterWidth);
+    final exportPixelRatio =
+        math.max(MediaQuery.devicePixelRatioOf(context), kPosterExportWidth / kPosterWidth);
     final scope = SharePosterTransitionScope.maybeOf(context);
     final routeAnim = scope?.animation ?? const AlwaysStoppedAnimation<double>(1);
     final fromRect = scope?.fromRect ?? widget.fromRect;

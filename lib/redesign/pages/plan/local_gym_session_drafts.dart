@@ -234,9 +234,23 @@ mixin _LocalGymSessionDrafts on ChangeNotifier, _LocalGymSessionState {
       _setIndex = ref.setIndex;
       _expectedFlat = next;
     } else {
-      _moveToNextSet();
+      _advanceRestoredPosition();
       _expectedFlat = flatIndex;
     }
     _markActionStartedIfNeeded(_exerciseIndex);
+  }
+
+  void _advanceRestoredPosition() {
+    if (_setIndex >= currentTargetSets) {
+      if (_exerciseIndex < _actions.length - 1) {
+        _exerciseIndex += 1;
+        _setIndex = 1;
+      }
+      if (isRestComplete) {
+        _clearRest();
+      }
+    } else {
+      _setIndex += 1;
+    }
   }
 }

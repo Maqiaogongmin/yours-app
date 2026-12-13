@@ -10,6 +10,8 @@ import 'package:flutter/services.dart';
 import 'package:yours/redesign/design_system/yours_glass.dart';
 import 'package:yours/redesign/theme/redesign_theme.dart';
 
+const double kYoursWorkoutCardRadius = 30;
+
 /// Single continuous position driver (0.0 .. count - 1) shared across the
 /// stacked workout deck, background parallax, and top Liquid Glass scrubber.
 class DeckPosition {
@@ -156,16 +158,18 @@ class YoursWorkoutDeckCardShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final tier = YoursGlassTier.of(context);
     final palette = context.yoursPalette;
+    final isDark = palette.brightness == Brightness.dark;
+    final dimAlpha = isDark ? pose.dim * 0.50 : pose.dim;
     Widget inner = child;
-    if (pose.dim > 0.005) {
+    if (dimAlpha > 0.005) {
       inner = Stack(
         fit: StackFit.expand,
         children: [
           child,
           IgnorePointer(
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(30),
-              child: ColoredBox(color: palette.bg.withValues(alpha: pose.dim)),
+              borderRadius: BorderRadius.circular(kYoursWorkoutCardRadius),
+              child: ColoredBox(color: palette.bg.withValues(alpha: dimAlpha)),
             ),
           ),
         ],
@@ -203,12 +207,16 @@ class YoursWorkoutRestFrostOverlay extends StatefulWidget {
     required this.isFront,
     required this.remainingFraction,
     required this.radius,
+    this.opacity = 1.0,
+    this.clockTick,
   });
 
   final bool active;
   final bool isFront;
   final double Function() remainingFraction;
   final double radius;
+  final double opacity;
+  final Listenable? clockTick;
 
   @override
   State<YoursWorkoutRestFrostOverlay> createState() => _YoursWorkoutRestFrostOverlayState();
@@ -223,6 +231,7 @@ class _YoursWorkoutRestFrostOverlayState extends State<YoursWorkoutRestFrostOver
   Duration? _lastElapsed;
   double _drainStartLevel = 0;
   bool _exiting = false;
+  bool _disableAnimations = false;
 
   @override
   void initState() {
@@ -237,26 +246,53 @@ class _YoursWorkoutRestFrostOverlayState extends State<YoursWorkoutRestFrostOver
           setState(() => _exiting = false);
         }
       });
-    if (widget.active) {
-      _startWave();
-    }
+    widget.clockTick?.addListener(_onClockTick);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _disableAnimations = MediaQuery.disableAnimationsOf(context);
+    _syncWaveTicker();
   }
 
   @override
   void didUpdateWidget(YoursWorkoutRestFrostOverlay oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.clockTick != widget.clockTick) {
+      oldWidget.clockTick?.removeListener(_onClockTick);
+      widget.clockTick?.addListener(_onClockTick);
+    }
     if (widget.active && !oldWidget.active) {
       _exiting = false;
       _drainOutCtrl.stop();
-      _startWave();
+      _syncWaveTicker();
     } else if (!widget.active && oldWidget.active) {
       _drainStartLevel = widget.remainingFraction().clamp(0.0, 1.0);
-      if (_drainStartLevel <= 0.02 || MediaQuery.disableAnimationsOf(context)) {
+      if (_drainStartLevel <= 0.02 || _disableAnimations) {
         _stopWave();
         _exiting = false;
       } else {
         _exiting = true;
         _drainOutCtrl.forward(from: 0);
+      }
+    }
+  }
+
+  void _onClockTick() {
+    if (_disableAnimations && (widget.active || _exiting)) {
+      _repaintTick.value++;
+    }
+  }
+
+  void _syncWaveTicker() {
+    final needWave = (widget.active || _exiting) && !_disableAnimations;
+    if (needWave) {
+      _startWave();
+    } else {
+      _stopWave();
+      if (widget.active) {
+        _repaintTick.value++;
       }
     }
   }
@@ -288,6 +324,7 @@ class _YoursWorkoutRestFrostOverlayState extends State<YoursWorkoutRestFrostOver
 
   @override
   void dispose() {
+    widget.clockTick?.removeListener(_onClockTick);
     _waveTicker.dispose();
     _drainOutCtrl.dispose();
     _repaintTick.dispose();
@@ -307,7 +344,8 @@ class _YoursWorkoutRestFrostOverlayState extends State<YoursWorkoutRestFrostOver
 
   @override
   Widget build(BuildContext context) {
-    if (!widget.active && !_exiting) {
+    final alpha = widget.opacity.clamp(0.0, 1.0);
+    if ((!widget.active && !_exiting) || alpha <= 0.01) {
       return const SizedBox.shrink();
     }
     final g = context.yoursGlass;
@@ -315,21 +353,26 @@ class _YoursWorkoutRestFrostOverlayState extends State<YoursWorkoutRestFrostOver
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
 
     final useBlur = widget.isFront && tier != YoursGlassTier.off;
+    final baseColor = useBlur ? g.frost : g.frostSolid;
 
     Widget frost = ColoredBox(
-      color: useBlur ? g.frost : g.frostSolid,
+      color: baseColor.withValues(alpha: baseColor.a * alpha),
       child: const SizedBox.expand(),
     );
     if (useBlur) {
-      final sigma = tier == YoursGlassTier.full ? 5.5 : 3.5;
-      frost = BackdropFilter(
-        filter: ui.ImageFilter.blur(
-          sigmaX: sigma,
-          sigmaY: sigma,
-          tileMode: ui.TileMode.clamp,
-        ),
-        child: frost,
-      );
+      final isDark = context.yoursPalette.brightness == Brightness.dark;
+      final sigma = (tier == YoursGlassTier.full ? 9.0 : 5.0) * alpha;
+      final targetSaturation = isDark ? 1.35 : 1.2;
+      final saturation = 1.0 + (targetSaturation - 1.0) * alpha;
+      if (sigma > 0.1) {
+        frost = BackdropFilter(
+          filter: yoursBackdropGlassFilter(
+            sigma: sigma,
+            saturation: saturation,
+          ),
+          child: frost,
+        );
+      }
     }
 
     return IgnorePointer(
@@ -409,6 +452,7 @@ class YoursWorkoutRestControlBar extends StatelessWidget {
     required this.plusLabel,
     required this.onAdjust,
     required this.onSkip,
+    this.opacity = 1.0,
   });
 
   final bool isFront;
@@ -419,15 +463,21 @@ class YoursWorkoutRestControlBar extends StatelessWidget {
   final String plusLabel;
   final ValueChanged<int> onAdjust;
   final VoidCallback onSkip;
+  final double opacity;
 
   @override
   Widget build(BuildContext context) {
+    final alpha = opacity.clamp(0.0, 1.0);
+    if (alpha <= 0.01) {
+      return const SizedBox.shrink();
+    }
     final palette = context.yoursPalette;
-    return YoursGlassSurface(
+    final isFullOpacity = alpha >= 0.999;
+    final bar = YoursGlassSurface(
       radius: 22,
       useCapFill: true,
-      live: isFront,
-      showShadow: isFront,
+      live: isFront && isFullOpacity,
+      showShadow: isFront && isFullOpacity,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
         child: Row(
@@ -512,6 +562,7 @@ class YoursWorkoutRestControlBar extends StatelessWidget {
         ),
       ),
     );
+    return Opacity(opacity: alpha, child: bar);
   }
 }
 

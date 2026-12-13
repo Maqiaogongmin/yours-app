@@ -162,7 +162,6 @@ class _PrivacyConsentPrompt extends StatelessWidget {
                       constraints: const BoxConstraints(maxWidth: 520, maxHeight: 760),
                       child: YoursSurfaceCard(
                         role: YoursSurfaceRole.panel,
-                        shadow: true,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [

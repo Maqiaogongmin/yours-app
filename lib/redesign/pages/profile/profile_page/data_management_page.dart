@@ -12,7 +12,6 @@ class YoursDataManagementPage extends StatefulWidget {
     required this.onPickBackupFile,
     required this.onPickICloudBackup,
     required this.onRestoreBackupFile,
-    required this.onRestoreLatestServerBackup,
     required this.onExportVault,
     required this.onImportVaultInbox,
     required this.onTestServerConnection,
@@ -29,7 +28,6 @@ class YoursDataManagementPage extends StatefulWidget {
   final Future<File?> Function() onPickICloudBackup;
   final Future<RestoreResult> Function(File backup, {bool fromICloud})
   onRestoreBackupFile;
-  final Future<RestoreResult> Function() onRestoreLatestServerBackup;
   final Future<void> Function() onExportVault;
   final Future<void> Function() onImportVaultInbox;
   final Future<ServerSyncStatus> Function(ServerBackupSettings draft)
@@ -73,12 +71,10 @@ class _YoursDataManagementPageState extends State<YoursDataManagementPage> {
       context,
       builder: (_) => YoursRestoreSheet(
         iCloudStatus: snapshot.iCloudStatus,
-        latestBackupUpdatedAt: snapshot.latestBackupUpdatedAt,
         latestICloudExportedAt: snapshot.latestICloudExportedAt,
         onPickFile: widget.onPickBackupFile,
         onPickICloud: widget.onPickICloudBackup,
         onRestoreFile: widget.onRestoreBackupFile,
-        onRestoreServer: widget.onRestoreLatestServerBackup,
       ),
     );
   }
@@ -196,6 +192,14 @@ class _BackupCardState extends State<_BackupCard>
   }
 
   @override
+  void didUpdateWidget(covariant _BackupCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.snapshot.backupOutcome?.id != oldWidget.snapshot.backupOutcome?.id) {
+      _localICloudHint = null;
+    }
+  }
+
+  @override
   void dispose() {
     _nudgeController.dispose();
     super.dispose();
@@ -234,7 +238,7 @@ class _BackupCardState extends State<_BackupCard>
                 )
               : l10n.dataSaveToICloud);
 
-    final effectiveOutcome = snap.backupOutcome ?? _localICloudHint;
+    final effectiveOutcome = _localICloudHint ?? snap.backupOutcome;
 
     return YoursSurfaceCard(
       padding: const EdgeInsets.all(16),

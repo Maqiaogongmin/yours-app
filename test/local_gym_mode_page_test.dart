@@ -70,7 +70,6 @@ void main() {
     if (LocalGymSessionController.instance.isActive) {
       await LocalGymSessionController.instance.finishSessionLocal(
         note: 'test cleanup',
-        markIncomplete: true,
       );
     }
     await locator.reset();

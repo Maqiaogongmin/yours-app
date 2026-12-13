@@ -123,7 +123,6 @@ class YoursRecordCardPattern extends StatelessWidget {
   Widget build(BuildContext context) {
     return YoursSurfaceCard(
       onTap: onTap,
-      shadow: true,
       child: Stack(
         clipBehavior: Clip.none,
         children: [

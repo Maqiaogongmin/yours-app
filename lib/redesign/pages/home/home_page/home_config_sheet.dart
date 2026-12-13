@@ -78,10 +78,9 @@ class _ToggleRow extends StatelessWidget {
                   margin: const EdgeInsets.all(3),
                   width: 16,
                   height: 16,
-                  decoration: BoxDecoration(
+                  decoration: const BoxDecoration(
                     color: Colors.white,
                     shape: BoxShape.circle,
-                    boxShadow: context.yoursCardShadow,
                   ),
                 ),
               ),
