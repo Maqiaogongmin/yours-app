@@ -72,6 +72,7 @@ class LocalWorkoutSessions extends Table {
   DateTimeColumn get startedAt => dateTime()();
   DateTimeColumn get endedAt => dateTime().nullable()();
   TextColumn get note => text().withDefault(const Constant(''))();
+  TextColumn get mood => text().withDefault(const Constant(''))();
   TextColumn get syncStatus => text().withDefault(const Constant('pending'))();
   DateTimeColumn get updatedAt => dateTime()();
 }
@@ -160,7 +161,7 @@ class LocalTrainingDatabase extends _$LocalTrainingDatabase {
   LocalTrainingDatabase.inMemory(super.e);
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration {
@@ -247,6 +248,9 @@ class LocalTrainingDatabase extends _$LocalTrainingDatabase {
         await _ensureQueueV2Columns(migrator);
         await _backfillSyncIds();
         await _backfillQueueV2Columns();
+        if (!await _hasColumn('local_workout_sessions', 'mood')) {
+          await migrator.addColumn(localWorkoutSessions, localWorkoutSessions.mood);
+        }
       },
     );
   }

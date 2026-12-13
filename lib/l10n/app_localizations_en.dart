@@ -454,6 +454,60 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeIncompleteWorkoutMarker => 'Incomplete workout plan';
 
   @override
+  String get moodGreat => 'Great';
+
+  @override
+  String get moodGood => 'Good';
+
+  @override
+  String get moodMeh => 'Okay';
+
+  @override
+  String get moodTired => 'Tired';
+
+  @override
+  String get moodSore => 'Sore';
+
+  @override
+  String get homeToday => 'Today';
+
+  @override
+  String get homeRest => 'Rest';
+
+  @override
+  String get homeInProgress => 'In progress';
+
+  @override
+  String get homeMetricSetsUnit => 'sets';
+
+  @override
+  String get homeMetricItemsUnit => 'items';
+
+  @override
+  String get homeMetricMinutesUnit => 'min';
+
+  @override
+  String homeDateMonthWeekday(int month, String weekday) {
+    return '$month · $weekday';
+  }
+
+  @override
+  String homeDateMonthDayWeekday(int month, int day, String weekday) {
+    return '$month/$day · $weekday';
+  }
+
+  @override
+  String homeMoodSemantics(String mood) {
+    return 'Mood: $mood';
+  }
+
+  @override
+  String get homeTrainedSemantics => 'Trained';
+
+  @override
+  String get homeSelectedSemantics => 'Selected';
+
+  @override
   String get homeRecordUpdated => 'Workout record updated';
 
   @override
@@ -555,30 +609,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get sharePosterBackground => 'Background';
-
-  @override
-  String get sharePosterComponents => 'Components';
-
-  @override
-  String get sharePosterUsePhoto => 'Use Photo';
-
-  @override
-  String get sharePosterPhotoSelected => 'Photo Background';
-
-  @override
-  String get sharePosterPresetDeepPurple => 'Deep Purple';
-
-  @override
-  String get sharePosterPresetWarmPaper => 'Warm Paper';
-
-  @override
-  String get sharePosterPresetEmber => 'Ember';
-
-  @override
-  String get sharePosterPresetForest => 'Forest';
-
-  @override
   String get sharePosterWorkoutName => 'Workout Name';
 
   @override
@@ -603,6 +633,87 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sharePosterBrand => 'Yours Mark';
 
   @override
+  String get sharePosterBrandPill => 'Yours';
+
+  @override
+  String get sharePosterExercisesUnit => 'ex';
+
+  @override
+  String get sharePosterPickPhoto => 'Choose Photo';
+
+  @override
+  String get sharePosterChangePhoto => 'Change';
+
+  @override
+  String get sharePosterSaveShort => 'Save';
+
+  @override
+  String sharePosterDateLabel(int year, int month, int day, String weekday) {
+    return '$weekday, $month/$day/$year';
+  }
+
+  @override
+  String get sharePosterMoveTopLeft => 'Move to top-left';
+
+  @override
+  String get sharePosterMoveTopRight => 'Move to top-right';
+
+  @override
+  String get sharePosterMoveBottomLeft => 'Move to bottom-left';
+
+  @override
+  String get sharePosterMoveBottomRight => 'Move to bottom-right';
+
+  @override
+  String get sharePosterMoodHero => 'Mood';
+
+  @override
+  String get sharePosterStats => 'Stats';
+
+  @override
+  String get sharePosterFreeRecord => 'Free';
+
+  @override
+  String get sharePosterBackSemantics => 'Close share poster';
+
+  @override
+  String get sharePosterSaveSemantics => 'Save to Photos';
+
+  @override
+  String get sharePosterSavedSemantics => 'Saved to Photos';
+
+  @override
+  String get sharePosterSaveNeedPhoto => 'Choose a photo first';
+
+  @override
+  String sharePosterPosterIndex(String label, int index, int total) {
+    return '$label poster ($index of $total)';
+  }
+
+  @override
+  String get sharePosterKindDate => 'Calendar';
+
+  @override
+  String get sharePosterKindMood => 'Mood';
+
+  @override
+  String get sharePosterKindPhoto => 'Photo';
+
+  @override
+  String get sharePosterHideElement => 'Hide element';
+
+  @override
+  String sharePosterRestoreElement(String label) {
+    return 'Restore $label';
+  }
+
+  @override
+  String get sharePosterPrevPoster => 'Previous poster';
+
+  @override
+  String get sharePosterNextPoster => 'Next poster';
+
+  @override
   String get exerciseLibrary => 'Exercise Library';
 
   @override
@@ -610,6 +721,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dataManagement => 'Data Management';
+
+  @override
+  String get dataManagementDescription => 'Backup, Vault, and server sync';
 
   @override
   String get profileProcessingData => 'Processing data...';
@@ -668,9 +782,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get profileProcessing => 'Processing...';
-
-  @override
   String get profileCreateExport => 'Create and Export';
 
   @override
@@ -689,12 +800,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileCopyDiagnostics => 'Copy Diagnostics';
 
   @override
-  String get profileLocalDataSafety => 'Local Data Safety';
-
-  @override
-  String get profileProcessingDataShort => 'Processing Data';
-
-  @override
   String get profileExportingVault => 'Exporting Vault';
 
   @override
@@ -702,9 +807,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileAvailable => 'Available';
-
-  @override
-  String get profileManualExport => 'Manual Export';
 
   @override
   String get profileFile => 'File';
@@ -765,9 +867,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileICloudUnknown => 'iCloud Drive status is unknown.';
-
-  @override
-  String get profileLocalFirstRecord => 'Local-first workout records';
 
   @override
   String get profileToggleDark => 'Switch to dark mode';
@@ -854,10 +953,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exerciseName => 'Name';
 
   @override
-  String get exerciseCategoryOne => 'Category 1';
+  String get exerciseCategoryOne => 'Target Muscle';
 
   @override
-  String get exerciseCategoryTwo => 'Category 2';
+  String get exerciseCategoryTwo => 'Equipment';
 
   @override
   String get exerciseDescription => 'Description';
@@ -1167,13 +1266,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appearanceTitle => 'Appearance';
 
   @override
-  String get appearanceDescription => 'Theme and display';
-
-  @override
   String get themeTitle => 'Theme';
-
-  @override
-  String get themeSystem => 'System';
 
   @override
   String get themeLight => 'Light';
@@ -1183,9 +1276,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageDescription => 'Choose the language used by Yours';
-
-  @override
-  String get aboutDescription => 'Website, version, and updates';
 
   @override
   String settingsCurrentValue(String value) {
@@ -1388,4 +1478,524 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonRetry => 'Retry';
+
+  @override
+  String get workoutStatusDone => 'Done';
+
+  @override
+  String get workoutStatusCurrent => 'Up next';
+
+  @override
+  String get workoutStatusUpcoming => 'Later';
+
+  @override
+  String workoutActionProgress(int current, int total) {
+    return 'Exercise $current/$total';
+  }
+
+  @override
+  String workoutRestShort(String time) {
+    return 'Rest $time';
+  }
+
+  @override
+  String workoutRestPlanned(String time) {
+    return 'Rest · $time';
+  }
+
+  @override
+  String get workoutRestReadyHint => 'Resting · start anytime';
+
+  @override
+  String workoutRestOvertime(String time) {
+    return 'Ready +$time';
+  }
+
+  @override
+  String get workoutRestSkipShort => 'Skip';
+
+  @override
+  String get workoutLessRest15 => '15s less rest';
+
+  @override
+  String get workoutMoreRest15 => '15s more rest';
+
+  @override
+  String get workoutRestSkipped => 'Rest skipped';
+
+  @override
+  String get workoutRestDoneToast => 'Rest complete — next set';
+
+  @override
+  String workoutRestBubble(String time) {
+    return 'Rest $time';
+  }
+
+  @override
+  String get workoutRestBubbleOver => 'Ready';
+
+  @override
+  String workoutCompleteSetAction(int set) {
+    return 'Complete Set $set';
+  }
+
+  @override
+  String workoutUpdateSetAction(int set) {
+    return 'Update Set $set';
+  }
+
+  @override
+  String workoutSetUpdated(int set) {
+    return 'Set $set updated';
+  }
+
+  @override
+  String get workoutSkipAheadAction => 'Skip ahead & complete';
+
+  @override
+  String get workoutSkipAheadConfirm => 'Tap again to confirm';
+
+  @override
+  String workoutSkipAheadWarning(String exercise, int set) {
+    return '$exercise Set $set pending · Go back';
+  }
+
+  @override
+  String workoutBackToExpected(String exercise, int set) {
+    return 'Back to $exercise Set $set';
+  }
+
+  @override
+  String workoutSetOfTotal(int total) {
+    return '/ $total';
+  }
+
+  @override
+  String workoutScrubberTip(String exercise, int set) {
+    return '$exercise · Set $set';
+  }
+
+  @override
+  String get workoutScrubberSemantic => 'Set progress scrubber';
+
+  @override
+  String get workoutEditRest => 'Edit rest time';
+
+  @override
+  String get workoutEditNote => 'Edit note';
+
+  @override
+  String get workoutAddNote => 'Add note';
+
+  @override
+  String get workoutUnitReps => 'reps';
+
+  @override
+  String get profileCompanionPrefix => 'Training with Yours';
+
+  @override
+  String get profileDaysUnit => 'days';
+
+  @override
+  String profileSinceDate(String date) {
+    return 'Since $date';
+  }
+
+  @override
+  String get profileVolumeTitle => 'Volume';
+
+  @override
+  String get profileRangeDay => 'Day';
+
+  @override
+  String get profileRangeWeek => 'Week';
+
+  @override
+  String get profileRangeMonth => 'Month';
+
+  @override
+  String get profileRangeYear => 'Year';
+
+  @override
+  String get navMainTabsLabel => 'Main navigation';
+
+  @override
+  String get profileVolumeRangeLabel => 'Time range';
+
+  @override
+  String get profileSkillsTitle => 'Yours Skills';
+
+  @override
+  String profileBackedUpAt(String time) {
+    return 'Backed up $time';
+  }
+
+  @override
+  String get settingsAppearanceSystem => 'System';
+
+  @override
+  String aboutVersionLine(String version) {
+    return 'v$version · Open source · Local-first';
+  }
+
+  @override
+  String get aboutOpenSourceLocal => 'Open source · Local-first';
+
+  @override
+  String get aboutWebsiteTitle => 'Website';
+
+  @override
+  String get aboutGithubTitle => 'GitHub';
+
+  @override
+  String get aboutUpdateChecking => 'Checking';
+
+  @override
+  String get aboutUpdateLatest => 'Up to date';
+
+  @override
+  String aboutUpdateNewVersion(String version) {
+    return 'New v$version';
+  }
+
+  @override
+  String get aboutUpdateFailed => 'Check failed';
+
+  @override
+  String get aboutLinkOpenFailed => 'Can\'t open';
+
+  @override
+  String get exerciseSearchOrCreateHint => 'Search or create';
+
+  @override
+  String exerciseCreateInline(String name) {
+    return 'Create \"$name\"';
+  }
+
+  @override
+  String get exerciseUncategorized => 'Uncategorized';
+
+  @override
+  String get exerciseHoldToDelete => 'Hold to delete';
+
+  @override
+  String get exerciseDeleteDialogTitle => 'Delete Exercise';
+
+  @override
+  String exerciseDeleteDialogMessage(String name) {
+    return 'Delete \"$name\"?';
+  }
+
+  @override
+  String get exerciseBodyPartHint => 'Body part';
+
+  @override
+  String get exerciseEquipmentHint => 'Equipment';
+
+  @override
+  String get exerciseOptionalLabel => 'Optional';
+
+  @override
+  String get exerciseDescriptionPlaceholder => 'Short notes or form cues';
+
+  @override
+  String get exerciseNamePlaceholder => 'Exercise name';
+
+  @override
+  String get exerciseAddCustomChip => 'Other';
+
+  @override
+  String get dataLastBackupLabel => 'Last Backup';
+
+  @override
+  String get dataNoBackupYet => 'No backups yet';
+
+  @override
+  String get dataBackupAndShare => 'Backup & Share';
+
+  @override
+  String get dataCreateBackupOnly => 'Create Backup';
+
+  @override
+  String get dataSaveToICloud => 'Save to iCloud';
+
+  @override
+  String dataICloudAt(String time) {
+    return 'iCloud · $time';
+  }
+
+  @override
+  String get dataICloudSignedOut => 'iCloud signed out';
+
+  @override
+  String get dataICloudUnavailable => 'iCloud unavailable';
+
+  @override
+  String get dataBackupPlaintextNote => 'Backups aren\'t encrypted; don\'t share publicly.';
+
+  @override
+  String get dataBackupAndroidPlaintextNote =>
+      'Backups aren\'t encrypted; don\'t share publicly. Saved under Documents/Yours/backups.';
+
+  @override
+  String get dataRestoreFromBackup => 'Restore from Backup';
+
+  @override
+  String dataVaultExportedAt(String time) {
+    return 'Exported $time';
+  }
+
+  @override
+  String get dataVaultNotExported => 'Not exported';
+
+  @override
+  String get dataVaultExportBtn => 'Export';
+
+  @override
+  String get dataVaultImportBtn => 'Import inbox';
+
+  @override
+  String get dataServerUnconfigured => 'Not set';
+
+  @override
+  String get dataServerPendingCount => 'pending';
+
+  @override
+  String get dataServerAllSynced => 'All synced';
+
+  @override
+  String get dataServerSyncNow => 'Sync Now';
+
+  @override
+  String get dataServerSettingsTooltip => 'Server settings';
+
+  @override
+  String dataServerLatestSnapshot(String time) {
+    return 'Latest snapshot $time';
+  }
+
+  @override
+  String get dataServerNoSnapshot => 'No snapshot on server yet';
+
+  @override
+  String get restoreSourceTitle => 'Restore from';
+
+  @override
+  String get restoreSourceFile => 'File';
+
+  @override
+  String get restoreSourceFileSub => 'Pick a Yours backup';
+
+  @override
+  String get restoreSourceICloud => 'iCloud Drive';
+
+  @override
+  String restoreSourceICloudRecent(String time) {
+    return 'Latest $time';
+  }
+
+  @override
+  String get restoreSourceICloudPick => 'Pick a backup in iCloud';
+
+  @override
+  String get restoreConfirmTitle => 'Restore this backup?';
+
+  @override
+  String get restoreDefaultLabel => 'Yours Backup';
+
+  @override
+  String get restoreServerSnapshotLabel => 'Server Snapshot';
+
+  @override
+  String get restoreConfirmWarn =>
+      'Current data on this device will be replaced. A safety backup will be saved first.';
+
+  @override
+  String get restoreHoldAction => 'Hold to Restore';
+
+  @override
+  String get restoreInProgress => 'Restoring…';
+
+  @override
+  String get restoreDoneTitle => 'Restored';
+
+  @override
+  String restoreDoneSafety(String name) {
+    return 'Previous data saved as \"$name\"';
+  }
+
+  @override
+  String get restoreDoneOk => 'Done';
+
+  @override
+  String get serverFieldUrl => 'Address';
+
+  @override
+  String get serverFieldApiKey => 'API Key';
+
+  @override
+  String get serverFieldOptional => 'Optional';
+
+  @override
+  String get serverFieldApiKeyHint => 'Leave blank to omit';
+
+  @override
+  String get serverTestBtn => 'Test Connection';
+
+  @override
+  String serverTestAvailable(int count) {
+    return 'Available · $count events';
+  }
+
+  @override
+  String get serverTestFailed => 'Can\'t connect';
+
+  @override
+  String get serverCopyDiagnostics => 'Copy Diagnostics';
+
+  @override
+  String get serverCopied => 'Copied';
+
+  @override
+  String get serverClearBtn => 'Clear';
+
+  @override
+  String get serverShowKeyTooltip => 'Show key';
+
+  @override
+  String get serverHideKeyTooltip => 'Hide key';
+
+  @override
+  String get skillsTitle => 'Yours Skills';
+
+  @override
+  String get skillsLead => 'Yours records. Your AI thinks.';
+
+  @override
+  String get skillsSec1Sub => 'Capabilities';
+
+  @override
+  String get skillsSec2Sub => 'Workflow';
+
+  @override
+  String get skillsCap1Title => 'Build a Plan';
+
+  @override
+  String get skillsCap1Desc => 'Turn goals, schedule, and equipment into an importable plan.';
+
+  @override
+  String get skillsCap2Title => 'Adjust a Plan';
+
+  @override
+  String get skillsCap2Desc => 'Modify existing plans without touching logged workouts.';
+
+  @override
+  String get skillsCap3Title => 'Expand Library';
+
+  @override
+  String get skillsCap3Desc => 'Automatically add missing exercises referenced by a plan.';
+
+  @override
+  String get skillsCap4Title => 'Analyze Logs';
+
+  @override
+  String get skillsCap4Desc =>
+      'Read exported logs, separating strength sets from cardio and mobility.';
+
+  @override
+  String get skillsCap5Title => 'Plan Next Block';
+
+  @override
+  String get skillsCap5Desc => 'Schedule the upcoming weeks based on what you actually trained.';
+
+  @override
+  String get skillsFineNote =>
+      'It only writes files into inbox/ and validates them first. You always decide whether to import inside Yours.';
+
+  @override
+  String get skillsStep1Title => 'Install';
+
+  @override
+  String get skillsStep1DescPrefix => 'Place ';
+
+  @override
+  String get skillsStep1DescSuffix =>
+      ' from YoursVault into your AI tool\'s skills folder. Once only.';
+
+  @override
+  String get skillsStep1Action => 'Copy link';
+
+  @override
+  String get skillsStep1Status => 'Link copied';
+
+  @override
+  String get skillsStep2Title => 'Export';
+
+  @override
+  String get skillsStep2Desc => 'Export training data to Vault.';
+
+  @override
+  String get skillsStep2Action => 'Export';
+
+  @override
+  String skillsStep2Status(String when) {
+    return 'Exported $when';
+  }
+
+  @override
+  String get skillsStep3Title => 'Ask AI';
+
+  @override
+  String get skillsStep3Desc => 'Send this prompt—edit the second half as you like.';
+
+  @override
+  String get skillsStep3Action => 'Copy';
+
+  @override
+  String get skillsStep3Status => 'Copied';
+
+  @override
+  String get skillsStep4Title => 'Import';
+
+  @override
+  String get skillsStep4Desc => 'Once the AI places files into inbox/, come back here to import.';
+
+  @override
+  String get skillsStep4Action => 'Import';
+
+  @override
+  String get skillsPromptPrefix => 'Use ';
+
+  @override
+  String get skillsPromptMiddle => ' on my Yours Vault. ';
+
+  @override
+  String get skillsPromptEnd => '.';
+
+  @override
+  String get skillsPresetCycle => 'Next cycle';
+
+  @override
+  String get skillsPresetLib => 'Add exercises';
+
+  @override
+  String get skillsPresetBench => 'Check bench';
+
+  @override
+  String get skillsPresetCycleText =>
+      'Based on my last 8 weeks of logs, plan the next 4-week block, 4 days per week';
+
+  @override
+  String get skillsPresetLibText =>
+      'Add exercises available at my gym to the library: Smith machine, cable crossover, dumbbells up to 30 kg';
+
+  @override
+  String get skillsPresetBenchText =>
+      'Check if my barbell bench press has plateaued over the past 3 months and how to adjust next month';
+
+  @override
+  String get skillsJustNow => 'Just now';
+
+  @override
+  String get aboutBrandTitle => 'Yours';
 }

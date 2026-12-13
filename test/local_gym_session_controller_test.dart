@@ -650,8 +650,8 @@ void main() {
       tickCount += 1;
     }
 
-    session.addListener(listener);
-    addTearDown(() => session.removeListener(listener));
+    session.clockTick.addListener(listener);
+    addTearDown(() => session.clockTick.removeListener(listener));
     final undo = await session.undoCurrentSet();
     expect(undo, isNotNull);
     expect(session.isFinished, isFalse);
@@ -661,5 +661,208 @@ void main() {
     expect(tickCount, greaterThan(afterUndoNotifications));
 
     await session.finishSessionLocal(note: '测试结束', markIncomplete: true);
+  });
+
+  test('deck flatSets invalidates on replacement and skips do not finish early', () async {
+    await locator.reset();
+    final db = LocalTrainingDatabase.inMemory(NativeDatabase.memory());
+    locator.registerSingleton<LocalTrainingDatabase>(db);
+    addTearDown(() async {
+      await locator.reset();
+      await db.close();
+    });
+
+    final repository = LocalTrainingRepository(db);
+    final plan = LocalTrainingPlanModel(name: '漏组回绕测试', totalWeeks: 1, daysPerWeek: 1);
+    plan.days['1-1'] = LocalTrainingDayModel(
+      week: 1,
+      day: 1,
+      name: 'D1',
+      actions: [
+        LocalTrainingActionModel(name: '杠铃卧推', targetSets: 2, targetReps: 8),
+        LocalTrainingActionModel(name: '绳索下压', targetSets: 1, targetReps: 12),
+      ],
+    );
+    await repository.savePlan(plan);
+    final savedPlan = (await repository.getPlans()).single;
+    final day = savedPlan.days.values.single;
+    final session = LocalGymSessionController.instance;
+    await session.startOrResume(savedPlan, day);
+
+    expect(session.flatSets, hasLength(3));
+    expect(session.expectedFlat, 0);
+
+    // Jump past set 1 to set 2 and save it -> advances to set 3 (exercise 1 set 1).
+    expect(session.jumpToFlat(1), isTrue);
+    await session.saveSet(weight: 60, reps: 8, restSeconds: 0);
+    expect(session.isFinished, isFalse);
+    expect(session.flatIndex, 2);
+    expect(session.expectedFlat, 2);
+
+    // Save the final set while set 1 is still skipped -> must wrap back to flatIndex 0!
+    await session.saveSet(weight: 20, reps: 12, restSeconds: 0);
+    expect(session.isFinished, isFalse);
+    expect(session.flatIndex, 0);
+    expect(session.expectedFlat, 0);
+
+    // Replace action 0 with 1 set -> flatSets shrinks and invalidates cache cleanly.
+    await session.replaceCurrentAction(
+      LocalTrainingActionModel(name: '哑铃卧推', targetSets: 1, targetReps: 10),
+    );
+    expect(session.flatSets, hasLength(2));
+    await session.saveSet(weight: 22, reps: 10, restSeconds: 0);
+    expect(session.isFinished, isTrue);
+    await session.finishSessionLocal(note: '清理', markIncomplete: false);
+  });
+
+  test('updating completed set skips rest and keeps expectedFlat intact', () async {
+    await locator.reset();
+    final db = LocalTrainingDatabase.inMemory(NativeDatabase.memory());
+    locator.registerSingleton<LocalTrainingDatabase>(db);
+    addTearDown(() async {
+      await locator.reset();
+      await db.close();
+    });
+
+    final repository = LocalTrainingRepository(db);
+    final plan = LocalTrainingPlanModel(name: '更新已完成组测试', totalWeeks: 1, daysPerWeek: 1);
+    plan.days['1-1'] = LocalTrainingDayModel(
+      week: 1,
+      day: 1,
+      name: 'D1',
+      actions: [
+        LocalTrainingActionModel(name: '深蹲', targetSets: 2, targetReps: 5, targetRestSeconds: 90),
+      ],
+    );
+    await repository.savePlan(plan);
+    final savedPlan = (await repository.getPlans()).single;
+    final day = savedPlan.days.values.single;
+    final session = LocalGymSessionController.instance;
+    await session.startOrResume(savedPlan, day);
+
+    await session.saveSet(weight: 100, reps: 5, restSeconds: 90);
+    expect(session.isResting, isTrue);
+    expect(session.restTargetFlat, 1);
+    expect(session.flatIndex, 1);
+
+    // Browse back to set 1 during rest -> rest must stay active!
+    expect(session.jumpToFlat(0), isTrue);
+    expect(session.isResting, isTrue);
+    expect(session.expectedFlat, 1);
+
+    // Update set 1 -> should not overwrite active rest or advance cursor away from 0.
+    await session.saveSet(weight: 105, reps: 5, restSeconds: 90);
+    expect(session.isResting, isTrue);
+    expect(session.restTargetFlat, 1);
+    expect(session.flatIndex, 0);
+    expect(session.cardDataFor(0).weightText, '105');
+
+    await session.finishSessionLocal(note: '清理', markIncomplete: true);
+  });
+
+  test('adjustRest clamps lower bound and skipRest persists actual rest with sync event', () async {
+    await locator.reset();
+    final db = LocalTrainingDatabase.inMemory(NativeDatabase.memory());
+    locator.registerSingleton<LocalTrainingDatabase>(db);
+    addTearDown(() async {
+      await locator.reset();
+      await db.close();
+    });
+
+    final repository = LocalTrainingRepository(db);
+    final plan = LocalTrainingPlanModel(name: '休息调整与跳过测试', totalWeeks: 1, daysPerWeek: 1);
+    plan.days['1-1'] = LocalTrainingDayModel(
+      week: 1,
+      day: 1,
+      name: 'D1',
+      actions: [
+        LocalTrainingActionModel(name: '硬拉', targetSets: 2, targetReps: 5, targetRestSeconds: 60),
+      ],
+    );
+    await repository.savePlan(plan);
+    final savedPlan = (await repository.getPlans()).single;
+    final day = savedPlan.days.values.single;
+    final session = LocalGymSessionController.instance;
+    await session.startOrResume(savedPlan, day);
+
+    await session.saveSet(weight: 120, reps: 5, restSeconds: 60);
+    expect(session.isResting, isTrue);
+    expect(session.restPlannedSeconds, 60);
+
+    session.adjustRest(15);
+    expect(session.restPlannedSeconds, 75);
+    session.adjustRest(-120);
+    expect(session.restPlannedSeconds, greaterThanOrEqualTo(5));
+
+    await db
+        .update(db.localSyncQueue)
+        .write(const LocalSyncQueueCompanion(status: Value(localSyncSynced)));
+    await Future<void>.delayed(const Duration(milliseconds: 1100));
+    await session.skipRest();
+
+    expect(session.isResting, isFalse);
+    final log = (await db.select(db.localWorkoutLogs).get()).single;
+    expect(log.restSeconds, lessThan(10));
+    expect(log.syncStatus, localSyncPending);
+
+    final updates =
+        await (db.select(db.localSyncQueue)..where(
+              (row) =>
+                  row.entityType.equals('workout_log') &
+                  row.entityId.equals(log.id) &
+                  row.action.equals('update') &
+                  row.status.equals(localSyncPending),
+            ))
+            .get();
+    expect(updates, hasLength(1));
+
+    await session.finishSessionLocal(note: '清理', markIncomplete: true);
+  });
+
+  test('rest overtime ticks clockTick while notifying structure listeners only once', () async {
+    await locator.reset();
+    final db = LocalTrainingDatabase.inMemory(NativeDatabase.memory());
+    locator.registerSingleton<LocalTrainingDatabase>(db);
+    addTearDown(() async {
+      await locator.reset();
+      await db.close();
+    });
+
+    final repository = LocalTrainingRepository(db);
+    final plan = LocalTrainingPlanModel(name: '超时计时测试', totalWeeks: 1, daysPerWeek: 1);
+    plan.days['1-1'] = LocalTrainingDayModel(
+      week: 1,
+      day: 1,
+      name: 'D1',
+      actions: [
+        LocalTrainingActionModel(name: '卧推', targetSets: 2, targetReps: 8, targetRestSeconds: 1),
+      ],
+    );
+    await repository.savePlan(plan);
+    final savedPlan = (await repository.getPlans()).single;
+    final day = savedPlan.days.values.single;
+    final session = LocalGymSessionController.instance;
+    await session.startOrResume(savedPlan, day);
+
+    await session.saveSet(weight: 60, reps: 8, restSeconds: 1);
+
+    var structureNotifies = 0;
+    var clockTicks = 0;
+    void onStruct() => structureNotifies++;
+    void onTick() => clockTicks++;
+    session.addListener(onStruct);
+    session.clockTick.addListener(onTick);
+    addTearDown(() {
+      session.removeListener(onStruct);
+      session.clockTick.removeListener(onTick);
+    });
+
+    await Future<void>.delayed(const Duration(milliseconds: 2200));
+    expect(session.isResting, isTrue);
+    expect(session.isRestOvertime, isTrue);
+    expect(structureNotifies, 1);
+    expect(clockTicks, greaterThanOrEqualTo(2));
+
+    await session.finishSessionLocal(note: '清理', markIncomplete: true);
   });
 }

@@ -164,6 +164,7 @@ void main() {
         'startedAt': updatedAt.toIso8601String(),
         'endedAt': updatedAt.add(const Duration(minutes: 30)).toIso8601String(),
         'note': '直测远端训练',
+        'mood': 'tired',
         'updatedAt': updatedAt.toIso8601String(),
         'logs': [
           {
@@ -187,6 +188,7 @@ void main() {
     final log = (await db.select(db.localWorkoutLogs).get()).single;
     expect(session.syncId, sessionSyncId);
     expect(session.id, isNot(299));
+    expect(session.mood, 'tired');
     expect(log.syncId, logSyncId);
     expect(log.sessionId, session.id);
 
@@ -1018,6 +1020,7 @@ void main() {
     final sessions = await db.select(db.localWorkoutSessions).get();
     expect(sessions, hasLength(1));
     expect(sessions.single.syncId, sessionSyncId);
+    expect(sessions.single.mood, isEmpty);
     expect(sessions.single.routineId, routines.single.id);
 
     final logs = await db.select(db.localWorkoutLogs).get();

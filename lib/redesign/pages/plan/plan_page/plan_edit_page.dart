@@ -76,6 +76,7 @@ class _PlanEditPageState extends State<PlanEditPage> {
   Widget build(BuildContext context) {
     return YoursPageScaffold(
       title: context.l10n.planEditTitle,
+      isModal: true,
       primaryActionLabel: context.l10n.commonSave,
       onPrimaryAction: () {
         _plan.name = _nameCtrl.text;
@@ -202,7 +203,7 @@ class _EditableWeekBlockState extends State<EditableWeekBlock> {
               padding: const EdgeInsets.all(12),
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  final columns = constraints.maxWidth < 360 ? 1 : 2;
+                  final columns = constraints.maxWidth < 280 ? 1 : 2;
                   return Wrap(
                     spacing: 10,
                     runSpacing: 10,

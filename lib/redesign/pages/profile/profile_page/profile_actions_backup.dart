@@ -2,7 +2,11 @@ part of '../profile_page.dart';
 
 extension _ProfilePageBackupActions on _ProfilePageActions {
   Future<void> createBackup() async {
-    setState(() => state._busy = true);
+    setState(() {
+      state._busy = true;
+      state._backupOutcome = null;
+    });
+    state._publishDataManagementSnapshot();
     try {
       final exportVisible = !kIsWeb && !isHarmonyOS && !Platform.isAndroid && !Platform.isIOS;
       final result = await state._backupService.createBackup(exportVisible: exportVisible);
@@ -21,11 +25,16 @@ extension _ProfilePageBackupActions on _ProfilePageActions {
       if (!state.mounted) {
         return;
       }
+      final l10n = state.context.l10n;
       if (isHarmonyOS || exportVisible) {
-        _showMessage(state.context.l10n.profileBackupCreated(fileName(result.file.path)));
+        setState(() {
+          state._backupOutcome = state._nextOutcome(
+            l10n.profileBackupCreated(fileName(result.file.path)),
+          );
+        });
+        state._publishDataManagementSnapshot();
         return;
       }
-      final l10n = state.context.l10n;
       try {
         await state._backupService.shareBackup(
           result.file,
@@ -38,35 +47,56 @@ extension _ProfilePageBackupActions on _ProfilePageActions {
         if (!state.mounted) {
           return;
         }
-        _showMessage(state.context.l10n.profileBackupShareTimedOut);
+        setState(() {
+          state._backupOutcome = state._nextOutcome(
+            l10n.profileBackupShareTimedOut,
+            tone: YoursOutcomeTone.muted,
+          );
+        });
+        state._publishDataManagementSnapshot();
         return;
       }
       if (!state.mounted) {
         return;
       }
-      _showMessage(state.context.l10n.profileBackupCreated(fileName(result.file.path)));
+      setState(() {
+        state._backupOutcome = state._nextOutcome(
+          l10n.profileBackupCreated(fileName(result.file.path)),
+        );
+      });
+      state._publishDataManagementSnapshot();
     } on Object catch (error) {
       if (!state.mounted) {
         return;
       }
-      setState(
-        () => state._iCloudActivity = YoursDataManagementActivity.recentBackupExportFailed(
+      setState(() {
+        state._iCloudActivity = YoursDataManagementActivity.recentBackupExportFailed(
           _dataManagementError(error),
-        ),
-      );
+        );
+        state._backupOutcome = state._nextOutcome(
+          _sanitizeOutcomeMessage(
+            state.context.l10n.profileBackupFailed(
+              localizedErrorDetail(state.context, error),
+            ),
+          ),
+          tone: YoursOutcomeTone.danger,
+        );
+      });
       state._publishDataManagementSnapshot();
-      _showMessage(
-        state.context.l10n.profileBackupFailed(localizedErrorDetail(state.context, error)),
-      );
     } finally {
       if (state.mounted) {
         setState(() => state._busy = false);
+        state._publishDataManagementSnapshot();
       }
     }
   }
 
   Future<void> exportLatestBackupToICloudDrive() async {
-    setState(() => state._busy = true);
+    setState(() {
+      state._busy = true;
+      state._backupOutcome = null;
+    });
+    state._publishDataManagementSnapshot();
     try {
       final result = await state._backupService.exportLatestBackupToICloudDrive();
       await state._loadLatestBackup();
@@ -74,191 +104,87 @@ extension _ProfilePageBackupActions on _ProfilePageActions {
       if (!state.mounted) {
         return;
       }
-      setState(
-        () => state._iCloudActivity = YoursDataManagementActivity.recentBackupExport(
+      setState(() {
+        state._latestICloudExportedAt = result.exportedAt;
+        state._iCloudActivity = YoursDataManagementActivity.recentBackupExport(
           _dataManagementDateText(result.exportedAt),
-        ),
-      );
+        );
+        state._backupOutcome = state._nextOutcome(
+          state.context.l10n.profileBackupExportedICloud(fileName(result.path)),
+        );
+      });
       state._publishDataManagementSnapshot();
-      _showMessage(state.context.l10n.profileBackupExportedICloud(fileName(result.path)));
     } on Object catch (error) {
       if (!state.mounted) {
         return;
       }
-      setState(
-        () => state._iCloudActivity = YoursDataManagementActivity.recentBackupExportFailed(
-          _dataManagementError(error),
-        ),
-      );
       final detail = localizedErrorDetail(state.context, error);
-      _showMessage(state.context.l10n.profileICloudExportFailed(detail));
+      setState(() {
+        state._iCloudActivity = YoursDataManagementActivity.recentBackupExportFailed(
+          _dataManagementError(error),
+        );
+        state._backupOutcome = state._nextOutcome(
+          _sanitizeOutcomeMessage(state.context.l10n.profileICloudExportFailed(detail)),
+          tone: YoursOutcomeTone.danger,
+        );
+      });
+      state._publishDataManagementSnapshot();
     } finally {
       if (state.mounted) {
         setState(() => state._busy = false);
+        state._publishDataManagementSnapshot();
       }
     }
   }
 
-  Future<void> confirmRestore() async {
-    final File? picked;
-    try {
-      picked = await state._backupService.pickBackupFile();
-    } on Object catch (error) {
-      if (!state.mounted) {
-        return;
-      }
-      _showMessage(
-        state.context.l10n.profilePickBackupFailed(localizedErrorDetail(state.context, error)),
-      );
-      return;
-    }
-    if (!state.mounted) {
-      return;
-    }
-    if (picked == null) {
-      _showMessage(state.context.l10n.profilePickBackupCancelled);
-      return;
-    }
-    final backup = picked;
-
-    final confirmed = await showDialog<bool>(
-      context: state.context,
-      builder: (ctx) => AlertDialog(
-        title: Text(state.context.l10n.profileRestoreBackupTitle),
-        content: Text(state.context.l10n.profileRestoreBackupMessage(fileName(backup.path))),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(state.context.l10n.commonCancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: TextButton.styleFrom(foregroundColor: kRed),
-            child: Text(state.context.l10n.commonRestore),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true || !state.mounted) {
-      return;
-    }
-    await _restoreBackupFile(backup);
+  Future<File?> pickBackupFile() async {
+    return state._backupService.pickBackupFile();
   }
 
-  Future<void> confirmRestoreFromICloud() async {
-    final File? picked;
-    try {
-      picked = await state._backupService.pickICloudBackup();
-    } on Object catch (error) {
-      if (!state.mounted) {
-        return;
-      }
-      setState(
-        () => state._iCloudActivity = YoursDataManagementActivity.recentRestoreFailed(
-          _dataManagementError(error),
-        ),
-      );
-      state._publishDataManagementSnapshot();
-      final detail = localizedErrorDetail(state.context, error);
-      _showMessage(state.context.l10n.profilePickICloudBackupFailed(detail));
-      return;
-    }
-    if (!state.mounted) {
-      return;
-    }
-    if (picked == null) {
-      _showMessage(state.context.l10n.profilePickICloudBackupCancelled);
-      return;
-    }
-    final backup = picked;
-
-    final confirmed = await showDialog<bool>(
-      context: state.context,
-      builder: (ctx) => AlertDialog(
-        title: Text(state.context.l10n.profileRestoreICloudTitle),
-        content: Text(state.context.l10n.profileRestoreBackupMessage(fileName(backup.path))),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(state.context.l10n.commonCancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: TextButton.styleFrom(foregroundColor: kRed),
-            child: Text(state.context.l10n.commonRestore),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true || !state.mounted) {
-      return;
-    }
-    setState(() => state._iCloudActivity = const YoursDataManagementActivity.restoringICloud());
-    state._publishDataManagementSnapshot();
-    await _restoreBackupFile(
-      backup,
-      successMessagePrefix: state.context.l10n.profileICloudRestoreComplete,
-    );
+  Future<File?> pickICloudBackup() async {
+    return state._backupService.pickICloudBackup();
   }
 
-  Future<void> _restoreBackupFile(
+  Future<RestoreResult> restoreBackupFile(
     File backup, {
-    String? successMessagePrefix,
+    bool fromICloud = false,
   }) async {
     setState(() => state._busy = true);
+    state._publishDataManagementSnapshot();
     try {
       final result = await state._backupService.restoreBackup(backup);
       if (!state.mounted) {
-        return;
+        return result;
       }
       setState(() => state._latestBackup = result.source);
       await state._loadLatestBackup();
-      if (!state.mounted) {
-        return;
-      }
-      final l10n = state.context.l10n;
-      state._publishDataManagementSnapshot();
-      await showDialog<void>(
-        context: state.context,
-        builder: (ctx) => AlertDialog(
-          title: Text(successMessagePrefix ?? l10n.profileRestoreComplete),
-          content: Text(
-            l10n.profileRestoreSummary(
-              result.restoredFileCount,
-              fileName(result.safetyBackup.path),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: Text(l10n.profileAcknowledged),
-            ),
-          ],
-        ),
-      );
       RedesignDataRefresh.instance.notifyRestored();
-      await state._loadLatestBackup();
       await state._loadPendingSyncCount();
-      if ((successMessagePrefix ?? '').contains('iCloud')) {
-        setState(
-          () => state._iCloudActivity = YoursDataManagementActivity.recentICloudRestore(
-            fileName(result.source.path),
-          ),
-        );
+      if (state.mounted) {
+        if (fromICloud) {
+          setState(() {
+            state._iCloudActivity = YoursDataManagementActivity.recentICloudRestore(
+              fileName(result.source.path),
+            );
+          });
+        }
         state._publishDataManagementSnapshot();
       }
+      return result;
     } on Object catch (error) {
-      if (!state.mounted) {
-        return;
+      if (state.mounted && fromICloud) {
+        setState(() {
+          state._iCloudActivity = YoursDataManagementActivity.recentRestoreFailed(
+            _dataManagementError(error),
+          );
+        });
+        state._publishDataManagementSnapshot();
       }
-      _showMessage(
-        state.context.l10n.profileRestoreFailed(localizedErrorDetail(state.context, error)),
-      );
+      rethrow;
     } finally {
       if (state.mounted) {
         setState(() => state._busy = false);
+        state._publishDataManagementSnapshot();
       }
     }
   }

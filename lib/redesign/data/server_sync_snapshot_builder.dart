@@ -181,6 +181,7 @@ class ServerSyncSnapshotBuilder {
       'startedAt': session.startedAt.toIso8601String(),
       'endedAt': session.endedAt?.toIso8601String(),
       'note': session.note,
+      'mood': session.mood,
       'updatedAt': session.updatedAt.toIso8601String(),
       'logs': [
         for (final log in logs) await _workoutLogToJson(log),

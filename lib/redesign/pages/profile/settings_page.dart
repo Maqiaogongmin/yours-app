@@ -9,80 +9,229 @@ import 'package:yours/redesign/theme/theme_mode_controller.dart';
 class SettingsPage extends StatelessWidget {
   const SettingsPage({
     super.key,
-    required this.onAbout,
     this.themeController,
     this.localeController,
   });
 
-  final VoidCallback onAbout;
   final YoursThemeModeController? themeController;
   final YoursLocaleController? localeController;
 
   @override
   Widget build(BuildContext context) {
-    return _SettingsScaffold(
+    final resolvedTheme = themeController ?? yoursThemeModeController;
+    final resolvedLocale = localeController ?? yoursLocaleController;
+    return YoursPageScaffold(
       title: context.l10n.settingsTitle,
-      child: Column(
-        children: [
-          _SettingsTile(
-            tileKey: const ValueKey('settings-appearance'),
-            icon: Icons.palette_outlined,
-            title: context.l10n.appearanceTitle,
-            subtitle: context.l10n.appearanceDescription,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => _AppearancePage(
-                  controller: themeController ?? yoursThemeModeController,
+      child: AnimatedBuilder(
+        animation: Listenable.merge([resolvedTheme, resolvedLocale]),
+        builder: (context, _) {
+          return YoursListGroup(
+            children: [
+              _AppearanceSettingRow(controller: resolvedTheme),
+              YoursProfileRow(
+                key: const ValueKey('settings-language'),
+                icon: Icons.translate_rounded,
+                title: context.l10n.language,
+                trailingValue: _currentLocaleLabel(context, resolvedLocale),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => _LanguagePage(controller: resolvedLocale),
+                  ),
                 ),
               ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          _SettingsTile(
-            tileKey: const ValueKey('settings-language'),
-            icon: Icons.translate_rounded,
-            title: context.l10n.language,
-            subtitle: context.l10n.languageDescription,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => _LanguagePage(
-                  controller: localeController ?? yoursLocaleController,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          _SettingsTile(
-            tileKey: const ValueKey('settings-about'),
-            icon: Icons.info_outline,
-            title: context.l10n.aboutYours,
-            subtitle: context.l10n.aboutDescription,
-            onTap: onAbout,
-          ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }
+
+  String _currentLocaleLabel(
+    BuildContext context,
+    YoursLocaleController controller,
+  ) {
+    final tag = controller.locale?.toLanguageTag();
+    if (tag == null) {
+      return context.l10n.languageSystem;
+    }
+    for (final language in yoursSupportedLanguages) {
+      if (language.locale.toLanguageTag() == tag) {
+        return language.nativeName;
+      }
+    }
+    return tag;
+  }
 }
 
-class _AppearancePage extends StatelessWidget {
-  const _AppearancePage({required this.controller});
+class _AppearanceSettingRow extends StatelessWidget {
+  const _AppearanceSettingRow({required this.controller});
 
   final YoursThemeModeController controller;
 
   @override
   Widget build(BuildContext context) {
-    return _SettingsScaffold(
-      title: context.l10n.appearanceTitle,
-      child: AnimatedBuilder(
-        animation: controller,
-        builder: (context, _) => _ChoiceCard<ThemeMode>(
-          value: controller.mode,
-          onChanged: controller.setMode,
-          options: [
-            (ThemeMode.system, context.l10n.themeSystem),
-            (ThemeMode.light, context.l10n.themeLight),
-            (ThemeMode.dark, context.l10n.themeDark),
+    final palette = context.yoursPalette;
+    final control = _AppearanceSegmentedControl(
+      key: const ValueKey('settings-appearance-control'),
+      mode: controller.mode,
+      onChanged: controller.setMode,
+    );
+
+    return LayoutBuilder(
+      key: const ValueKey('settings-appearance'),
+      builder: (context, constraints) {
+        final compact = constraints.maxWidth < 290;
+        if (compact) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: palette.accentSoft,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      alignment: Alignment.center,
+                      child: Icon(
+                        Icons.dark_mode_outlined,
+                        size: 20,
+                        color: palette.accent,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Text(
+                        context.l10n.appearanceTitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context
+                            .yoursText(YoursTextRole.cardTitle)
+                            .copyWith(fontSize: 16, fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Align(alignment: Alignment.centerRight, child: control),
+              ],
+            ),
+          );
+        }
+        return YoursProfileRow(
+          icon: Icons.dark_mode_outlined,
+          title: context.l10n.appearanceTitle,
+          showChevron: false,
+          trailing: control,
+        );
+      },
+    );
+  }
+}
+
+class _AppearanceSegmentedControl extends StatelessWidget {
+  const _AppearanceSegmentedControl({
+    super.key,
+    required this.mode,
+    required this.onChanged,
+  });
+
+  final ThemeMode mode;
+  final Future<void> Function(ThemeMode value) onChanged;
+
+  static const _options = [
+    ThemeMode.light,
+    ThemeMode.dark,
+    ThemeMode.system,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.yoursPalette;
+    final l10n = context.l10n;
+    final labels = [
+      l10n.themeLight,
+      l10n.themeDark,
+      l10n.settingsAppearanceSystem,
+    ];
+    final selectedIndex = _options.indexOf(mode).clamp(0, _options.length - 1);
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final alignX = -1.0 + selectedIndex * (2.0 / (_options.length - 1));
+
+    return Semantics(
+      label: l10n.appearanceTitle,
+      child: Container(
+        width: 162,
+        height: 34,
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(
+          color: palette.bg,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: palette.border),
+        ),
+        child: Stack(
+          children: [
+            AnimatedAlign(
+              alignment: Alignment(alignX, 0),
+              duration: disableAnimations
+                  ? Duration.zero
+                  : const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              child: FractionallySizedBox(
+                widthFactor: 1 / _options.length,
+                heightFactor: 1,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: palette.elevated,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: palette.border),
+                  ),
+                ),
+              ),
+            ),
+            Row(
+              children: [
+                for (var i = 0; i < _options.length; i++)
+                  Expanded(
+                    child: Semantics(
+                      button: true,
+                      selected: i == selectedIndex,
+                      label: labels[i],
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => onChanged(_options[i]),
+                        child: Center(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                labels[i],
+                                maxLines: 1,
+                                style: context
+                                    .yoursText(YoursTextRole.label)
+                                    .copyWith(
+                                      fontSize: 12.5,
+                                      fontWeight: i == selectedIndex
+                                          ? FontWeight.w800
+                                          : FontWeight.w600,
+                                      color: i == selectedIndex
+                                          ? palette.fg
+                                          : palette.muted,
+                                    ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ],
         ),
       ),
@@ -97,7 +246,7 @@ class _LanguagePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _SettingsScaffold(
+    return YoursPageScaffold(
       title: context.l10n.language,
       child: AnimatedBuilder(
         animation: controller,
@@ -123,79 +272,6 @@ class _LanguagePage extends StatelessWidget {
           );
         },
       ),
-    );
-  }
-}
-
-class _SettingsScaffold extends StatelessWidget {
-  const _SettingsScaffold({
-    required this.title,
-    required this.child,
-  });
-
-  final String title;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.yoursPalette;
-    return Scaffold(
-      backgroundColor: palette.bg,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 28),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: Icon(Icons.chevron_left, color: palette.fg, size: 30),
-                  ),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: context.yoursText(YoursTextRole.pageTitle),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              child,
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SettingsTile extends StatelessWidget {
-  const _SettingsTile({
-    required this.tileKey,
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
-
-  final Key tileKey;
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return YoursListActionCard(
-      key: tileKey,
-      title: title,
-      subtitle: subtitle,
-      leading: YoursIconBadge(icon: icon),
-      onTap: onTap,
-      minHeight: 84,
     );
   }
 }

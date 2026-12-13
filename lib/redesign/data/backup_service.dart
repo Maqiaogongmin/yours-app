@@ -286,12 +286,16 @@ class BackupService {
     return log == null;
   }
 
-  Future<ServerSyncStatus> checkServerSyncStatus() async {
-    return _diagnosticsService.checkServerSyncStatus();
+  Future<ServerSyncStatus> checkServerSyncStatus({
+    ServerBackupSettings? override,
+  }) async {
+    return _diagnosticsService.checkServerSyncStatus(override: override);
   }
 
-  Future<String> serverDiagnosticsText() async {
-    return _diagnosticsService.serverDiagnosticsText();
+  Future<String> serverDiagnosticsText({
+    ServerBackupSettings? override,
+  }) async {
+    return _diagnosticsService.serverDiagnosticsText(override: override);
   }
 
   Future<RestoreResult> restoreLatestBackup() async {

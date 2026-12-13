@@ -1,6 +1,8 @@
 import 'package:flex_color_scheme/flex_color_scheme.dart';
 import 'package:flutter/material.dart';
 import 'package:table_calendar/table_calendar.dart';
+import 'package:yours/redesign/design_system/weather/weather_palette.dart';
+import 'package:yours/redesign/design_system/yours_glass.dart';
 import 'package:yours/redesign/theme/redesign_theme.dart';
 
 // Color scheme, please consult
@@ -131,8 +133,8 @@ final yoursLightThemeHc = _withYoursVisualSystem(
       schemeLightHc,
       YoursPalette.light.copyWith(
         fg: const Color(0xFF15100D),
-        muted: const Color(0xFF4D433B),
-        border: const Color(0xFFD0C0B0),
+        muted: const Color(0xFF48484F),
+        border: const Color(0xFFC4C4CC),
       ),
     ),
     useMaterial3: true,
@@ -142,8 +144,8 @@ final yoursLightThemeHc = _withYoursVisualSystem(
   ),
   YoursPalette.light.copyWith(
     fg: const Color(0xFF15100D),
-    muted: const Color(0xFF4D433B),
-    border: const Color(0xFFD0C0B0),
+    muted: const Color(0xFF48484F),
+    border: const Color(0xFFC4C4CC),
   ),
 );
 
@@ -215,11 +217,14 @@ ThemeData _withYoursVisualSystem(ThemeData base, YoursPalette palette) {
   );
 
   return base.copyWith(
-    extensions: const <ThemeExtension<dynamic>>[
-      YoursRadii(),
-      YoursSpacing(),
+    extensions: <ThemeExtension<dynamic>>[
+      const YoursRadii(),
+      const YoursSpacing(),
       YoursTextStyles.defaults,
-    ].followedBy(<ThemeExtension<dynamic>>[palette]).toList(growable: false),
+      palette,
+      if (isLight) YoursGlass.light else YoursGlass.dark,
+      if (isLight) WeatherPalette.light else WeatherPalette.dark,
+    ],
     scaffoldBackgroundColor: palette.bg,
     canvasColor: palette.bg,
     cardColor: palette.surface,

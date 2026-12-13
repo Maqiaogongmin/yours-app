@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:yours/redesign/data/app_database.dart';
@@ -7,10 +8,13 @@ import 'package:yours/redesign/data/exercise_identity.dart';
 import 'package:yours/redesign/data/local_training_database.dart';
 import 'package:yours/redesign/data/local_training_models.dart';
 import 'package:yours/redesign/data/local_training_repository.dart';
+import 'package:yours/redesign/data/workout_mood.dart';
+
 part 'local_gym_session_state.dart';
 part 'local_gym_session_drafts.dart';
 part 'local_gym_session_persistence.dart';
 part 'local_gym_session_navigation.dart';
+part 'local_gym_session_deck.dart';
 
 class CompletedSetUndo {
   final double? weight;
@@ -61,6 +65,19 @@ class _CompletedSetSnapshot {
     this.durationSeconds = 0,
   });
 
+  _CompletedSetSnapshot copyWithRestSeconds(int? nextRestSeconds) {
+    return _CompletedSetSnapshot(
+      exerciseIndex: exerciseIndex,
+      setIndex: setIndex,
+      logId: logId,
+      weight: weight,
+      reps: reps,
+      restSeconds: nextRestSeconds,
+      recordMode: recordMode,
+      durationSeconds: durationSeconds,
+    );
+  }
+
   CompletedSetUndo toUndo() {
     return CompletedSetUndo(
       weight: weight,
@@ -77,13 +94,18 @@ class LocalGymSessionController extends ChangeNotifier
         _LocalGymSessionState,
         _LocalGymSessionDrafts,
         _LocalGymSessionPersistence,
-        _LocalGymSessionNavigation {
+        _LocalGymSessionNavigation,
+        _LocalGymSessionDeck {
   LocalGymSessionController._() {
     _ticker = null;
     _restTicker = null;
     _sessionId = null;
+    _restFromLogId = null;
+    _restOriginalSavedSeconds = null;
     _restNextExerciseIndex = null;
     _restNextSetIndex = null;
+    _flatCache = null;
+    _expectedFlat = null;
   }
 
   static final LocalGymSessionController instance = LocalGymSessionController._();
@@ -100,6 +122,8 @@ class LocalGymSessionController extends ChangeNotifier
   final Stopwatch _stopwatch = Stopwatch();
   @override
   Duration _elapsedOffset = Duration.zero;
+  @override
+  final ValueNotifier<int> clockTick = ValueNotifier<int>(0);
 
   @override
   late Timer? _ticker;
@@ -134,9 +158,29 @@ class LocalGymSessionController extends ChangeNotifier
   @override
   DateTime? _restEndsAt;
   @override
+  DateTime? _restStartedAt;
+  @override
+  int _restPlannedSeconds = 0;
+  @override
+  int? _restTargetFlat;
+  @override
+  late int? _restFromLogId;
+  @override
+  late int? _restOriginalSavedSeconds;
+  @override
   late int? _restNextExerciseIndex;
   @override
   late int? _restNextSetIndex;
+  @override
+  late List<GymSetRef>? _flatCache;
+  @override
+  late int? _expectedFlat;
+  @override
+  int _lastCompletedEventId = 0;
+  @override
+  int? _lastCompletedFlat;
+  @override
+  int? _lastCompletedAdvanceToFlat;
   @override
   bool _saving = false;
   @override
@@ -158,24 +202,68 @@ class LocalGymSessionController extends ChangeNotifier
     return remaining > 0 ? remaining : 0;
   }
 
+  @override
+  Duration get restElapsed {
+    final started = _restStartedAt;
+    if (started == null) {
+      return Duration.zero;
+    }
+    final d = DateTime.now().difference(started);
+    return d.isNegative ? Duration.zero : d;
+  }
+
+  Duration get restRemaining {
+    final end = _restEndsAt;
+    if (end == null) {
+      return Duration.zero;
+    }
+    final d = end.difference(DateTime.now());
+    return d.isNegative ? Duration.zero : d;
+  }
+
+  Duration get restOvertime {
+    if (!isResting) {
+      return Duration.zero;
+    }
+    final d = restElapsed - Duration(seconds: _restPlannedSeconds);
+    return d.isNegative ? Duration.zero : d;
+  }
+
+  int get restPlannedSeconds => _restPlannedSeconds;
+  int? get restTargetFlat => _restTargetFlat;
+  bool get isRestOvertime => isResting && restRemaining == Duration.zero;
+
+  double get restRemainingFraction {
+    if (!isResting || _restPlannedSeconds <= 0) {
+      return 0;
+    }
+    return (restRemaining.inMilliseconds / (_restPlannedSeconds * 1000)).clamp(0.0, 1.0);
+  }
+
+  double get restProgressFraction => (1.0 - restRemainingFraction).clamp(0.0, 1.0);
+
+  int get lastCompletedEventId => _lastCompletedEventId;
+  int? get lastCompletedFlat => _lastCompletedFlat;
+  int? get lastCompletedAdvanceToFlat => _lastCompletedAdvanceToFlat;
+
   bool get isSaving => _saving;
   bool get isFinished => _finished;
   bool get isActive => _active;
   @override
   bool get isResting => _restEndsAt != null;
   @override
-  bool get isRestComplete => isResting && restRemainingSeconds == 0;
+  bool get isRestComplete => isResting && restRemaining == Duration.zero;
   bool get canUndoSet => _history.isNotEmpty;
   bool get canUndoCurrentSet => _currentSetSnapshotIndex != -1;
   bool get hasCompletedSets => _history.isNotEmpty;
   @override
-  bool get canPreviewPreviousSet => _exerciseIndex > 0 || _setIndex > 1;
+  bool get canPreviewPreviousSet => flatSets.isNotEmpty && flatIndex > 0;
   @override
   bool get canPreviewNextSet {
     if (_actions.isEmpty || _finished) {
       return false;
     }
-    return _exerciseIndex < _actions.length - 1 || _setIndex < currentTargetSets;
+    return flatIndex < flatSets.length - 1;
   }
 
   Duration get elapsed => _elapsedOffset + _stopwatch.elapsed;
@@ -219,6 +307,9 @@ class LocalGymSessionController extends ChangeNotifier
       _history.where((item) => item.recordMode != localRecordModeFree).length;
   int get completedFreeRecordCount =>
       _history.where((item) => item.recordMode == localRecordModeFree).length;
+  double get completedVolume => _history
+      .where((item) => item.recordMode != localRecordModeFree)
+      .fold<double>(0, (sum, item) => sum + (item.weight ?? 0) * (item.reps ?? 0));
 
   @override
   String get _currentSetKey => '$_exerciseIndex:$_setIndex';

@@ -5,6 +5,7 @@ import 'package:yours/redesign/data/local_training_database.dart';
 import 'package:yours/redesign/data/local_training_models.dart';
 import 'package:yours/redesign/data/local_training_repository.dart';
 import 'package:yours/redesign/data/sync_identity.dart';
+import 'package:yours/redesign/data/workout_mood.dart';
 
 void main() {
   test('free record actions default to one target set when sets are omitted', () async {
@@ -914,5 +915,118 @@ void main() {
     expect(queue.map((item) => item.entitySyncId), contains('workout_log:${log.syncId}'));
     expect(queue.every((item) => item.eventId.isNotEmpty), isTrue);
     expect(queue.every((item) => item.deviceId.isNotEmpty), isTrue);
+  });
+
+  test('WorkoutMood.fromKey parses valid keys and rejects unknown or empty values', () {
+    expect(WorkoutMood.fromKey(null), isNull);
+    expect(WorkoutMood.fromKey(''), isNull);
+    expect(WorkoutMood.fromKey('unknown'), isNull);
+    for (final mood in WorkoutMood.values) {
+      expect(WorkoutMood.fromKey(mood.key), mood);
+      expect(mood.asset, 'assets/mood/${mood.key}.png');
+    }
+  });
+
+  test('daily records aggregate same-day mood, unique day names, and clean user notes', () async {
+    final db = LocalTrainingDatabase.inMemory(NativeDatabase.memory());
+    addTearDown(db.close);
+    final repository = LocalTrainingRepository(db);
+
+    final plan = LocalTrainingPlanModel(name: '日汇总测试计划', totalWeeks: 1, daysPerWeek: 2);
+    plan.days['1-1'] = LocalTrainingDayModel(
+      week: 1,
+      day: 1,
+      name: '推日 A',
+      actions: [LocalTrainingActionModel(name: '杠铃卧推', targetSets: 1, targetReps: 8)],
+    );
+    plan.days['1-2'] = LocalTrainingDayModel(
+      week: 1,
+      day: 2,
+      name: '有氧',
+      actions: [LocalTrainingActionModel(name: '快走', recordMode: localRecordModeFree)],
+    );
+    await repository.savePlan(plan);
+    final savedPlan = (await repository.getPlans()).single;
+    final pushDay = savedPlan.days['1-1']!;
+    final cardioDay = savedPlan.days['1-2']!;
+
+    final dayStart = DateTime(2026, 6, 4, 8);
+    final s1 = await repository.startSession(savedPlan, pushDay);
+    await repository.addLog(
+      sessionId: s1,
+      routineId: savedPlan.id!,
+      dayId: pushDay.id,
+      exerciseName: '杠铃卧推',
+      setIndex: 1,
+      weight: 80,
+      reps: 5,
+      durationSeconds: 60,
+    );
+    await repository.finishSession(s1, note: '第一练', mood: WorkoutMood.good);
+    await repository.updateWorkoutSession(
+      sessionId: s1,
+      startedAt: dayStart,
+      endedAt: dayStart.add(const Duration(minutes: 25)),
+      note: '第一练',
+      mood: WorkoutMood.good,
+    );
+
+    final s2 = await repository.startSession(savedPlan, cardioDay);
+    await repository.addLog(
+      sessionId: s2,
+      routineId: savedPlan.id!,
+      dayId: cardioDay.id,
+      exerciseName: '快走',
+      setIndex: 1,
+      weight: 0,
+      reps: 0,
+      durationSeconds: 1200,
+      recordMode: localRecordModeFree,
+    );
+    await repository.finishSession(s2, mood: WorkoutMood.great);
+    await repository.updateWorkoutSession(
+      sessionId: s2,
+      startedAt: dayStart.add(const Duration(hours: 4)),
+      endedAt: dayStart.add(const Duration(hours: 4, minutes: 20)),
+      note: '未完成训练计划\n加练核心',
+      mood: WorkoutMood.great,
+    );
+
+    final s3 = await repository.startSession(savedPlan, pushDay);
+    await repository.addLog(
+      sessionId: s3,
+      routineId: savedPlan.id!,
+      dayId: pushDay.id,
+      exerciseName: '杠铃卧推',
+      setIndex: 1,
+      weight: 60,
+      reps: 8,
+      durationSeconds: 60,
+    );
+    await repository.finishSession(s3);
+    await repository.updateWorkoutSession(
+      sessionId: s3,
+      startedAt: dayStart.add(const Duration(hours: 8)),
+      endedAt: dayStart.add(const Duration(hours: 8, minutes: 10)),
+      note: '未完成训练计划',
+    );
+
+    final records = await repository.getDailyRecordsForMonth(dayStart);
+    final record = records[DateTime(2026, 6, 4)]!;
+    expect(record.mood, WorkoutMood.great);
+    expect(record.dayNames, ['推日 A', '有氧']);
+    expect(record.userNote, '第一练 · 加练核心');
+    expect(record.incomplete, isTrue);
+    expect(record.totalVolume, 80 * 5 + 60 * 8);
+    expect(record.duration, const Duration(minutes: 55));
+
+    await repository.updateWorkoutSession(
+      sessionId: s2,
+      startedAt: dayStart.add(const Duration(hours: 4)),
+      endedAt: dayStart.add(const Duration(hours: 4, minutes: 20)),
+      note: '加练核心',
+    );
+    final cleared = (await repository.getDailyRecordsForMonth(dayStart))[DateTime(2026, 6, 4)]!;
+    expect(cleared.mood, WorkoutMood.good);
   });
 }

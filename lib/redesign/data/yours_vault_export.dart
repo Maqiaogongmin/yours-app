@@ -117,6 +117,7 @@ mixin _YoursVaultExportMixin {
           'startedAt': session.startedAt.toIso8601String(),
           'endedAt': session.endedAt?.toIso8601String(),
           'note': session.note,
+          if (session.mood.isNotEmpty) 'mood': session.mood,
           'incomplete': session.note.contains('未完成训练计划'),
           'logs': logs
               .map(

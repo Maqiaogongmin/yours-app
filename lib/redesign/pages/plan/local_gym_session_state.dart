@@ -10,6 +10,7 @@ mixin _LocalGymSessionState {
   set _ticker(Timer? value);
   Timer? get _restTicker;
   set _restTicker(Timer? value);
+  ValueNotifier<int> get clockTick;
   LocalTrainingPlanModel? get _plan;
   set _plan(LocalTrainingPlanModel? value);
   LocalTrainingDayModel? get _day;
@@ -32,10 +33,28 @@ mixin _LocalGymSessionState {
   int get _setIndex;
   set _setIndex(int value);
   set _restEndsAt(DateTime? value);
+  DateTime? get _restStartedAt;
+  set _restStartedAt(DateTime? value);
+  int get _restPlannedSeconds;
+  set _restPlannedSeconds(int value);
+  int? get _restTargetFlat;
+  set _restTargetFlat(int? value);
+  int? get _restFromLogId;
+  set _restFromLogId(int? value);
+  int? get _restOriginalSavedSeconds;
+  set _restOriginalSavedSeconds(int? value);
   int? get _restNextExerciseIndex;
   set _restNextExerciseIndex(int? value);
   int? get _restNextSetIndex;
   set _restNextSetIndex(int? value);
+  List<GymSetRef>? get _flatCache;
+  set _flatCache(List<GymSetRef>? value);
+  int? get _expectedFlat;
+  set _expectedFlat(int? value);
+  int get _lastCompletedEventId;
+  set _lastCompletedEventId(int value);
+  set _lastCompletedFlat(int? value);
+  set _lastCompletedAdvanceToFlat(int? value);
   bool get _saving;
   set _saving(bool value);
   bool get _finished;
@@ -45,6 +64,7 @@ mixin _LocalGymSessionState {
 
   String get _currentSetKey;
   int get _currentSetSnapshotIndex;
+  int get flatIndex;
   LocalTrainingActionModel get currentAction;
   String get currentExercise;
   String get currentSetNote;
@@ -54,14 +74,25 @@ mixin _LocalGymSessionState {
   bool get isCurrentFreeRecord;
   bool get isRestComplete;
   bool get isResting;
+  Duration get restElapsed;
   bool get canPreviewNextSet;
   bool get canPreviewPreviousSet;
 
+  void _invalidateFlat();
+  int? nextPendingAfter(int from);
+  bool jumpToFlat(int i);
   Future<void> flushInputDrafts();
   Future<void> _clearCurrentInputDraft();
   void advanceAfterRest();
   void _moveToNextSet();
-  void _startRest(int seconds);
+  void _startRest(
+    int seconds, {
+    int? targetFlat,
+    int? fromLogId,
+    int? savedRestSeconds,
+  });
+  Future<void> _commitRestIfAny({required bool skipped});
+  Future<void> skipRest();
   void _clearRest();
   void _markActionStartedIfNeeded(int actionIndex);
   void _finishWorkoutState();

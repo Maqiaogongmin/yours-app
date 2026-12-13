@@ -1,0 +1,234 @@
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:yours/l10n/app_localizations.dart';
+import 'package:yours/redesign/data/app_database.dart';
+import 'package:yours/redesign/data/local_training_database.dart';
+import 'package:yours/redesign/data/local_training_models.dart';
+import 'package:yours/redesign/data/local_training_repository.dart';
+import 'package:yours/redesign/pages/plan/local_gym_mode_page.dart';
+import 'package:yours/redesign/pages/plan/local_gym_session_controller.dart';
+import 'package:yours/theme/theme.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  Widget buildApp(Widget child, {EdgeInsets viewInsets = EdgeInsets.zero}) {
+    return MaterialApp(
+      locale: const Locale('zh'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      theme: yoursLightTheme.copyWith(splashFactory: NoSplash.splashFactory),
+      home: MediaQuery(
+        data: MediaQueryData(
+          size: const Size(390, 844),
+          viewInsets: viewInsets,
+        ),
+        child: Scaffold(body: child),
+      ),
+    );
+  }
+
+  Future<({LocalTrainingDatabase db, LocalTrainingPlanModel plan, LocalTrainingDayModel day})>
+  seedWorkout({int restSeconds = 90}) async {
+    await locator.reset();
+    final db = LocalTrainingDatabase.inMemory(NativeDatabase.memory());
+    locator.registerSingleton<LocalTrainingDatabase>(db);
+    final repo = LocalTrainingRepository(db);
+    final plan = LocalTrainingPlanModel(name: '交互验收计划', totalWeeks: 1, daysPerWeek: 1);
+    plan.days['1-1'] = LocalTrainingDayModel(
+      week: 1,
+      day: 1,
+      name: '推日 A',
+      actions: [
+        LocalTrainingActionModel(
+          name: '杠铃卧推',
+          targetSets: 3,
+          targetReps: 8,
+          targetWeight: 60,
+          targetRestSeconds: restSeconds,
+        ),
+        LocalTrainingActionModel(
+          name: '绳索夹胸',
+          targetSets: 2,
+          targetReps: 12,
+          targetWeight: 15,
+          targetRestSeconds: restSeconds,
+        ),
+      ],
+    );
+    await repo.savePlan(plan);
+    final savedPlan = (await repo.getPlans()).single;
+    final day = savedPlan.days.values.single;
+    await LocalGymSessionController.instance.startOrResume(savedPlan, day);
+    return (db: db, plan: savedPlan, day: day);
+  }
+
+  Future<void> cleanUpWorkout(WidgetTester tester, LocalTrainingDatabase db) async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    if (LocalGymSessionController.instance.isActive) {
+      await LocalGymSessionController.instance.finishSessionLocal(
+        note: 'test cleanup',
+        markIncomplete: true,
+      );
+    }
+    await locator.reset();
+    await db.close();
+  }
+
+  testWidgets('stepper buttons and direct typing both update controller and persist draft', (
+    tester,
+  ) async {
+    final seeded = await seedWorkout(restSeconds: 0);
+    try {
+      await tester.pumpWidget(buildApp(LocalGymModePage(plan: seeded.plan, day: seeded.day)));
+      await tester.pump();
+      await tester.pump();
+
+      await tester.tap(find.byKey(const ValueKey('gym-weight-plus')));
+      await tester.pump();
+      final weightCtrl = tester
+          .widget<TextField>(find.byKey(const ValueKey('gym-weight-input')))
+          .controller!;
+      expect(weightCtrl.text, '62.5');
+
+      await tester.tap(find.byKey(const ValueKey('gym-weight-minus')));
+      await tester.pump();
+      expect(weightCtrl.text, '60');
+
+      await tester.enterText(find.byKey(const ValueKey('gym-weight-input')), '67.5');
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
+      final drafts = await seeded.db.select(seeded.db.localWorkoutSetDrafts).get();
+      expect(drafts.single.weightText, '67.5');
+    } finally {
+      await cleanUpWorkout(tester, seeded.db);
+    }
+  });
+
+  Future<void> pumpSpringSettle(WidgetTester tester, {int steps = 16}) async {
+    for (var i = 0; i < steps; i++) {
+      await tester.pump(const Duration(milliseconds: 80));
+    }
+  }
+
+  testWidgets('horizontal fling flips card while short drag snaps back', (tester) async {
+    final seeded = await seedWorkout(restSeconds: 0);
+    try {
+      await tester.pumpWidget(buildApp(LocalGymModePage(plan: seeded.plan, day: seeded.day)));
+      await tester.pump();
+      await tester.pump();
+
+      expect(LocalGymSessionController.instance.flatIndex, 0);
+
+      // Short drag < half card width -> snaps back to set 0.
+      await tester.drag(find.byKey(const ValueKey('gym-card-stage')), const Offset(-60, 0));
+      await pumpSpringSettle(tester);
+      expect(LocalGymSessionController.instance.flatIndex, 0);
+
+      // Fast horizontal fling -> flips to set 1.
+      await tester.fling(
+        find.byKey(const ValueKey('gym-card-stage')),
+        const Offset(-260, 0),
+        1000,
+      );
+      await pumpSpringSettle(tester);
+      expect(LocalGymSessionController.instance.flatIndex, 1);
+    } finally {
+      await cleanUpWorkout(tester, seeded.db);
+    }
+  });
+
+  testWidgets('scrubber semantic onIncrease advances flatIndex', (tester) async {
+    final seeded = await seedWorkout(restSeconds: 0);
+    final handle = tester.ensureSemantics();
+    try {
+      await tester.pumpWidget(buildApp(LocalGymModePage(plan: seeded.plan, day: seeded.day)));
+      await tester.pump();
+      await tester.pump();
+
+      final scrubberNode = find.semantics.byLabel('组别进度滑块');
+      expect(scrubberNode, findsOneWidget);
+      tester.semantics.increase(scrubberNode);
+      await pumpSpringSettle(tester);
+      expect(LocalGymSessionController.instance.flatIndex, 1);
+    } finally {
+      handle.dispose();
+      await cleanUpWorkout(tester, seeded.db);
+    }
+  });
+
+  testWidgets('upcoming set saves directly in one tap and omits bottom hint bar', (tester) async {
+    final seeded = await seedWorkout(restSeconds: 0);
+    try {
+      await tester.pumpWidget(buildApp(LocalGymModePage(plan: seeded.plan, day: seeded.day)));
+      await tester.pump();
+      await tester.pump();
+
+      await tester.fling(
+        find.byKey(const ValueKey('gym-card-stage')),
+        const Offset(-260, 0),
+        1000,
+      );
+      await pumpSpringSettle(tester);
+      expect(LocalGymSessionController.instance.flatIndex, 1);
+      expect(find.text('完成第 2 组'), findsOneWidget);
+      expect(find.byKey(const ValueKey('gym-hint-jump')), findsNothing);
+      expect(find.textContaining('回到该做的'), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('gym-primary-button')));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+      await pumpSpringSettle(tester);
+      expect(await seeded.db.select(seeded.db.localWorkoutLogs).get(), hasLength(1));
+    } finally {
+      await cleanUpWorkout(tester, seeded.db);
+    }
+  });
+
+  testWidgets('rest frost overlay and control bar adjust and skip rest', (tester) async {
+    final seeded = await seedWorkout(restSeconds: 90);
+    try {
+      await tester.pumpWidget(buildApp(LocalGymModePage(plan: seeded.plan, day: seeded.day)));
+      await tester.pump();
+      await tester.pump();
+
+      await tester.tap(find.byKey(const ValueKey('gym-primary-button')));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+      await tester.pump(const Duration(milliseconds: 800));
+      await pumpSpringSettle(tester);
+
+      expect(LocalGymSessionController.instance.isResting, isTrue);
+      expect(find.byKey(const ValueKey('gym-rest-skip')), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('gym-rest-plus-15')));
+      await tester.pump();
+      expect(LocalGymSessionController.instance.restPlannedSeconds, 105);
+
+      await tester.tap(find.byKey(const ValueKey('gym-rest-skip')));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 120)));
+      await tester.pump(const Duration(milliseconds: 650));
+
+      expect(LocalGymSessionController.instance.isResting, isFalse);
+      expect(find.byKey(const ValueKey('gym-rest-skip')), findsNothing);
+    } finally {
+      await cleanUpWorkout(tester, seeded.db);
+    }
+  });
+
+  testWidgets('compact screen with soft keyboard open does not overflow', (tester) async {
+    final seeded = await seedWorkout(restSeconds: 0);
+    try {
+      await tester.pumpWidget(
+        buildApp(
+          LocalGymModePage(plan: seeded.plan, day: seeded.day),
+          viewInsets: const EdgeInsets.only(bottom: 300),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    } finally {
+      await cleanUpWorkout(tester, seeded.db);
+    }
+  });
+}

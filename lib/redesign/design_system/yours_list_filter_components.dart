@@ -51,22 +51,11 @@ class YoursListActionCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Text(
-                      title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.yoursText(YoursTextRole.cardTitle),
-                    ),
-                  ),
-                  if (effectiveTrailing != null) ...[
-                    const SizedBox(width: 8),
-                    effectiveTrailing,
-                  ],
-                ],
+              Text(
+                title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: context.yoursText(YoursTextRole.cardTitle),
               ),
               if (subtitle != null) ...[
                 const SizedBox(height: 4),
@@ -98,7 +87,10 @@ class YoursListActionCard extends StatelessWidget {
             ],
           ),
         ),
-        if (effectiveTrailing == null && canTap && showChevron) ...[
+        if (effectiveTrailing != null) ...[
+          const SizedBox(width: 8),
+          effectiveTrailing,
+        ] else if (canTap && showChevron) ...[
           const SizedBox(width: 8),
           Icon(Icons.chevron_right, color: context.yoursPalette.muted),
         ],
@@ -322,37 +314,32 @@ class YoursSegmentedFilter<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.yoursPalette;
-    return SegmentedButton<T>(
-      style: ButtonStyle(
-        backgroundColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) {
-            return palette.accentSoft;
-          }
-          return palette.surface;
-        }),
-        foregroundColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) {
-            return palette.accent;
-          }
-          return palette.fg;
-        }),
-        iconColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) {
-            return palette.accent;
-          }
-          return palette.muted;
-        }),
-        side: WidgetStateProperty.resolveWith((states) {
-          final color = states.contains(WidgetState.selected) ? palette.accent : palette.border;
-          return BorderSide(color: color, width: 1.2);
-        }),
+    if (segments.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final foundIndex = segments.indexWhere((s) => s.$1 == selected);
+    final selectedIndex = foundIndex < 0 ? 0 : foundIndex;
+    return GlassTabs(
+      count: segments.length,
+      selected: selectedIndex,
+      onChanged: (index) => onChanged(segments[index].$1),
+      height: 40,
+      padding: 3,
+      style: GlassTabsStyle.segmented(context.yoursPalette, context.yoursGlass),
+      semanticLabels: [for (final s in segments) s.$2],
+      itemBuilder: (context, index, color, _) => Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: Text(
+            segments[index].$2,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: context
+                .yoursText(YoursTextRole.body)
+                .copyWith(fontSize: 13.5, fontWeight: FontWeight.w700, color: color),
+          ),
+        ),
       ),
-      segments: [
-        for (final segment in segments) ButtonSegment(value: segment.$1, label: Text(segment.$2)),
-      ],
-      selected: {selected},
-      onSelectionChanged: (selection) => onChanged(selection.first),
     );
   }
 }

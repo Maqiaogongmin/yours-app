@@ -121,7 +121,7 @@ abstract class AppLocalizations {
   /// No description provided for @tabProfile.
   ///
   /// In zh, this message translates to:
-  /// **'用户'**
+  /// **'我的'**
   String get tabProfile;
 
   /// No description provided for @commonCancel.
@@ -904,6 +904,102 @@ abstract class AppLocalizations {
   /// **'未完成训练计划'**
   String get homeIncompleteWorkoutMarker;
 
+  /// No description provided for @moodGreat.
+  ///
+  /// In zh, this message translates to:
+  /// **'状态好'**
+  String get moodGreat;
+
+  /// No description provided for @moodGood.
+  ///
+  /// In zh, this message translates to:
+  /// **'正好'**
+  String get moodGood;
+
+  /// No description provided for @moodMeh.
+  ///
+  /// In zh, this message translates to:
+  /// **'一般'**
+  String get moodMeh;
+
+  /// No description provided for @moodTired.
+  ///
+  /// In zh, this message translates to:
+  /// **'累'**
+  String get moodTired;
+
+  /// No description provided for @moodSore.
+  ///
+  /// In zh, this message translates to:
+  /// **'不舒服'**
+  String get moodSore;
+
+  /// No description provided for @homeToday.
+  ///
+  /// In zh, this message translates to:
+  /// **'今天'**
+  String get homeToday;
+
+  /// No description provided for @homeRest.
+  ///
+  /// In zh, this message translates to:
+  /// **'休息'**
+  String get homeRest;
+
+  /// No description provided for @homeInProgress.
+  ///
+  /// In zh, this message translates to:
+  /// **'进行中'**
+  String get homeInProgress;
+
+  /// No description provided for @homeMetricSetsUnit.
+  ///
+  /// In zh, this message translates to:
+  /// **'组'**
+  String get homeMetricSetsUnit;
+
+  /// No description provided for @homeMetricItemsUnit.
+  ///
+  /// In zh, this message translates to:
+  /// **'项'**
+  String get homeMetricItemsUnit;
+
+  /// No description provided for @homeMetricMinutesUnit.
+  ///
+  /// In zh, this message translates to:
+  /// **'分钟'**
+  String get homeMetricMinutesUnit;
+
+  /// No description provided for @homeDateMonthWeekday.
+  ///
+  /// In zh, this message translates to:
+  /// **'{month}月 周{weekday}'**
+  String homeDateMonthWeekday(int month, String weekday);
+
+  /// No description provided for @homeDateMonthDayWeekday.
+  ///
+  /// In zh, this message translates to:
+  /// **'{month}月{day}日 周{weekday}'**
+  String homeDateMonthDayWeekday(int month, int day, String weekday);
+
+  /// No description provided for @homeMoodSemantics.
+  ///
+  /// In zh, this message translates to:
+  /// **'感受：{mood}'**
+  String homeMoodSemantics(String mood);
+
+  /// No description provided for @homeTrainedSemantics.
+  ///
+  /// In zh, this message translates to:
+  /// **'已训练'**
+  String get homeTrainedSemantics;
+
+  /// No description provided for @homeSelectedSemantics.
+  ///
+  /// In zh, this message translates to:
+  /// **'已选中'**
+  String get homeSelectedSemantics;
+
   /// No description provided for @homeRecordUpdated.
   ///
   /// In zh, this message translates to:
@@ -1066,54 +1162,6 @@ abstract class AppLocalizations {
   /// **'选择照片失败：{error}'**
   String sharePosterPhotoFailed(String error);
 
-  /// No description provided for @sharePosterBackground.
-  ///
-  /// In zh, this message translates to:
-  /// **'背景'**
-  String get sharePosterBackground;
-
-  /// No description provided for @sharePosterComponents.
-  ///
-  /// In zh, this message translates to:
-  /// **'组件'**
-  String get sharePosterComponents;
-
-  /// No description provided for @sharePosterUsePhoto.
-  ///
-  /// In zh, this message translates to:
-  /// **'使用照片'**
-  String get sharePosterUsePhoto;
-
-  /// No description provided for @sharePosterPhotoSelected.
-  ///
-  /// In zh, this message translates to:
-  /// **'照片背景'**
-  String get sharePosterPhotoSelected;
-
-  /// No description provided for @sharePosterPresetDeepPurple.
-  ///
-  /// In zh, this message translates to:
-  /// **'深紫黑'**
-  String get sharePosterPresetDeepPurple;
-
-  /// No description provided for @sharePosterPresetWarmPaper.
-  ///
-  /// In zh, this message translates to:
-  /// **'暖米'**
-  String get sharePosterPresetWarmPaper;
-
-  /// No description provided for @sharePosterPresetEmber.
-  ///
-  /// In zh, this message translates to:
-  /// **'Ember'**
-  String get sharePosterPresetEmber;
-
-  /// No description provided for @sharePosterPresetForest.
-  ///
-  /// In zh, this message translates to:
-  /// **'Forest'**
-  String get sharePosterPresetForest;
-
   /// No description provided for @sharePosterWorkoutName.
   ///
   /// In zh, this message translates to:
@@ -1159,8 +1207,158 @@ abstract class AppLocalizations {
   /// No description provided for @sharePosterBrand.
   ///
   /// In zh, this message translates to:
-  /// **'Yours 标识'**
+  /// **'有思标识'**
   String get sharePosterBrand;
+
+  /// No description provided for @sharePosterBrandPill.
+  ///
+  /// In zh, this message translates to:
+  /// **'有思'**
+  String get sharePosterBrandPill;
+
+  /// No description provided for @sharePosterExercisesUnit.
+  ///
+  /// In zh, this message translates to:
+  /// **'动作'**
+  String get sharePosterExercisesUnit;
+
+  /// No description provided for @sharePosterPickPhoto.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择照片'**
+  String get sharePosterPickPhoto;
+
+  /// No description provided for @sharePosterChangePhoto.
+  ///
+  /// In zh, this message translates to:
+  /// **'换一张'**
+  String get sharePosterChangePhoto;
+
+  /// No description provided for @sharePosterSaveShort.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存'**
+  String get sharePosterSaveShort;
+
+  /// No description provided for @sharePosterDateLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'{year}年{month}月{day}日 周{weekday}'**
+  String sharePosterDateLabel(int year, int month, int day, String weekday);
+
+  /// No description provided for @sharePosterMoveTopLeft.
+  ///
+  /// In zh, this message translates to:
+  /// **'移到左上'**
+  String get sharePosterMoveTopLeft;
+
+  /// No description provided for @sharePosterMoveTopRight.
+  ///
+  /// In zh, this message translates to:
+  /// **'移到右上'**
+  String get sharePosterMoveTopRight;
+
+  /// No description provided for @sharePosterMoveBottomLeft.
+  ///
+  /// In zh, this message translates to:
+  /// **'移到左下'**
+  String get sharePosterMoveBottomLeft;
+
+  /// No description provided for @sharePosterMoveBottomRight.
+  ///
+  /// In zh, this message translates to:
+  /// **'移到右下'**
+  String get sharePosterMoveBottomRight;
+
+  /// No description provided for @sharePosterMoodHero.
+  ///
+  /// In zh, this message translates to:
+  /// **'心情'**
+  String get sharePosterMoodHero;
+
+  /// No description provided for @sharePosterStats.
+  ///
+  /// In zh, this message translates to:
+  /// **'数据'**
+  String get sharePosterStats;
+
+  /// No description provided for @sharePosterFreeRecord.
+  ///
+  /// In zh, this message translates to:
+  /// **'自由'**
+  String get sharePosterFreeRecord;
+
+  /// No description provided for @sharePosterBackSemantics.
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭分享海报'**
+  String get sharePosterBackSemantics;
+
+  /// No description provided for @sharePosterSaveSemantics.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存到照片'**
+  String get sharePosterSaveSemantics;
+
+  /// No description provided for @sharePosterSavedSemantics.
+  ///
+  /// In zh, this message translates to:
+  /// **'已保存到照片'**
+  String get sharePosterSavedSemantics;
+
+  /// No description provided for @sharePosterSaveNeedPhoto.
+  ///
+  /// In zh, this message translates to:
+  /// **'请先选择背景照片'**
+  String get sharePosterSaveNeedPhoto;
+
+  /// No description provided for @sharePosterPosterIndex.
+  ///
+  /// In zh, this message translates to:
+  /// **'{label}海报（{index}/{total}）'**
+  String sharePosterPosterIndex(String label, int index, int total);
+
+  /// No description provided for @sharePosterKindDate.
+  ///
+  /// In zh, this message translates to:
+  /// **'日历'**
+  String get sharePosterKindDate;
+
+  /// No description provided for @sharePosterKindMood.
+  ///
+  /// In zh, this message translates to:
+  /// **'心情'**
+  String get sharePosterKindMood;
+
+  /// No description provided for @sharePosterKindPhoto.
+  ///
+  /// In zh, this message translates to:
+  /// **'照片'**
+  String get sharePosterKindPhoto;
+
+  /// No description provided for @sharePosterHideElement.
+  ///
+  /// In zh, this message translates to:
+  /// **'从海报中隐藏'**
+  String get sharePosterHideElement;
+
+  /// No description provided for @sharePosterRestoreElement.
+  ///
+  /// In zh, this message translates to:
+  /// **'放回{label}'**
+  String sharePosterRestoreElement(String label);
+
+  /// No description provided for @sharePosterPrevPoster.
+  ///
+  /// In zh, this message translates to:
+  /// **'上一张海报'**
+  String get sharePosterPrevPoster;
+
+  /// No description provided for @sharePosterNextPoster.
+  ///
+  /// In zh, this message translates to:
+  /// **'下一张海报'**
+  String get sharePosterNextPoster;
 
   /// No description provided for @exerciseLibrary.
   ///
@@ -1171,7 +1369,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileTitle.
   ///
   /// In zh, this message translates to:
-  /// **'用户'**
+  /// **'我的'**
   String get profileTitle;
 
   /// No description provided for @dataManagement.
@@ -1179,6 +1377,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'数据管理'**
   String get dataManagement;
+
+  /// No description provided for @dataManagementDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'备份、Vault 与服务器同步'**
+  String get dataManagementDescription;
 
   /// No description provided for @profileProcessingData.
   ///
@@ -1270,12 +1474,6 @@ abstract class AppLocalizations {
   /// **'最新备份：{name}'**
   String profileLatestBackup(String name);
 
-  /// No description provided for @profileProcessing.
-  ///
-  /// In zh, this message translates to:
-  /// **'处理中...'**
-  String get profileProcessing;
-
   /// No description provided for @profileCreateExport.
   ///
   /// In zh, this message translates to:
@@ -1312,18 +1510,6 @@ abstract class AppLocalizations {
   /// **'复制诊断'**
   String get profileCopyDiagnostics;
 
-  /// No description provided for @profileLocalDataSafety.
-  ///
-  /// In zh, this message translates to:
-  /// **'本地数据安全'**
-  String get profileLocalDataSafety;
-
-  /// No description provided for @profileProcessingDataShort.
-  ///
-  /// In zh, this message translates to:
-  /// **'正在处理数据'**
-  String get profileProcessingDataShort;
-
   /// No description provided for @profileExportingVault.
   ///
   /// In zh, this message translates to:
@@ -1341,12 +1527,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'已有'**
   String get profileAvailable;
-
-  /// No description provided for @profileManualExport.
-  ///
-  /// In zh, this message translates to:
-  /// **'手动导出'**
-  String get profileManualExport;
 
   /// No description provided for @profileFile.
   ///
@@ -1449,12 +1629,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'iCloud Drive 状态未知。'**
   String get profileICloudUnknown;
-
-  /// No description provided for @profileLocalFirstRecord.
-  ///
-  /// In zh, this message translates to:
-  /// **'本地优先训练记录'**
-  String get profileLocalFirstRecord;
 
   /// No description provided for @profileToggleDark.
   ///
@@ -1621,13 +1795,13 @@ abstract class AppLocalizations {
   /// No description provided for @exerciseCategoryOne.
   ///
   /// In zh, this message translates to:
-  /// **'分类 1'**
+  /// **'目标肌群'**
   String get exerciseCategoryOne;
 
   /// No description provided for @exerciseCategoryTwo.
   ///
   /// In zh, this message translates to:
-  /// **'分类 2'**
+  /// **'所需器械'**
   String get exerciseCategoryTwo;
 
   /// No description provided for @exerciseDescription.
@@ -2098,23 +2272,11 @@ abstract class AppLocalizations {
   /// **'外观'**
   String get appearanceTitle;
 
-  /// No description provided for @appearanceDescription.
-  ///
-  /// In zh, this message translates to:
-  /// **'主题与显示方式'**
-  String get appearanceDescription;
-
   /// No description provided for @themeTitle.
   ///
   /// In zh, this message translates to:
   /// **'主题'**
   String get themeTitle;
-
-  /// No description provided for @themeSystem.
-  ///
-  /// In zh, this message translates to:
-  /// **'跟随系统'**
-  String get themeSystem;
 
   /// No description provided for @themeLight.
   ///
@@ -2133,12 +2295,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'选择有思使用的语言'**
   String get languageDescription;
-
-  /// No description provided for @aboutDescription.
-  ///
-  /// In zh, this message translates to:
-  /// **'官网、版本与更新'**
-  String get aboutDescription;
 
   /// No description provided for @settingsCurrentValue.
   ///
@@ -2487,6 +2643,930 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'重试'**
   String get commonRetry;
+
+  /// No description provided for @workoutStatusDone.
+  ///
+  /// In zh, this message translates to:
+  /// **'已完成'**
+  String get workoutStatusDone;
+
+  /// No description provided for @workoutStatusCurrent.
+  ///
+  /// In zh, this message translates to:
+  /// **'该做这组'**
+  String get workoutStatusCurrent;
+
+  /// No description provided for @workoutStatusUpcoming.
+  ///
+  /// In zh, this message translates to:
+  /// **'还没轮到'**
+  String get workoutStatusUpcoming;
+
+  /// No description provided for @workoutActionProgress.
+  ///
+  /// In zh, this message translates to:
+  /// **'动作 {current}/{total}'**
+  String workoutActionProgress(int current, int total);
+
+  /// No description provided for @workoutRestShort.
+  ///
+  /// In zh, this message translates to:
+  /// **'组间 {time}'**
+  String workoutRestShort(String time);
+
+  /// No description provided for @workoutRestPlanned.
+  ///
+  /// In zh, this message translates to:
+  /// **'组间休息 · 计划 {time}'**
+  String workoutRestPlanned(String time);
+
+  /// No description provided for @workoutRestReadyHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'休息中 · 准备好了也可以直接开始'**
+  String get workoutRestReadyHint;
+
+  /// No description provided for @workoutRestOvertime.
+  ///
+  /// In zh, this message translates to:
+  /// **'该练了 +{time}'**
+  String workoutRestOvertime(String time);
+
+  /// No description provided for @workoutRestSkipShort.
+  ///
+  /// In zh, this message translates to:
+  /// **'跳过'**
+  String get workoutRestSkipShort;
+
+  /// No description provided for @workoutLessRest15.
+  ///
+  /// In zh, this message translates to:
+  /// **'少休息 15 秒'**
+  String get workoutLessRest15;
+
+  /// No description provided for @workoutMoreRest15.
+  ///
+  /// In zh, this message translates to:
+  /// **'多休息 15 秒'**
+  String get workoutMoreRest15;
+
+  /// No description provided for @workoutRestSkipped.
+  ///
+  /// In zh, this message translates to:
+  /// **'已跳过休息'**
+  String get workoutRestSkipped;
+
+  /// No description provided for @workoutRestDoneToast.
+  ///
+  /// In zh, this message translates to:
+  /// **'休息结束，该做下一组了'**
+  String get workoutRestDoneToast;
+
+  /// No description provided for @workoutRestBubble.
+  ///
+  /// In zh, this message translates to:
+  /// **'休息 {time}'**
+  String workoutRestBubble(String time);
+
+  /// No description provided for @workoutRestBubbleOver.
+  ///
+  /// In zh, this message translates to:
+  /// **'该练了'**
+  String get workoutRestBubbleOver;
+
+  /// No description provided for @workoutCompleteSetAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'完成第 {set} 组'**
+  String workoutCompleteSetAction(int set);
+
+  /// No description provided for @workoutUpdateSetAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'更新第 {set} 组'**
+  String workoutUpdateSetAction(int set);
+
+  /// No description provided for @workoutSetUpdated.
+  ///
+  /// In zh, this message translates to:
+  /// **'第 {set} 组已更新'**
+  String workoutSetUpdated(int set);
+
+  /// No description provided for @workoutSkipAheadAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'先跳过前面，完成这组'**
+  String get workoutSkipAheadAction;
+
+  /// No description provided for @workoutSkipAheadConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'再点一次，确认跳过'**
+  String get workoutSkipAheadConfirm;
+
+  /// No description provided for @workoutSkipAheadWarning.
+  ///
+  /// In zh, this message translates to:
+  /// **'{exercise} 第 {set} 组还没做 · 点这里回去'**
+  String workoutSkipAheadWarning(String exercise, int set);
+
+  /// No description provided for @workoutBackToExpected.
+  ///
+  /// In zh, this message translates to:
+  /// **'回到该做的：{exercise} 第 {set} 组'**
+  String workoutBackToExpected(String exercise, int set);
+
+  /// No description provided for @workoutSetOfTotal.
+  ///
+  /// In zh, this message translates to:
+  /// **'/ {total} 组'**
+  String workoutSetOfTotal(int total);
+
+  /// No description provided for @workoutScrubberTip.
+  ///
+  /// In zh, this message translates to:
+  /// **'{exercise} · 第 {set} 组'**
+  String workoutScrubberTip(String exercise, int set);
+
+  /// No description provided for @workoutScrubberSemantic.
+  ///
+  /// In zh, this message translates to:
+  /// **'组别进度滑块'**
+  String get workoutScrubberSemantic;
+
+  /// No description provided for @workoutEditRest.
+  ///
+  /// In zh, this message translates to:
+  /// **'调整组间休息'**
+  String get workoutEditRest;
+
+  /// No description provided for @workoutEditNote.
+  ///
+  /// In zh, this message translates to:
+  /// **'编辑备注'**
+  String get workoutEditNote;
+
+  /// No description provided for @workoutAddNote.
+  ///
+  /// In zh, this message translates to:
+  /// **'添加备注'**
+  String get workoutAddNote;
+
+  /// No description provided for @workoutUnitReps.
+  ///
+  /// In zh, this message translates to:
+  /// **'次'**
+  String get workoutUnitReps;
+
+  /// No description provided for @profileCompanionPrefix.
+  ///
+  /// In zh, this message translates to:
+  /// **'有思陪你记录了'**
+  String get profileCompanionPrefix;
+
+  /// No description provided for @profileDaysUnit.
+  ///
+  /// In zh, this message translates to:
+  /// **'天'**
+  String get profileDaysUnit;
+
+  /// No description provided for @profileSinceDate.
+  ///
+  /// In zh, this message translates to:
+  /// **'从 {date} 开始'**
+  String profileSinceDate(String date);
+
+  /// No description provided for @profileVolumeTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'训练量'**
+  String get profileVolumeTitle;
+
+  /// No description provided for @profileRangeDay.
+  ///
+  /// In zh, this message translates to:
+  /// **'日'**
+  String get profileRangeDay;
+
+  /// No description provided for @profileRangeWeek.
+  ///
+  /// In zh, this message translates to:
+  /// **'周'**
+  String get profileRangeWeek;
+
+  /// No description provided for @profileRangeMonth.
+  ///
+  /// In zh, this message translates to:
+  /// **'月'**
+  String get profileRangeMonth;
+
+  /// No description provided for @profileRangeYear.
+  ///
+  /// In zh, this message translates to:
+  /// **'年'**
+  String get profileRangeYear;
+
+  /// No description provided for @navMainTabsLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'主导航'**
+  String get navMainTabsLabel;
+
+  /// No description provided for @profileVolumeRangeLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'时间范围'**
+  String get profileVolumeRangeLabel;
+
+  /// No description provided for @profileSkillsTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'有思技能'**
+  String get profileSkillsTitle;
+
+  /// No description provided for @profileBackedUpAt.
+  ///
+  /// In zh, this message translates to:
+  /// **'{time} 已备份'**
+  String profileBackedUpAt(String time);
+
+  /// No description provided for @settingsAppearanceSystem.
+  ///
+  /// In zh, this message translates to:
+  /// **'系统'**
+  String get settingsAppearanceSystem;
+
+  /// No description provided for @aboutVersionLine.
+  ///
+  /// In zh, this message translates to:
+  /// **'版本 {version} · 开源 · 本地优先'**
+  String aboutVersionLine(String version);
+
+  /// No description provided for @aboutOpenSourceLocal.
+  ///
+  /// In zh, this message translates to:
+  /// **'开源 · 本地优先'**
+  String get aboutOpenSourceLocal;
+
+  /// No description provided for @aboutWebsiteTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'官网'**
+  String get aboutWebsiteTitle;
+
+  /// No description provided for @aboutGithubTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'GitHub'**
+  String get aboutGithubTitle;
+
+  /// No description provided for @aboutUpdateChecking.
+  ///
+  /// In zh, this message translates to:
+  /// **'检查中'**
+  String get aboutUpdateChecking;
+
+  /// No description provided for @aboutUpdateLatest.
+  ///
+  /// In zh, this message translates to:
+  /// **'已是最新'**
+  String get aboutUpdateLatest;
+
+  /// No description provided for @aboutUpdateNewVersion.
+  ///
+  /// In zh, this message translates to:
+  /// **'有新版本 {version}'**
+  String aboutUpdateNewVersion(String version);
+
+  /// No description provided for @aboutUpdateFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'检查失败'**
+  String get aboutUpdateFailed;
+
+  /// No description provided for @aboutLinkOpenFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'打不开'**
+  String get aboutLinkOpenFailed;
+
+  /// No description provided for @exerciseSearchOrCreateHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索或新建'**
+  String get exerciseSearchOrCreateHint;
+
+  /// No description provided for @exerciseCreateInline.
+  ///
+  /// In zh, this message translates to:
+  /// **'新建「{name}」'**
+  String exerciseCreateInline(String name);
+
+  /// No description provided for @exerciseUncategorized.
+  ///
+  /// In zh, this message translates to:
+  /// **'未分类'**
+  String get exerciseUncategorized;
+
+  /// No description provided for @exerciseHoldToDelete.
+  ///
+  /// In zh, this message translates to:
+  /// **'按住删除'**
+  String get exerciseHoldToDelete;
+
+  /// No description provided for @exerciseDeleteDialogTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除动作'**
+  String get exerciseDeleteDialogTitle;
+
+  /// No description provided for @exerciseDeleteDialogMessage.
+  ///
+  /// In zh, this message translates to:
+  /// **'确定要删除「{name}」吗？'**
+  String exerciseDeleteDialogMessage(String name);
+
+  /// No description provided for @exerciseBodyPartHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'部位'**
+  String get exerciseBodyPartHint;
+
+  /// No description provided for @exerciseEquipmentHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'器械'**
+  String get exerciseEquipmentHint;
+
+  /// No description provided for @exerciseOptionalLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'可选'**
+  String get exerciseOptionalLabel;
+
+  /// No description provided for @exerciseDescriptionPlaceholder.
+  ///
+  /// In zh, this message translates to:
+  /// **'简短说明，比如动作要点'**
+  String get exerciseDescriptionPlaceholder;
+
+  /// No description provided for @exerciseNamePlaceholder.
+  ///
+  /// In zh, this message translates to:
+  /// **'动作名称'**
+  String get exerciseNamePlaceholder;
+
+  /// No description provided for @exerciseAddCustomChip.
+  ///
+  /// In zh, this message translates to:
+  /// **'其他'**
+  String get exerciseAddCustomChip;
+
+  /// No description provided for @dataLastBackupLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'上次备份'**
+  String get dataLastBackupLabel;
+
+  /// No description provided for @dataNoBackupYet.
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有备份'**
+  String get dataNoBackupYet;
+
+  /// No description provided for @dataBackupAndShare.
+  ///
+  /// In zh, this message translates to:
+  /// **'备份并分享'**
+  String get dataBackupAndShare;
+
+  /// No description provided for @dataCreateBackupOnly.
+  ///
+  /// In zh, this message translates to:
+  /// **'创建备份'**
+  String get dataCreateBackupOnly;
+
+  /// No description provided for @dataSaveToICloud.
+  ///
+  /// In zh, this message translates to:
+  /// **'存到 iCloud'**
+  String get dataSaveToICloud;
+
+  /// No description provided for @dataICloudAt.
+  ///
+  /// In zh, this message translates to:
+  /// **'iCloud · {time}'**
+  String dataICloudAt(String time);
+
+  /// No description provided for @dataICloudSignedOut.
+  ///
+  /// In zh, this message translates to:
+  /// **'iCloud 未登录'**
+  String get dataICloudSignedOut;
+
+  /// No description provided for @dataICloudUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'iCloud 不可用'**
+  String get dataICloudUnavailable;
+
+  /// No description provided for @dataBackupPlaintextNote.
+  ///
+  /// In zh, this message translates to:
+  /// **'备份文件没有加密，别公开分享。'**
+  String get dataBackupPlaintextNote;
+
+  /// No description provided for @dataBackupAndroidPlaintextNote.
+  ///
+  /// In zh, this message translates to:
+  /// **'备份文件没有加密，别公开分享。可在 Documents/有思/backups 中查看。'**
+  String get dataBackupAndroidPlaintextNote;
+
+  /// No description provided for @dataRestoreFromBackup.
+  ///
+  /// In zh, this message translates to:
+  /// **'从备份恢复'**
+  String get dataRestoreFromBackup;
+
+  /// No description provided for @dataVaultExportedAt.
+  ///
+  /// In zh, this message translates to:
+  /// **'{time} 导出'**
+  String dataVaultExportedAt(String time);
+
+  /// No description provided for @dataVaultNotExported.
+  ///
+  /// In zh, this message translates to:
+  /// **'尚未导出'**
+  String get dataVaultNotExported;
+
+  /// No description provided for @dataVaultExportBtn.
+  ///
+  /// In zh, this message translates to:
+  /// **'导出'**
+  String get dataVaultExportBtn;
+
+  /// No description provided for @dataVaultImportBtn.
+  ///
+  /// In zh, this message translates to:
+  /// **'导入 inbox'**
+  String get dataVaultImportBtn;
+
+  /// No description provided for @dataServerUnconfigured.
+  ///
+  /// In zh, this message translates to:
+  /// **'未设置'**
+  String get dataServerUnconfigured;
+
+  /// No description provided for @dataServerPendingCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'条待同步'**
+  String get dataServerPendingCount;
+
+  /// No description provided for @dataServerAllSynced.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部已同步'**
+  String get dataServerAllSynced;
+
+  /// No description provided for @dataServerSyncNow.
+  ///
+  /// In zh, this message translates to:
+  /// **'立即同步'**
+  String get dataServerSyncNow;
+
+  /// No description provided for @dataServerSettingsTooltip.
+  ///
+  /// In zh, this message translates to:
+  /// **'服务器设置'**
+  String get dataServerSettingsTooltip;
+
+  /// No description provided for @dataServerLatestSnapshot.
+  ///
+  /// In zh, this message translates to:
+  /// **'最近快照 {time}'**
+  String dataServerLatestSnapshot(String time);
+
+  /// No description provided for @dataServerNoSnapshot.
+  ///
+  /// In zh, this message translates to:
+  /// **'服务器上还没有快照'**
+  String get dataServerNoSnapshot;
+
+  /// No description provided for @restoreSourceTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'从哪里恢复'**
+  String get restoreSourceTitle;
+
+  /// No description provided for @restoreSourceFile.
+  ///
+  /// In zh, this message translates to:
+  /// **'文件'**
+  String get restoreSourceFile;
+
+  /// No description provided for @restoreSourceFileSub.
+  ///
+  /// In zh, this message translates to:
+  /// **'选一个有思备份'**
+  String get restoreSourceFileSub;
+
+  /// No description provided for @restoreSourceICloud.
+  ///
+  /// In zh, this message translates to:
+  /// **'iCloud Drive'**
+  String get restoreSourceICloud;
+
+  /// No description provided for @restoreSourceICloudRecent.
+  ///
+  /// In zh, this message translates to:
+  /// **'最近一份 {time}'**
+  String restoreSourceICloudRecent(String time);
+
+  /// No description provided for @restoreSourceICloudPick.
+  ///
+  /// In zh, this message translates to:
+  /// **'选一个 iCloud 里的备份'**
+  String get restoreSourceICloudPick;
+
+  /// No description provided for @restoreConfirmTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复这一份？'**
+  String get restoreConfirmTitle;
+
+  /// No description provided for @restoreDefaultLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'有思备份'**
+  String get restoreDefaultLabel;
+
+  /// No description provided for @restoreServerSnapshotLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'服务器快照'**
+  String get restoreServerSnapshotLabel;
+
+  /// No description provided for @restoreConfirmWarn.
+  ///
+  /// In zh, this message translates to:
+  /// **'本机现在的数据会被它替换。替换之前，会先自动另存一份。'**
+  String get restoreConfirmWarn;
+
+  /// No description provided for @restoreHoldAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'按住恢复'**
+  String get restoreHoldAction;
+
+  /// No description provided for @restoreInProgress.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在恢复…'**
+  String get restoreInProgress;
+
+  /// No description provided for @restoreDoneTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'已恢复'**
+  String get restoreDoneTitle;
+
+  /// No description provided for @restoreDoneSafety.
+  ///
+  /// In zh, this message translates to:
+  /// **'原来的数据另存为「{name}」'**
+  String restoreDoneSafety(String name);
+
+  /// No description provided for @restoreDoneOk.
+  ///
+  /// In zh, this message translates to:
+  /// **'好'**
+  String get restoreDoneOk;
+
+  /// No description provided for @serverFieldUrl.
+  ///
+  /// In zh, this message translates to:
+  /// **'地址'**
+  String get serverFieldUrl;
+
+  /// No description provided for @serverFieldApiKey.
+  ///
+  /// In zh, this message translates to:
+  /// **'API 密钥'**
+  String get serverFieldApiKey;
+
+  /// No description provided for @serverFieldOptional.
+  ///
+  /// In zh, this message translates to:
+  /// **'可以不填'**
+  String get serverFieldOptional;
+
+  /// No description provided for @serverFieldApiKeyHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'留空就不发送'**
+  String get serverFieldApiKeyHint;
+
+  /// No description provided for @serverTestBtn.
+  ///
+  /// In zh, this message translates to:
+  /// **'测试连接'**
+  String get serverTestBtn;
+
+  /// No description provided for @serverTestAvailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'可用 · {count} 条记录'**
+  String serverTestAvailable(int count);
+
+  /// No description provided for @serverTestFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'连不上'**
+  String get serverTestFailed;
+
+  /// No description provided for @serverCopyDiagnostics.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制诊断'**
+  String get serverCopyDiagnostics;
+
+  /// No description provided for @serverCopied.
+  ///
+  /// In zh, this message translates to:
+  /// **'已复制'**
+  String get serverCopied;
+
+  /// No description provided for @serverClearBtn.
+  ///
+  /// In zh, this message translates to:
+  /// **'清空'**
+  String get serverClearBtn;
+
+  /// No description provided for @serverShowKeyTooltip.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示密钥'**
+  String get serverShowKeyTooltip;
+
+  /// No description provided for @serverHideKeyTooltip.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏密钥'**
+  String get serverHideKeyTooltip;
+
+  /// No description provided for @skillsTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'有思技能'**
+  String get skillsTitle;
+
+  /// No description provided for @skillsLead.
+  ///
+  /// In zh, this message translates to:
+  /// **'有思负责记，你的 AI 负责想。'**
+  String get skillsLead;
+
+  /// No description provided for @skillsSec1Sub.
+  ///
+  /// In zh, this message translates to:
+  /// **'能做什么'**
+  String get skillsSec1Sub;
+
+  /// No description provided for @skillsSec2Sub.
+  ///
+  /// In zh, this message translates to:
+  /// **'怎么用'**
+  String get skillsSec2Sub;
+
+  /// No description provided for @skillsCap1Title.
+  ///
+  /// In zh, this message translates to:
+  /// **'制定计划'**
+  String get skillsCap1Title;
+
+  /// No description provided for @skillsCap1Desc.
+  ///
+  /// In zh, this message translates to:
+  /// **'把目标、时间和器械，变成一份能直接导入的训练计划。'**
+  String get skillsCap1Desc;
+
+  /// No description provided for @skillsCap2Title.
+  ///
+  /// In zh, this message translates to:
+  /// **'调整计划'**
+  String get skillsCap2Title;
+
+  /// No description provided for @skillsCap2Desc.
+  ///
+  /// In zh, this message translates to:
+  /// **'改现有的计划，练过的记录一条不动。'**
+  String get skillsCap2Desc;
+
+  /// No description provided for @skillsCap3Title.
+  ///
+  /// In zh, this message translates to:
+  /// **'扩展动作库'**
+  String get skillsCap3Title;
+
+  /// No description provided for @skillsCap3Desc.
+  ///
+  /// In zh, this message translates to:
+  /// **'计划里用到、库里没有的动作，顺手补上。'**
+  String get skillsCap3Desc;
+
+  /// No description provided for @skillsCap4Title.
+  ///
+  /// In zh, this message translates to:
+  /// **'分析训练记录'**
+  String get skillsCap4Title;
+
+  /// No description provided for @skillsCap4Desc.
+  ///
+  /// In zh, this message translates to:
+  /// **'读你导出的记录，力量组和跑步、拉伸分开算。'**
+  String get skillsCap4Desc;
+
+  /// No description provided for @skillsCap5Title.
+  ///
+  /// In zh, this message translates to:
+  /// **'排下一个周期'**
+  String get skillsCap5Title;
+
+  /// No description provided for @skillsCap5Desc.
+  ///
+  /// In zh, this message translates to:
+  /// **'照着你实际练过的样子，安排接下来几周。'**
+  String get skillsCap5Desc;
+
+  /// No description provided for @skillsFineNote.
+  ///
+  /// In zh, this message translates to:
+  /// **'它只往 inbox/ 里放文件，导入前会先自己检查一遍。导不导入，由你在有思里决定。'**
+  String get skillsFineNote;
+
+  /// No description provided for @skillsStep1Title.
+  ///
+  /// In zh, this message translates to:
+  /// **'安装'**
+  String get skillsStep1Title;
+
+  /// No description provided for @skillsStep1DescPrefix.
+  ///
+  /// In zh, this message translates to:
+  /// **'把 YoursVault 里的 '**
+  String get skillsStep1DescPrefix;
+
+  /// No description provided for @skillsStep1DescSuffix.
+  ///
+  /// In zh, this message translates to:
+  /// **' 放进你 AI 工具的技能目录。只需一次。'**
+  String get skillsStep1DescSuffix;
+
+  /// No description provided for @skillsStep1Action.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制链接'**
+  String get skillsStep1Action;
+
+  /// No description provided for @skillsStep1Status.
+  ///
+  /// In zh, this message translates to:
+  /// **'链接已复制'**
+  String get skillsStep1Status;
+
+  /// No description provided for @skillsStep2Title.
+  ///
+  /// In zh, this message translates to:
+  /// **'导出'**
+  String get skillsStep2Title;
+
+  /// No description provided for @skillsStep2Desc.
+  ///
+  /// In zh, this message translates to:
+  /// **'把训练数据导出到 Vault。'**
+  String get skillsStep2Desc;
+
+  /// No description provided for @skillsStep2Action.
+  ///
+  /// In zh, this message translates to:
+  /// **'导出'**
+  String get skillsStep2Action;
+
+  /// No description provided for @skillsStep2Status.
+  ///
+  /// In zh, this message translates to:
+  /// **'{when} 导出'**
+  String skillsStep2Status(String when);
+
+  /// No description provided for @skillsStep3Title.
+  ///
+  /// In zh, this message translates to:
+  /// **'告诉 AI'**
+  String get skillsStep3Title;
+
+  /// No description provided for @skillsStep3Desc.
+  ///
+  /// In zh, this message translates to:
+  /// **'把这句话发给它，后半句可以改。'**
+  String get skillsStep3Desc;
+
+  /// No description provided for @skillsStep3Action.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制'**
+  String get skillsStep3Action;
+
+  /// No description provided for @skillsStep3Status.
+  ///
+  /// In zh, this message translates to:
+  /// **'已复制'**
+  String get skillsStep3Status;
+
+  /// No description provided for @skillsStep4Title.
+  ///
+  /// In zh, this message translates to:
+  /// **'导入'**
+  String get skillsStep4Title;
+
+  /// No description provided for @skillsStep4Desc.
+  ///
+  /// In zh, this message translates to:
+  /// **'AI 把文件放进 inbox/，回到有思导入。'**
+  String get skillsStep4Desc;
+
+  /// No description provided for @skillsStep4Action.
+  ///
+  /// In zh, this message translates to:
+  /// **'导入'**
+  String get skillsStep4Action;
+
+  /// No description provided for @skillsPromptPrefix.
+  ///
+  /// In zh, this message translates to:
+  /// **'用 '**
+  String get skillsPromptPrefix;
+
+  /// No description provided for @skillsPromptMiddle.
+  ///
+  /// In zh, this message translates to:
+  /// **' 处理我的 Yours Vault。'**
+  String get skillsPromptMiddle;
+
+  /// No description provided for @skillsPromptEnd.
+  ///
+  /// In zh, this message translates to:
+  /// **'。'**
+  String get skillsPromptEnd;
+
+  /// No description provided for @skillsPresetCycle.
+  ///
+  /// In zh, this message translates to:
+  /// **'排周期'**
+  String get skillsPresetCycle;
+
+  /// No description provided for @skillsPresetLib.
+  ///
+  /// In zh, this message translates to:
+  /// **'补动作'**
+  String get skillsPresetLib;
+
+  /// No description provided for @skillsPresetBench.
+  ///
+  /// In zh, this message translates to:
+  /// **'看卧推'**
+  String get skillsPresetBench;
+
+  /// No description provided for @skillsPresetCycleText.
+  ///
+  /// In zh, this message translates to:
+  /// **'根据我最近 8 周的记录，安排下一个 4 周周期，每周练 4 天'**
+  String get skillsPresetCycleText;
+
+  /// No description provided for @skillsPresetLibText.
+  ///
+  /// In zh, this message translates to:
+  /// **'把我健身房能做的动作补进动作库：史密斯机、龙门架、哑铃到 30 kg'**
+  String get skillsPresetLibText;
+
+  /// No description provided for @skillsPresetBenchText.
+  ///
+  /// In zh, this message translates to:
+  /// **'看看我近三个月的杠铃卧推是不是停滞了，下个月怎么调'**
+  String get skillsPresetBenchText;
+
+  /// No description provided for @skillsJustNow.
+  ///
+  /// In zh, this message translates to:
+  /// **'刚刚'**
+  String get skillsJustNow;
+
+  /// No description provided for @aboutBrandTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'有思 Yours'**
+  String get aboutBrandTitle;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

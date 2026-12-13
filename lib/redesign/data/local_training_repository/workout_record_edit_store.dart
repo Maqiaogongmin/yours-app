@@ -25,6 +25,24 @@ mixin _WorkoutEditMixin {
     await _syncQueue.enqueueUpdateIfNeeded('workout_log', logId);
   }
 
+  Future<void> updateWorkoutLogRestSeconds({
+    required int logId,
+    required int? restSeconds,
+  }) async {
+    final updated =
+        await (database.update(
+          database.localWorkoutLogs,
+        )..where((log) => log.id.equals(logId))).write(
+          LocalWorkoutLogsCompanion(
+            restSeconds: Value(restSeconds),
+            syncStatus: const Value(localSyncPending),
+          ),
+        );
+    if (updated > 0) {
+      await _syncQueue.enqueueUpdateIfNeeded('workout_log', logId);
+    }
+  }
+
   Future<void> updateWorkoutLog({
     required int logId,
     required int setIndex,
@@ -117,6 +135,7 @@ mixin _WorkoutEditMixin {
     required DateTime startedAt,
     required DateTime? endedAt,
     required String note,
+    WorkoutMood? mood,
   }) async {
     if (endedAt != null) {
       if (endedAt.isBefore(startedAt)) {
@@ -135,6 +154,7 @@ mixin _WorkoutEditMixin {
             startedAt: Value(startedAt),
             endedAt: Value(endedAt),
             note: Value(note.trim()),
+            mood: Value(mood?.key ?? ''),
             syncStatus: const Value(localSyncPending),
             updatedAt: Value(now),
           ),
@@ -150,6 +170,7 @@ mixin _WorkoutEditMixin {
     required DateTime startedAt,
     required DateTime endedAt,
     required String sessionNote,
+    WorkoutMood? mood,
     required String exerciseName,
     required String recordMode,
     required int setIndex,
@@ -205,6 +226,7 @@ mixin _WorkoutEditMixin {
           startedAt: Value(startedAt),
           endedAt: Value(endedAt),
           note: Value(sessionNote.trim()),
+          mood: Value(mood?.key ?? ''),
           syncStatus: const Value(localSyncPending),
           updatedAt: Value(now),
         ),

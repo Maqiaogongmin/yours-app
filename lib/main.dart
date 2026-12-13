@@ -13,6 +13,7 @@ import 'package:yours/l10n/app_localizations.dart';
 import 'package:yours/redesign/navigation/main_shell.dart';
 import 'package:yours/redesign/data/app_database.dart';
 import 'package:yours/redesign/data/harmony_sqlite.dart';
+import 'package:yours/redesign/design_system/yours_design_system.dart';
 import 'package:yours/redesign/localization/generated_language_registry.dart';
 import 'package:yours/redesign/localization/locale_controller.dart';
 import 'package:yours/redesign/localization/localization.dart';
@@ -146,6 +147,7 @@ class MainApp extends StatelessWidget {
         builder: (context, _) => MaterialApp(
           onGenerateTitle: (context) => context.l10n.appName,
           navigatorKey: navigatorKey,
+          navigatorObservers: <NavigatorObserver>[yoursRouteObserver],
           debugShowCheckedModeBanner: false,
           theme: yoursLightTheme,
           darkTheme: yoursDarkTheme,

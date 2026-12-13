@@ -3,6 +3,7 @@ part of '../home_page.dart';
 class _WorkoutSessionLogSection extends StatelessWidget {
   final _EditableSessionDraft draft;
   final _EditableLogDraft Function(LocalWorkoutLogEditModel log) draftFor;
+  final ValueChanged<WorkoutMood?> onMoodChanged;
   final VoidCallback onEndTimeChanged;
   final ValueChanged<_EditableLogDraft> onDurationChanged;
   final VoidCallback onEmptyDurationChanged;
@@ -13,6 +14,7 @@ class _WorkoutSessionLogSection extends StatelessWidget {
   const _WorkoutSessionLogSection({
     required this.draft,
     required this.draftFor,
+    required this.onMoodChanged,
     required this.onEndTimeChanged,
     required this.onDurationChanged,
     required this.onEmptyDurationChanged,
@@ -74,7 +76,12 @@ class _WorkoutSessionLogSection extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
+          YoursMoodPicker(
+            value: draft.mood,
+            onChanged: onMoodChanged,
+          ),
+          const SizedBox(height: 10),
           TextField(
             controller: draft.noteController,
             minLines: 1,
@@ -101,14 +108,15 @@ class _WorkoutSessionLogSection extends StatelessWidget {
               onSelectExercise: onSelectExercise,
             )
           else
-            ...groupedLogs.entries.map(
-              (entry) => _ExerciseLogSection(
-                exerciseName: entry.key,
-                logs: entry.value,
+            for (var index = 0; index < groupedLogs.length; index++) ...[
+              if (index > 0) Divider(height: 24, color: palette.border),
+              _ExerciseLogSection(
+                exerciseName: groupedLogs.keys.elementAt(index),
+                logs: groupedLogs.values.elementAt(index),
                 draftFor: draftFor,
                 onDurationChanged: onDurationChanged,
               ),
-            ),
+            ],
           const SizedBox(height: 4),
           SizedBox(
             width: double.infinity,
@@ -172,44 +180,39 @@ class _ExerciseLogSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.yoursPalette;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 14),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: palette.surface,
-        border: Border.all(color: palette.border),
-        borderRadius: BorderRadius.circular(kCardRadius),
-      ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          RepaintBoundary(
-            key: ValueKey('workout-exercise-title-$exerciseName'),
-            child: Text(
-              localizedExerciseName(context, exerciseName),
-              style: context
-                  .yoursText(YoursTextRole.cardTitle)
-                  .copyWith(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    height: 1.2,
-                    color: palette.fg,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Expanded(
+                child: RepaintBoundary(
+                  key: ValueKey('workout-exercise-title-$exerciseName'),
+                  child: Text(
+                    localizedExerciseName(context, exerciseName),
+                    style: context
+                        .yoursText(YoursTextRole.cardTitle)
+                        .copyWith(fontSize: 18, height: 1.2, color: palette.fg),
                   ),
-            ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                logs.every((log) => log.recordMode == localRecordModeFree)
+                    ? context.l10n.homeActivityRecordCount(logs.length)
+                    : context.l10n.homeRecordCount(logs.length),
+                style: context.yoursText(YoursTextRole.bodyMuted),
+              ),
+            ],
           ),
-          const SizedBox(height: 4),
-          Text(
-            logs.every((log) => log.recordMode == localRecordModeFree)
-                ? context.l10n.homeActivityRecordCount(logs.length)
-                : context.l10n.homeRecordCount(logs.length),
-            style: context
-                .yoursText(YoursTextRole.body)
-                .copyWith(fontSize: 13, color: palette.muted),
-          ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           ...logs.map(
             (log) => Padding(
-              padding: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.only(bottom: 8),
               child: _LogEditCard(
                 draft: draftFor(log),
                 onDurationChanged: onDurationChanged,

@@ -6,6 +6,7 @@ library;
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:yours/redesign/data/app_update_service.dart';
@@ -29,17 +30,23 @@ class MainShell extends StatefulWidget {
   State<MainShell> createState() => _MainShellState();
 }
 
-class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
+class _MainShellState extends State<MainShell>
+    with WidgetsBindingObserver, TickerProviderStateMixin, RouteAware {
   static const int _screenshotInitialTab = int.fromEnvironment(
     'YOURS_SCREENSHOT_TAB',
     defaultValue: 0,
   );
   final BackupService _backupService = BackupService();
   final AppUpdateService _appUpdateService = AppUpdateService.instance;
+  final GlobalKey _weatherLayerKey = GlobalKey();
+  late final HomeWeatherController _weather = HomeWeatherController(vsync: this);
+  ModalRoute<void>? _subscribedRoute;
   int _selectedIndex = _screenshotInitialTab < 0
       ? 0
       : (_screenshotInitialTab > 3 ? 3 : _screenshotInitialTab);
+  late final ValueNotifier<int> _selectedTab = ValueNotifier<int>(_selectedIndex);
   int _dataRevision = 0;
+  late List<Widget> _tabPages = _buildTabPages();
   bool _autoBackupRunning = false;
   bool _autoServerSyncRunning = false;
   DateTime? _lastAutoServerSyncAt;
@@ -49,6 +56,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     RedesignDataRefresh.instance.revision.addListener(_handleDataRefresh);
+    unawaited(loadYoursRimRefraction());
     _createDailyBackupIfNeeded();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(_runAutomaticServerSync(reason: 'app_open'));
@@ -57,9 +65,60 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route != null && route != _subscribedRoute) {
+      if (_subscribedRoute != null) {
+        yoursRouteObserver.unsubscribe(this);
+      }
+      _subscribedRoute = route;
+      yoursRouteObserver.subscribe(this, route);
+    }
+    _syncWeatherEnvironment();
+  }
+
+  void _syncWeatherEnvironment() {
+    final mq = MediaQuery.of(context);
+    final useTabletShell = _shouldUseTabletShell(mq.size);
+    final barRect = useTabletShell ? null : YoursFloatingTabBar.barRect(mq.size, mq);
+    final barLedge =
+        barRect == null || barRect.top < 58 || barRect.top > mq.size.height - 20
+            ? null
+            : WeatherLedge(
+                id: 'bar',
+                left: barRect.left,
+                right: barRect.right,
+                top: barRect.top,
+                radius: 31,
+              );
+    _weather.setFallbackBarLedge(barLedge);
+    _weather.syncEnvironment(
+      homeTabSelected: _selectedIndex == 0,
+      reduceMotion: mq.disableAnimations,
+      tier: YoursGlassTier.of(context),
+    );
+  }
+
+  @override
+  void didPushNext() {
+    _weather.syncEnvironment(covered: true);
+  }
+
+  @override
+  void didPopNext() {
+    _weather.syncEnvironment(covered: false);
+  }
+
+  @override
   void dispose() {
+    if (_subscribedRoute != null) {
+      yoursRouteObserver.unsubscribe(this);
+    }
     WidgetsBinding.instance.removeObserver(this);
     RedesignDataRefresh.instance.revision.removeListener(_handleDataRefresh);
+    _weather.dispose();
+    _selectedTab.dispose();
     super.dispose();
   }
 
@@ -69,11 +128,20 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     }
     setState(() {
       _dataRevision = RedesignDataRefresh.instance.revision.value;
+      _tabPages = _buildTabPages();
     });
   }
 
+  List<Widget> _buildTabPages() => [
+        const HomePage(),
+        PlanPage(key: ValueKey('plan-$_dataRevision')),
+        ExerciseLibraryPage(key: ValueKey('exercise-$_dataRevision')),
+        const ProfilePage(),
+      ];
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    _weather.syncEnvironment(appResumed: state == AppLifecycleState.resumed);
     if (state == AppLifecycleState.paused || state == AppLifecycleState.detached) {
       _createBackgroundBackupIfNeeded();
     } else if (state == AppLifecycleState.resumed) {
@@ -82,7 +150,12 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   }
 
   void _onTabTapped(int index) {
+    if (_selectedIndex == index) {
+      return;
+    }
     setState(() => _selectedIndex = index);
+    _selectedTab.value = index;
+    _weather.syncEnvironment(homeTabSelected: index == 0);
   }
 
   Future<void> _createDailyBackupIfNeeded() async {
@@ -162,36 +235,82 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     final pages = IndexedStack(
       index: _selectedIndex,
       children: [
-        HomePage(key: ValueKey('home-$_dataRevision')),
-        PlanPage(key: ValueKey('plan-$_dataRevision')),
-        ExerciseLibraryPage(key: ValueKey('exercise-$_dataRevision')),
-        const ProfilePage(),
+        TickerMode(
+          enabled: _selectedIndex == 0,
+          child: _tabPages[0],
+        ),
+        _tabPages[1],
+        _tabPages[2],
+        _tabPages[3],
       ],
     );
 
     return Scaffold(
       backgroundColor: palette.bg,
-      body: SafeArea(
+      extendBody: !useTabletShell,
+      body: HomeWeatherScope(
+        controller: _weather,
+        layerKey: _weatherLayerKey,
         child: Stack(
           children: [
-            if (useTabletShell)
-              Row(
+            Positioned.fill(
+              child: HomeWeatherLayer(
+                controller: _weather,
+                layerKey: _weatherLayerKey,
+                enabled: _selectedIndex == 0,
+              ),
+            ),
+            SafeArea(
+              bottom: useTabletShell,
+              child: Stack(
                 children: [
-                  _SideNavRail(selectedIndex: _selectedIndex, onTap: _onTabTapped),
-                  Expanded(child: pages),
+                  ShellTabScope(
+                    selected: _selectedTab,
+                    child: useTabletShell
+                        ? Row(
+                            children: [
+                              _SideNavRail(selectedIndex: _selectedIndex, onTap: _onTabTapped),
+                              Expanded(child: pages),
+                            ],
+                          )
+                        : _TabEntrance(index: _selectedIndex, child: pages),
+                  ),
+                  _ActiveWorkoutBubble(onTap: _openActiveWorkout),
                 ],
-              )
-            else
-              pages,
-            _ActiveWorkoutBubble(onTap: _openActiveWorkout),
+              ),
+            ),
           ],
         ),
       ),
       bottomNavigationBar: useTabletShell
           ? null
-          : _BottomNavBar(
-              selectedIndex: _selectedIndex,
-              onTap: _onTabTapped,
+          : ValueListenableBuilder<bool>(
+              valueListenable: _weather.hasWeatherVisual,
+              builder: (context, hasWeather, _) {
+                return YoursFloatingTabBar(
+                  count: TabItem.values.length,
+                  selectedIndex: _selectedIndex,
+                  onChanged: _onTabTapped,
+                  showScrim: !(_selectedIndex == 0 && hasWeather),
+                  semanticGroupLabel: context.l10n.navMainTabsLabel,
+                  semanticLabels: [
+                    for (final item in TabItem.values) item.label(context.l10n),
+                  ],
+                  itemBuilder: (context, index, color, insideLens) {
+                    final item = TabItem.values[index];
+                    return YoursFloatingTabItem(
+                      icon: YoursTabIcon(
+                        asset: item.iconAsset,
+                        color: color,
+                        size: 23,
+                      ),
+                      label: item.label(context.l10n),
+                      color: color,
+                      insideLens: insideLens,
+                    );
+                  },
+                );
+              },
             ),
     );
   }
@@ -323,11 +442,18 @@ class _ActiveWorkoutBubble extends StatelessWidget {
     final session = LocalGymSessionController.instance;
     final palette = context.yoursPalette;
     return AnimatedBuilder(
-      animation: session,
+      animation: Listenable.merge([session, session.clockTick]),
       builder: (context, _) {
         if (!session.isActive || session.plan == null) {
           return const SizedBox.shrink();
         }
+        final isResting = session.isResting && !session.isFinished;
+        final isOvertime = isResting && session.isRestOvertime;
+        final label = isOvertime
+            ? context.l10n.workoutRestBubbleOver
+            : (isResting
+                ? context.l10n.workoutRestBubble(_shortRestText(session.restRemainingSeconds))
+                : _elapsedText(session.elapsed));
         return Positioned(
           right: 18,
           bottom: 18,
@@ -337,17 +463,21 @@ class _ActiveWorkoutBubble extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
-                  color: palette.accent,
+                  color: isOvertime ? palette.success : palette.accent,
                   borderRadius: BorderRadius.circular(999),
                   boxShadow: context.yoursCardShadow,
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.timer_outlined, color: Colors.white, size: 18),
+                    Icon(
+                      isOvertime ? Icons.bolt_rounded : Icons.timer_outlined,
+                      color: Colors.white,
+                      size: 18,
+                    ),
                     const SizedBox(width: 7),
                     Text(
-                      _elapsedText(session.elapsed),
+                      label,
                       style: context
                           .yoursText(YoursTextRole.body)
                           .copyWith(
@@ -366,6 +496,13 @@ class _ActiveWorkoutBubble extends StatelessWidget {
     );
   }
 
+  String _shortRestText(int totalSeconds) {
+    final safe = totalSeconds < 0 ? 0 : totalSeconds;
+    final minutes = safe ~/ 60;
+    final seconds = (safe % 60).toString().padLeft(2, '0');
+    return '$minutes:$seconds';
+  }
+
   String _elapsedText(Duration elapsed) {
     final minutes = elapsed.inMinutes.remainder(60).toString().padLeft(2, '0');
     final seconds = elapsed.inSeconds.remainder(60).toString().padLeft(2, '0');
@@ -374,83 +511,72 @@ class _ActiveWorkoutBubble extends StatelessWidget {
   }
 }
 
-// ─── Bottom Nav ───────────────────────────────────────────────────────────────
+class ShellTabScope extends InheritedNotifier<ValueNotifier<int>> {
+  const ShellTabScope({
+    super.key,
+    required ValueNotifier<int> selected,
+    required super.child,
+  }) : super(notifier: selected);
 
-class _BottomNavBar extends StatelessWidget {
-  final int selectedIndex;
-  final void Function(int) onTap;
+  /// Returns the selected tab listenable without subscribing to rebuilds;
+  /// listeners attach cleanly in `didChangeDependencies`.
+  static ValueListenable<int>? maybeOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<ShellTabScope>()?.notifier;
+}
 
-  const _BottomNavBar({required this.selectedIndex, required this.onTap});
+class _TabEntrance extends StatefulWidget {
+  const _TabEntrance({required this.index, required this.child});
+
+  final int index;
+  final Widget child;
+
+  @override
+  State<_TabEntrance> createState() => _TabEntranceState();
+}
+
+class _TabEntranceState extends State<_TabEntrance>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 220),
+    value: 1.0,
+  );
+  late final Animation<double> _curve = CurvedAnimation(
+    parent: _controller,
+    curve: const Cubic(0.2, 0.8, 0.2, 1.0),
+  );
+  int _direction = 1;
+
+  @override
+  void didUpdateWidget(_TabEntrance oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.index != oldWidget.index) {
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _controller.value = 1.0;
+      } else {
+        _direction = widget.index > oldWidget.index ? 1 : -1;
+        _controller.forward(from: 0.0);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    const items = TabItem.values;
-    final palette = context.yoursPalette;
-    final surface = palette.surface;
-    final border = palette.border;
-    final muted = palette.muted;
-
-    return Container(
-      decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: border, width: 0.5)),
-        color: surface,
-      ),
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).padding.bottom + 4,
-        top: 6,
-      ),
-      child: Row(
-        children: items.asMap().entries.map((entry) {
-          final i = entry.key;
-          final item = entry.value;
-          final isSelected = i == selectedIndex;
-
-          return Expanded(
-            child: Semantics(
-              button: true,
-              selected: isSelected,
-              label: item.label(context.l10n),
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => onTap(i),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 160),
-                      width: 48,
-                      height: 30,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: isSelected ? palette.accentSoft : Colors.transparent,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: YoursTabIcon(
-                        asset: item.iconAsset,
-                        color: isSelected ? palette.accent : muted,
-                        size: 23,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    ExcludeSemantics(
-                      child: Text(
-                        item.label(context.l10n),
-                        style: context
-                            .yoursText(YoursTextRole.body)
-                            .copyWith(
-                              fontSize: 11,
-                              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                              color: isSelected ? palette.accent : muted,
-                            ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        }).toList(),
-      ),
+    return AnimatedBuilder(
+      animation: _curve,
+      builder: (context, child) {
+        final dx = _controller.isCompleted
+            ? 0.0
+            : _direction * 18.0 * (1.0 - _curve.value);
+        return Transform.translate(offset: Offset(dx, 0), child: child);
+      },
+      child: RepaintBoundary(child: widget.child),
     );
   }
 }

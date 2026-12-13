@@ -20,16 +20,20 @@ class BackupDiagnosticsService {
   final ServerSyncClient _serverClient;
   final int _supportedServerProtocolVersion;
 
-  Future<ServerSyncStatus> checkServerSyncStatus() async {
-    final settings = await _preferences.loadServerBackupSettings();
+  Future<ServerSyncStatus> checkServerSyncStatus({
+    ServerBackupSettings? override,
+  }) async {
+    final settings = override ?? await _preferences.loadServerBackupSettings();
     return _serverClient.checkStatus(
       settings: settings,
       supportedProtocolVersion: _supportedServerProtocolVersion,
     );
   }
 
-  Future<String> serverDiagnosticsText() async {
-    final settings = await _preferences.loadServerBackupSettings();
+  Future<String> serverDiagnosticsText({
+    ServerBackupSettings? override,
+  }) async {
+    final settings = override ?? await _preferences.loadServerBackupSettings();
     final buffer = StringBuffer()
       ..writeln('Yours server sync diagnostics')
       ..writeln('generatedAt: ${DateTime.now().toIso8601String()}')
@@ -82,7 +86,7 @@ class BackupDiagnosticsService {
       return buffer.toString();
     }
     try {
-      final status = await checkServerSyncStatus();
+      final status = await checkServerSyncStatus(override: settings);
       buffer
         ..writeln('serverAvailable: ${status.available}')
         ..writeln('serverVersion: ${status.serverVersion}')

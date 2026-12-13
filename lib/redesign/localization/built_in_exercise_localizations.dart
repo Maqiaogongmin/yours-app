@@ -40,6 +40,23 @@ String localizedExerciseAbbr(
   return exercise.abbr;
 }
 
+const Map<String, Map<String, String>> _extraCategoryLabels = {
+  'en': {
+    '手臂': 'Arms',
+    '全身': 'Full Body',
+    '绳索': 'Cable',
+    '器械': 'Machine',
+    '壶铃': 'Kettlebell',
+  },
+  'ja': {
+    '手臂': '腕',
+    '全身': '全身',
+    '绳索': 'ケーブル',
+    '器械': 'マシン',
+    '壶铃': 'ケトルベル',
+  },
+};
+
 String localizedExerciseCategory(BuildContext context, String category) {
   final languageCode = Localizations.localeOf(context).languageCode;
   final source = builtInExerciseTexts['zh'];
@@ -58,5 +75,5 @@ String localizedExerciseCategory(BuildContext context, String category) {
       }
     }
   }
-  return category;
+  return _extraCategoryLabels[languageCode]?[category] ?? category;
 }

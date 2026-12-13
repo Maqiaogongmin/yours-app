@@ -1,0 +1,985 @@
+library;
+
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
+import 'package:yours/redesign/design_system/yours_glass.dart';
+import 'package:yours/redesign/theme/redesign_theme.dart';
+
+/// Single continuous position driver (0.0 .. count - 1) shared across the
+/// stacked workout deck, background parallax, and top Liquid Glass scrubber.
+class DeckPosition {
+  DeckPosition({
+    required TickerProvider vsync,
+    double initial = 0,
+  }) : anim = AnimationController.unbounded(vsync: vsync, value: initial);
+
+  final AnimationController anim;
+  int count = 1;
+  int _moveToken = 0;
+
+  static const spring = SpringDescription(mass: 1, stiffness: 170, damping: 24);
+
+  double get value => anim.value;
+  int get nearest => count <= 1 ? 0 : value.round().clamp(0, count - 1);
+  bool get isSettled => !anim.isAnimating && (value - value.roundToDouble()).abs() < 1e-3;
+
+  void jumpTo(double raw) {
+    _moveToken++;
+    anim.stop();
+    final max = math.max(0, count - 1).toDouble();
+    anim.value = raw.clamp(0.0, max);
+  }
+
+  /// Directly sets position during horizontal drag with 0.3x rubber-band damping
+  /// beyond either end.
+  void drag(double raw) {
+    _moveToken++;
+    anim.stop();
+    final max = math.max(0, count - 1).toDouble();
+    if (raw < 0) {
+      anim.value = raw * 0.3;
+    } else if (raw > max) {
+      anim.value = max + (raw - max) * 0.3;
+    } else {
+      anim.value = raw;
+    }
+  }
+
+  /// Animates to [index] and returns true only if the animation completed
+  /// without being interrupted by another drag or settle call.
+  Future<bool> settleTo(
+    int index, {
+    double velocity = 0,
+    bool reduceMotion = false,
+  }) async {
+    final token = ++_moveToken;
+    final target = count <= 1 ? 0.0 : index.clamp(0, count - 1).toDouble();
+    if ((value - target).abs() < 1e-3 && velocity.abs() < 0.05) {
+      anim.value = target;
+      return true;
+    }
+    if (reduceMotion) {
+      await anim.animateTo(
+        target,
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOut,
+      );
+    } else {
+      await anim.animateWith(
+        SpringSimulation(spring, value, target, velocity),
+      );
+    }
+    return token == _moveToken;
+  }
+
+  void dispose() {
+    _moveToken++;
+    anim.dispose();
+  }
+}
+
+@immutable
+class CardPose {
+  const CardPose(
+    this.transform, {
+    required this.opacity,
+    required this.blurSigma,
+    required this.dim,
+  });
+
+  final Matrix4 transform;
+  final double opacity;
+  final double blurSigma;
+  final double dim;
+}
+
+CardPose poseFor(double d, Size size) {
+  if (d.abs() < 0.0005) {
+    return CardPose(
+      Matrix4.identity(),
+      opacity: 1.0,
+      blurSigma: 0.0,
+      dim: 0.0,
+    );
+  }
+  const deg = math.pi / 180;
+  final m = Matrix4.identity()..setEntry(3, 2, 1 / 1200);
+  if (d < 0) {
+    final t = -d;
+    m
+      ..translateByDouble(-t * size.width * 1.15, t * 28, 0, 1)
+      ..rotateZ(-t * 15 * deg)
+      ..rotateY(t * 24 * deg);
+    return CardPose(
+      m,
+      opacity: t > 1.0 ? (1 - (t - 1.0) * 1.2).clamp(0.0, 1.0) : 1.0,
+      blurSigma: 0,
+      dim: 0,
+    );
+  }
+  final sRaw = 1 - d * 0.06;
+  final pz = 1200.0 / (1200.0 + d * 30.0);
+  final s = sRaw * pz;
+  final ty = (-(d * 15) - (1 - sRaw) * size.height / 2) * pz;
+  m
+    ..translateByDouble(0, ty, 0, 1)
+    ..rotateX(d * 3 * deg)
+    ..scaleByDouble(s, s, 1, 1);
+  return CardPose(
+    m,
+    opacity: d > 2.8 ? (3.8 - d).clamp(0.0, 1.0) : 1.0,
+    blurSigma: math.min(d, 3.0) * 0.9,
+    dim: math.min(d * 0.14, 0.42),
+  );
+}
+
+/// Applies computed [pose] transform, quantized depth blur, warm surface veil,
+/// edge fade opacity, repaint boundary, and pointer gating to a deck card.
+class YoursWorkoutDeckCardShell extends StatelessWidget {
+  const YoursWorkoutDeckCardShell({
+    super.key,
+    required this.pose,
+    required this.interactive,
+    required this.child,
+  });
+
+  final CardPose pose;
+  final bool interactive;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final tier = YoursGlassTier.of(context);
+    final palette = context.yoursPalette;
+    Widget inner = child;
+    if (pose.dim > 0.005) {
+      inner = Stack(
+        fit: StackFit.expand,
+        children: [
+          child,
+          IgnorePointer(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(30),
+              child: ColoredBox(color: palette.bg.withValues(alpha: pose.dim)),
+            ),
+          ),
+        ],
+      );
+    }
+
+    Widget content = RepaintBoundary(child: inner);
+    if (tier == YoursGlassTier.full && pose.blurSigma >= 0.35) {
+      final qSigma = (pose.blurSigma * 4).round() / 4;
+      content = ImageFiltered(
+        imageFilter: ui.ImageFilter.blur(sigmaX: qSigma, sigmaY: qSigma),
+        child: content,
+      );
+    }
+    if (pose.opacity < 0.999) {
+      content = Opacity(opacity: pose.opacity, child: content);
+    }
+    if (!interactive) {
+      content = IgnorePointer(child: content);
+    }
+    return Transform(
+      alignment: Alignment.center,
+      transform: pose.transform,
+      child: content,
+    );
+  }
+}
+
+/// Continuous two-layer wave-clipped frosted water overlay that drains smoothly
+/// down the resting card with a luminous liquid meniscus edge.
+class YoursWorkoutRestFrostOverlay extends StatefulWidget {
+  const YoursWorkoutRestFrostOverlay({
+    super.key,
+    required this.active,
+    required this.isFront,
+    required this.remainingFraction,
+    required this.radius,
+  });
+
+  final bool active;
+  final bool isFront;
+  final double Function() remainingFraction;
+  final double radius;
+
+  @override
+  State<YoursWorkoutRestFrostOverlay> createState() => _YoursWorkoutRestFrostOverlayState();
+}
+
+class _YoursWorkoutRestFrostOverlayState extends State<YoursWorkoutRestFrostOverlay>
+    with TickerProviderStateMixin {
+  late final Ticker _waveTicker;
+  late final AnimationController _drainOutCtrl;
+  final ValueNotifier<int> _repaintTick = ValueNotifier<int>(0);
+  double _phase = 0;
+  Duration? _lastElapsed;
+  double _drainStartLevel = 0;
+  bool _exiting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _waveTicker = createTicker(_onWaveTick);
+    _drainOutCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 550),
+    )..addListener(() {
+        _repaintTick.value++;
+        if (_drainOutCtrl.isCompleted && _exiting && mounted) {
+          setState(() => _exiting = false);
+        }
+      });
+    if (widget.active) {
+      _startWave();
+    }
+  }
+
+  @override
+  void didUpdateWidget(YoursWorkoutRestFrostOverlay oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.active && !oldWidget.active) {
+      _exiting = false;
+      _drainOutCtrl.stop();
+      _startWave();
+    } else if (!widget.active && oldWidget.active) {
+      _drainStartLevel = widget.remainingFraction().clamp(0.0, 1.0);
+      if (_drainStartLevel <= 0.02 || MediaQuery.disableAnimationsOf(context)) {
+        _stopWave();
+        _exiting = false;
+      } else {
+        _exiting = true;
+        _drainOutCtrl.forward(from: 0);
+      }
+    }
+  }
+
+  void _startWave() {
+    _lastElapsed = null;
+    if (!_waveTicker.isActive) {
+      _waveTicker.start();
+    }
+  }
+
+  void _stopWave() {
+    _waveTicker.stop();
+    _lastElapsed = null;
+  }
+
+  void _onWaveTick(Duration elapsed) {
+    final prev = _lastElapsed;
+    _lastElapsed = elapsed;
+    final dt = prev == null
+        ? 0.016
+        : ((elapsed - prev).inMicroseconds / 1e6).clamp(0.001, 0.05);
+    _phase = (_phase + dt / 2.6) % 1.0;
+    _repaintTick.value++;
+    if (!widget.active && !_exiting) {
+      _stopWave();
+    }
+  }
+
+  @override
+  void dispose() {
+    _waveTicker.dispose();
+    _drainOutCtrl.dispose();
+    _repaintTick.dispose();
+    super.dispose();
+  }
+
+  double _currentLevel() {
+    if (widget.active) {
+      return widget.remainingFraction().clamp(0.0, 1.0);
+    }
+    if (_exiting) {
+      final t = const Cubic(0.5, 0, 0.2, 1).transform(_drainOutCtrl.value);
+      return (_drainStartLevel * (1.0 - t)).clamp(0.0, 1.0);
+    }
+    return 0;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.active && !_exiting) {
+      return const SizedBox.shrink();
+    }
+    final g = context.yoursGlass;
+    final tier = YoursGlassTier.of(context);
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+
+    final useBlur = widget.isFront && tier != YoursGlassTier.off;
+
+    Widget frost = ColoredBox(
+      color: useBlur ? g.frost : g.frostSolid,
+      child: const SizedBox.expand(),
+    );
+    if (useBlur) {
+      final sigma = tier == YoursGlassTier.full ? 5.5 : 3.5;
+      frost = BackdropFilter(
+        filter: ui.ImageFilter.blur(
+          sigmaX: sigma,
+          sigmaY: sigma,
+          tileMode: ui.TileMode.clamp,
+        ),
+        child: frost,
+      );
+    }
+
+    return IgnorePointer(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(widget.radius),
+        child: ClipPath(
+          clipper: _WaveFrostClipper(
+            level: _currentLevel,
+            phase: () => _phase,
+            flat: disableAnimations,
+            repaint: _repaintTick,
+          ),
+          child: frost,
+        ),
+      ),
+    );
+  }
+}
+
+class _WaveFrostClipper extends CustomClipper<Path> {
+  _WaveFrostClipper({
+    required this.level,
+    required this.phase,
+    required this.flat,
+    required Listenable repaint,
+  }) : super(reclip: repaint);
+
+  final double Function() level;
+  final double Function() phase;
+  final bool flat;
+
+  @override
+  Path getClip(Size s) {
+    final lvl = level().clamp(0.0, 1.0);
+    if (lvl <= 0.001) {
+      return Path();
+    }
+    if (lvl >= 0.999) {
+      return Path()..addRect(Offset.zero & s);
+    }
+    final top = s.height * (1.0 - lvl) - 9;
+    if (flat) {
+      return Path()..addRect(Rect.fromLTWH(0, top, s.width, s.height - top));
+    }
+    const amp = 4.5;
+    const wave = 90.0;
+    final p = phase();
+    final path = Path()
+      ..moveTo(0, s.height)
+      ..lineTo(0, top);
+    for (double x = 0; x < s.width; x += 3) {
+      final y = top + amp * math.sin((x / wave + p) * 2 * math.pi);
+      path.lineTo(x, y);
+    }
+    final endY = top + amp * math.sin((s.width / wave + p) * 2 * math.pi);
+    path
+      ..lineTo(s.width, endY)
+      ..lineTo(s.width, s.height)
+      ..close();
+    return path;
+  }
+
+  @override
+  bool shouldReclip(_WaveFrostClipper oldClipper) => oldClipper.flat != flat;
+}
+
+/// Floating frosted glass bar inside the resting set card with countdown,
+/// -15 / +15 adjusters, and high-contrast skip button.
+class YoursWorkoutRestControlBar extends StatelessWidget {
+  const YoursWorkoutRestControlBar({
+    super.key,
+    required this.isFront,
+    required this.clockTick,
+    required this.countdownText,
+    required this.skipLabel,
+    required this.minusLabel,
+    required this.plusLabel,
+    required this.onAdjust,
+    required this.onSkip,
+  });
+
+  final bool isFront;
+  final Listenable clockTick;
+  final String Function() countdownText;
+  final String skipLabel;
+  final String minusLabel;
+  final String plusLabel;
+  final ValueChanged<int> onAdjust;
+  final VoidCallback onSkip;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.yoursPalette;
+    return YoursGlassSurface(
+      radius: 22,
+      useCapFill: true,
+      live: isFront,
+      showShadow: isFront,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
+        child: Row(
+          children: [
+            Expanded(
+              child: AnimatedBuilder(
+                animation: clockTick,
+                builder: (context, _) {
+                  return Text(
+                    countdownText(),
+                    textScaler: TextScaler.noScaling,
+                    style: context.yoursTextStyles.timerNumber.copyWith(
+                      color: palette.fg,
+                      fontSize: 34,
+                      height: 1.05,
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(width: 6),
+            YoursGlassChipButton(
+              key: const ValueKey('gym-rest-minus-15'),
+              width: 44,
+              height: 38,
+              radius: 13,
+              showShadow: false,
+              semanticLabel: minusLabel,
+              onTap: () => onAdjust(-15),
+              child: Text(
+                '−15',
+                textScaler: TextScaler.noScaling,
+                style: TextStyle(
+                  fontFamily: 'RobotoCondensed',
+                  fontSize: 13,
+                  fontVariations: const [FontVariation('wght', 800)],
+                  color: palette.fg,
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
+            YoursGlassChipButton(
+              key: const ValueKey('gym-rest-plus-15'),
+              width: 44,
+              height: 38,
+              radius: 13,
+              showShadow: false,
+              semanticLabel: plusLabel,
+              onTap: () => onAdjust(15),
+              child: Text(
+                '+15',
+                textScaler: TextScaler.noScaling,
+                style: TextStyle(
+                  fontFamily: 'RobotoCondensed',
+                  fontSize: 13,
+                  fontVariations: const [FontVariation('wght', 800)],
+                  color: palette.fg,
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
+            YoursGlassChipButton(
+              key: const ValueKey('gym-rest-skip'),
+              width: 54,
+              height: 38,
+              radius: 13,
+              filledDark: true,
+              semanticLabel: skipLabel,
+              onTap: onSkip,
+              child: Text(
+                skipLabel,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                  color: palette.bg,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Diagonal specular light sweep played once when rest finishes.
+class YoursWorkoutSheenOverlay extends StatefulWidget {
+  const YoursWorkoutSheenOverlay({
+    super.key,
+    required this.triggerId,
+    required this.radius,
+    this.duration = const Duration(milliseconds: 1000),
+  });
+
+  final int triggerId;
+  final double radius;
+  final Duration duration;
+
+  @override
+  State<YoursWorkoutSheenOverlay> createState() => _YoursWorkoutSheenOverlayState();
+}
+
+class _YoursWorkoutSheenOverlayState extends State<YoursWorkoutSheenOverlay>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  int _lastPlayedTriggerId = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: widget.duration,
+    );
+    if (widget.triggerId > _lastPlayedTriggerId) {
+      _lastPlayedTriggerId = widget.triggerId;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _play());
+    }
+  }
+
+  @override
+  void didUpdateWidget(YoursWorkoutSheenOverlay oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.triggerId > _lastPlayedTriggerId) {
+      _lastPlayedTriggerId = widget.triggerId;
+      _play();
+    }
+  }
+
+  void _play() {
+    if (!mounted || MediaQuery.disableAnimationsOf(context)) {
+      return;
+    }
+    _controller.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(widget.radius),
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, _) {
+            if (!_controller.isAnimating) {
+              return const SizedBox.shrink();
+            }
+            return CustomPaint(
+              painter: _SheenPainter(progress: Curves.easeOut.transform(_controller.value)),
+              child: const SizedBox.expand(),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _SheenPainter extends CustomPainter {
+  _SheenPainter({required this.progress});
+
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final sweepX = ui.lerpDouble(-size.width * 0.70, size.width * 1.30, progress)!;
+    final bandWidth = size.width * 0.45;
+    canvas.save();
+    canvas.translate(sweepX + bandWidth * 0.5, size.height * 0.5);
+    canvas.skew(-0.3249, 0);
+    final rect = Rect.fromLTWH(-bandWidth * 0.5, -size.height * 0.60, bandWidth, size.height * 1.20);
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [
+            Colors.white.withValues(alpha: 0.0),
+            Colors.white.withValues(alpha: 0.65),
+            Colors.white.withValues(alpha: 0.0),
+          ],
+        ).createShader(rect),
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_SheenPainter oldDelegate) => oldDelegate.progress != progress;
+}
+
+/// Interactive numeric stepper + direct keyboard-editable number field styled
+/// identically to its read-only card snapshot counterpart so deck settling never
+/// visually jumps.
+class YoursWorkoutStepperField extends StatelessWidget {
+  const YoursWorkoutStepperField({
+    super.key,
+    required this.label,
+    required this.unit,
+    required this.editable,
+    required this.readOnlyText,
+    required this.step,
+    required this.decimal,
+    this.controller,
+    this.fieldKey,
+    this.minusKey,
+    this.plusKey,
+    this.onChanged,
+  });
+
+  final String label;
+  final String unit;
+  final bool editable;
+  final String readOnlyText;
+  final double step;
+  final bool decimal;
+  final TextEditingController? controller;
+  final Key? fieldKey;
+  final Key? minusKey;
+  final Key? plusKey;
+  final VoidCallback? onChanged;
+
+  void _stepBy(double delta) {
+    final ctrl = controller;
+    if (!editable || ctrl == null) {
+      return;
+    }
+    final current = double.tryParse(ctrl.text.trim()) ?? 0;
+    final next = math.max(0.0, ((current + delta) * 10).roundToDouble() / 10);
+    ctrl.text = decimal
+        ? next.toStringAsFixed(next.truncateToDouble() == next ? 0 : 1)
+        : next.round().toString();
+    ctrl.selection = TextSelection.collapsed(offset: ctrl.text.length);
+    onChanged?.call();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.yoursPalette;
+    final numStyle = context.yoursTextStyles.workoutNumber.copyWith(
+      fontSize: 40,
+      height: 1.0,
+      color: palette.fg,
+    );
+    final displayText = editable ? (controller?.text ?? readOnlyText) : readOnlyText;
+
+    return Row(
+      children: [
+        SizedBox(
+          width: 34,
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              color: palette.muted,
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        YoursGlassChipButton(
+          key: minusKey,
+          width: 46,
+          height: 46,
+          radius: 16,
+          semanticLabel: '$label −',
+          onTap: editable ? () => _stepBy(-step) : null,
+          child: const Text('−', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+        ),
+        const SizedBox(width: 8),
+        SizedBox(
+          width: 84,
+          height: 46,
+          child: Center(
+            child: editable && controller != null
+                ? TextField(
+                    key: fieldKey,
+                    controller: controller,
+                    keyboardType: TextInputType.numberWithOptions(decimal: decimal),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(
+                        RegExp(decimal ? r'[0-9.]' : r'[0-9]'),
+                      ),
+                    ],
+                    textAlign: TextAlign.center,
+                    textAlignVertical: TextAlignVertical.center,
+                    onChanged: (_) => onChanged?.call(),
+                    cursorColor: palette.accent,
+                    style: numStyle,
+                    decoration: InputDecoration(
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      filled: false,
+                      isDense: true,
+                      contentPadding: EdgeInsets.zero,
+                      hintText: '—',
+                      hintStyle: numStyle.copyWith(color: palette.subtle),
+                    ),
+                  )
+                : Text(
+                    displayText.isEmpty ? '—' : displayText,
+                    textAlign: TextAlign.center,
+                    textScaler: TextScaler.noScaling,
+                    style: displayText.isEmpty
+                        ? numStyle.copyWith(color: palette.subtle)
+                        : numStyle,
+                  ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        YoursGlassChipButton(
+          key: plusKey,
+          width: 46,
+          height: 46,
+          radius: 16,
+          semanticLabel: '$label +',
+          onTap: editable ? () => _stepBy(step) : null,
+          child: const Text('+', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+        ),
+        const SizedBox(width: 10),
+        SizedBox(
+          width: 26,
+          child: Text(
+            unit,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: palette.muted,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Compact clickable note preview strip inside the glass workout card.
+class YoursWorkoutNoteStrip extends StatelessWidget {
+  const YoursWorkoutNoteStrip({
+    super.key,
+    required this.noteText,
+    required this.emptyLabel,
+    this.onTap,
+  });
+
+  final String noteText;
+  final String emptyLabel;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.yoursPalette;
+    final g = context.yoursGlass;
+    final hasNote = noteText.trim().isNotEmpty;
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+          decoration: BoxDecoration(
+            color: g.chip.withValues(alpha: g.chip.a * (hasNote ? 1.0 : 0.65)),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: g.edge),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                hasNote ? Icons.sticky_note_2_outlined : Icons.edit_note_rounded,
+                size: 15,
+                color: hasNote ? palette.accent : palette.muted,
+              ),
+              const SizedBox(width: 7),
+              Expanded(
+                child: Text(
+                  hasNote ? noteText.trim() : emptyLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: hasNote ? FontWeight.w600 : FontWeight.w500,
+                    color: hasNote ? palette.fg : palette.muted,
+                    height: 1.2,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 4),
+              Icon(Icons.chevron_right_rounded, size: 16, color: palette.subtle),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+enum YoursWorkoutPrimaryButtonTone { accent, edit }
+
+/// Bottom tactile primary action button with rest-ready glow pulse.
+class YoursWorkoutPrimaryButton extends StatefulWidget {
+  const YoursWorkoutPrimaryButton({
+    super.key,
+    required this.label,
+    required this.tone,
+    required this.enabled,
+    required this.pulseTriggerId,
+    required this.onPressed,
+  });
+
+  final String label;
+  final YoursWorkoutPrimaryButtonTone tone;
+  final bool enabled;
+  final int pulseTriggerId;
+  final VoidCallback? onPressed;
+
+  @override
+  State<YoursWorkoutPrimaryButton> createState() => _YoursWorkoutPrimaryButtonState();
+}
+
+class _YoursWorkoutPrimaryButtonState extends State<YoursWorkoutPrimaryButton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pulseCtrl;
+  int _pulsesLeft = 0;
+  bool _pressed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _pulseCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1000),
+    )..addStatusListener((status) {
+        if (status == AnimationStatus.completed) {
+          _pulsesLeft -= 1;
+          if (_pulsesLeft > 0 && mounted) {
+            _pulseCtrl.forward(from: 0);
+          }
+        }
+      });
+  }
+
+  @override
+  void didUpdateWidget(YoursWorkoutPrimaryButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    if (!disableAnimations && widget.pulseTriggerId > oldWidget.pulseTriggerId) {
+      _pulsesLeft = 3;
+      _pulseCtrl.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _pulseCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.yoursPalette;
+    final Color bg;
+    final Color fg;
+    final Color lip;
+    final Border? border;
+    switch (widget.tone) {
+      case YoursWorkoutPrimaryButtonTone.accent:
+        bg = palette.accent;
+        fg = Colors.white;
+        lip = palette.accentPressed;
+        border = null;
+      case YoursWorkoutPrimaryButtonTone.edit:
+        bg = palette.surface;
+        fg = palette.fg;
+        lip = palette.border;
+        border = Border.all(color: palette.border);
+    }
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapDown: widget.enabled ? (_) => setState(() => _pressed = true) : null,
+      onTapUp: widget.enabled ? (_) => setState(() => _pressed = false) : null,
+      onTapCancel: () => setState(() => _pressed = false),
+      onTap: widget.enabled ? widget.onPressed : null,
+      child: AnimatedBuilder(
+        animation: _pulseCtrl,
+        builder: (context, child) {
+          final pulseT = _pulseCtrl.isAnimating ? Curves.easeOut.transform(_pulseCtrl.value) : 0.0;
+          final ringSpread = _pulseCtrl.isAnimating ? 18.0 * pulseT : 0.0;
+          final ringAlpha = _pulseCtrl.isAnimating ? (1.0 - pulseT) * 0.55 : 0.0;
+
+          return Transform.translate(
+            offset: Offset(0, _pressed && widget.enabled ? 2 : -2),
+            child: Opacity(
+              opacity: widget.enabled ? 1 : 0.65,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 160),
+                width: double.infinity,
+                height: 58,
+                decoration: BoxDecoration(
+                  color: bg,
+                  borderRadius: BorderRadius.circular(18),
+                  border: border,
+                  boxShadow: [
+                    BoxShadow(
+                      color: lip,
+                      offset: Offset(0, _pressed && widget.enabled ? 1 : 5),
+                      blurRadius: 0,
+                    ),
+                    if (_pulseCtrl.isAnimating)
+                      BoxShadow(
+                        color: palette.accent.withValues(alpha: ringAlpha),
+                        blurRadius: 0,
+                        spreadRadius: ringSpread,
+                      ),
+                  ],
+                ),
+                alignment: Alignment.center,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      widget.label,
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        color: fg,
+                        height: 1.15,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}

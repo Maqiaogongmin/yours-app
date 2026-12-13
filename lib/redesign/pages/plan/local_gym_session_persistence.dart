@@ -15,22 +15,11 @@ mixin _LocalGymSessionPersistence on ChangeNotifier, _LocalGymSessionState {
     _saving = true;
     notifyListeners();
 
-    // Delete only the matching action block + set, so repeated occurrences of
-    // the same exercise remain independent.
     final existingSnapshotIndex = _currentSetSnapshotIndex;
-    if (existingSnapshotIndex == -1) {
-      await _repository.deleteSetLogs(
-        sessionId: sessionId,
-        exerciseName: currentExercise,
-        actionIndex: _exerciseIndex,
-        setIndex: _setIndex,
-      );
-    } else {
-      await _repository.deleteWorkoutLog(_history[existingSnapshotIndex].logId);
-    }
-    // Also purge matching snapshots from in-memory history.
-    _history.removeWhere(
-      (s) => s.exerciseIndex == _exerciseIndex && s.setIndex == _setIndex,
+    final isUpdate = existingSnapshotIndex != -1;
+    await _deleteExistingSetLog(
+      sessionId: sessionId,
+      existingSnapshotIndex: existingSnapshotIndex,
     );
 
     final logId = await _repository.addLog(
@@ -66,21 +55,11 @@ mixin _LocalGymSessionPersistence on ChangeNotifier, _LocalGymSessionState {
         durationSeconds: null,
       ),
     );
-    await _clearCurrentInputDraft();
-    _saving = false;
-    final isLastSet = _setIndex >= currentTargetSets;
-    final isLastExercise = _exerciseIndex >= _actions.length - 1;
-    if (isLastSet && isLastExercise) {
-      _finishWorkoutState();
-      return;
-    }
-
-    final safeRest = restSeconds?.clamp(0, 3600);
-    if (safeRest == null || safeRest == 0) {
-      advanceAfterRest();
-    } else {
-      _startRest(safeRest);
-    }
+    await _finalizeSavedSet(
+      isUpdate: isUpdate,
+      logId: logId,
+      restSeconds: restSeconds,
+    );
   }
 
   Future<void> completeFreeRecord({
@@ -104,18 +83,10 @@ mixin _LocalGymSessionPersistence on ChangeNotifier, _LocalGymSessionState {
     final safeRestSeconds = restSeconds?.clamp(0, 3600);
 
     final existingSnapshotIndex = _currentSetSnapshotIndex;
-    if (existingSnapshotIndex == -1) {
-      await _repository.deleteSetLogs(
-        sessionId: sessionId,
-        exerciseName: currentExercise,
-        actionIndex: _exerciseIndex,
-        setIndex: _setIndex,
-      );
-    } else {
-      await _repository.deleteWorkoutLog(_history[existingSnapshotIndex].logId);
-    }
-    _history.removeWhere(
-      (s) => s.exerciseIndex == _exerciseIndex && s.setIndex == _setIndex,
+    final isUpdate = existingSnapshotIndex != -1;
+    await _deleteExistingSetLog(
+      sessionId: sessionId,
+      existingSnapshotIndex: existingSnapshotIndex,
     );
 
     final logId = await _repository.addLog(
@@ -151,19 +122,80 @@ mixin _LocalGymSessionPersistence on ChangeNotifier, _LocalGymSessionState {
         durationSeconds: safeDurationSeconds,
       ),
     );
+    await _finalizeSavedSet(
+      isUpdate: isUpdate,
+      logId: logId,
+      restSeconds: safeRestSeconds,
+    );
+  }
+
+  Future<void> _deleteExistingSetLog({
+    required int sessionId,
+    required int existingSnapshotIndex,
+  }) async {
+    // Delete only the matching action block + set, so repeated occurrences of
+    // the same exercise remain independent.
+    if (existingSnapshotIndex == -1) {
+      await _repository.deleteSetLogs(
+        sessionId: sessionId,
+        exerciseName: currentExercise,
+        actionIndex: _exerciseIndex,
+        setIndex: _setIndex,
+      );
+    } else {
+      await _repository.deleteWorkoutLog(_history[existingSnapshotIndex].logId);
+    }
+    _history.removeWhere(
+      (s) => s.exerciseIndex == _exerciseIndex && s.setIndex == _setIndex,
+    );
+  }
+
+  Future<void> _finalizeSavedSet({
+    required bool isUpdate,
+    required int logId,
+    required int? restSeconds,
+  }) async {
     await _clearCurrentInputDraft();
-    _saving = false;
-    final isLastSet = _setIndex >= currentTargetSets;
-    final isLastExercise = _exerciseIndex >= _actions.length - 1;
-    if (isLastSet && isLastExercise) {
+    if (isUpdate) {
+      _saving = false;
+      notifyListeners();
+      return;
+    }
+
+    final savedFlat = flatIndex;
+    await _commitRestIfAny(skipped: false);
+    final next = nextPendingAfter(savedFlat);
+    if (next == null) {
+      _saving = false;
       _finishWorkoutState();
       return;
     }
 
-    if (safeRestSeconds == null || safeRestSeconds == 0) {
-      advanceAfterRest();
+    _expectedFlat = next;
+    _lastCompletedEventId += 1;
+    _lastCompletedFlat = savedFlat;
+    _lastCompletedAdvanceToFlat = next;
+
+    final sets = (this as _LocalGymSessionDeck).flatSets;
+    final nextRef = sets[next];
+    final exerciseChanged = nextRef.exerciseIndex != _exerciseIndex;
+    _exerciseIndex = nextRef.exerciseIndex;
+    _setIndex = nextRef.setIndex;
+    if (exerciseChanged) {
+      _markActionStartedIfNeeded(_exerciseIndex);
+    }
+
+    _saving = false;
+    final safeRest = restSeconds?.clamp(0, 3600);
+    if (safeRest == null || safeRest == 0) {
+      notifyListeners();
     } else {
-      _startRest(safeRestSeconds);
+      _startRest(
+        safeRest,
+        targetFlat: next,
+        fromLogId: logId,
+        savedRestSeconds: restSeconds,
+      );
     }
   }
 }

@@ -108,6 +108,7 @@ mixin _LocalGymSessionDrafts on ChangeNotifier, _LocalGymSessionState {
     _plan = plan.deepCopy();
     _day = selectedDay?.copyWith();
     _actions = (_day?.actions ?? []).map((action) => action.copyWith()).toList();
+    _invalidateFlat();
     _history.clear();
     _setNoteDrafts.clear();
     _setNoteEdited.clear();
@@ -119,6 +120,10 @@ mixin _LocalGymSessionDrafts on ChangeNotifier, _LocalGymSessionState {
     _sessionId = null;
     _exerciseIndex = 0;
     _setIndex = 1;
+    _expectedFlat = _actions.isEmpty ? null : 0;
+    _lastCompletedEventId = 0;
+    _lastCompletedFlat = null;
+    _lastCompletedAdvanceToFlat = null;
     _elapsedOffset = Duration.zero;
     _actionStartedAt = DateTime.now();
     _actionStartedAtByIndex.clear();
@@ -155,6 +160,7 @@ mixin _LocalGymSessionDrafts on ChangeNotifier, _LocalGymSessionState {
     if (session.actions.isNotEmpty) {
       _actions = session.actions.map((action) => action.copyWith()).toList();
     }
+    _invalidateFlat();
     _elapsedOffset = DateTime.now().difference(session.startedAt);
     if (_elapsedOffset.isNegative) {
       _elapsedOffset = Duration.zero;
@@ -212,6 +218,7 @@ mixin _LocalGymSessionDrafts on ChangeNotifier, _LocalGymSessionState {
     if (_history.isEmpty) {
       _exerciseIndex = 0;
       _setIndex = 1;
+      _expectedFlat = _actions.isEmpty ? null : 0;
       _markActionStartedIfNeeded(_exerciseIndex);
       return;
     }
@@ -219,7 +226,17 @@ mixin _LocalGymSessionDrafts on ChangeNotifier, _LocalGymSessionState {
     final last = _history.last;
     _exerciseIndex = last.exerciseIndex;
     _setIndex = last.setIndex;
-    _moveToNextSet();
+    final sets = (this as _LocalGymSessionDeck).flatSets;
+    final next = nextPendingAfter(flatIndex);
+    if (next != null && next >= 0 && next < sets.length) {
+      final ref = sets[next];
+      _exerciseIndex = ref.exerciseIndex;
+      _setIndex = ref.setIndex;
+      _expectedFlat = next;
+    } else {
+      _moveToNextSet();
+      _expectedFlat = flatIndex;
+    }
     _markActionStartedIfNeeded(_exerciseIndex);
   }
 }

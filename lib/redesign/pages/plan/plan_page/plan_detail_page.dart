@@ -177,23 +177,11 @@ class _PlanDetailPageState extends State<PlanDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.yoursPalette;
-    return Scaffold(
-      backgroundColor: palette.bg,
-      appBar: AppBar(
-        backgroundColor: palette.accent,
-        foregroundColor: Colors.white,
-        title: Text(
-          context.l10n.planDaySelection,
-          style: context
-              .yoursText(YoursTextRole.body)
-              .copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-        ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(kGutter, 16, kGutter, 28),
+    return YoursPageScaffold(
+      title: context.l10n.planDaySelection,
+      padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 28),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _summaryCard(),
           const SizedBox(height: 14),
@@ -343,7 +331,9 @@ class _PlanDetailPageState extends State<PlanDetailPage> {
               height: 44,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: hasActions ? palette.accent : palette.border,
+                color: hasActions
+                    ? palette.accentSoft
+                    : palette.border.withValues(alpha: 0.45),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Text(
@@ -351,7 +341,7 @@ class _PlanDetailPageState extends State<PlanDetailPage> {
                 style: context
                     .yoursText(YoursTextRole.body)
                     .copyWith(
-                      color: hasActions ? Colors.white : palette.muted,
+                      color: hasActions ? palette.accent : palette.muted,
                       fontWeight: FontWeight.w800,
                     ),
               ),
@@ -410,9 +400,9 @@ class _PlanDetailPageState extends State<PlanDetailPage> {
               )
             else
               Icon(
-                Icons.lock_outline_rounded,
+                Icons.add_circle_outline_rounded,
                 color: palette.muted,
-                size: 28,
+                size: 26,
               ),
           ],
         ),

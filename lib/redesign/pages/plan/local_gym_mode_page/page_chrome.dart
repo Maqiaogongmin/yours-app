@@ -7,7 +7,14 @@ String _formatLocalGymDuration(Duration duration) {
   return hours > 0 ? '$hours:$minutes:$seconds' : '$minutes:$seconds';
 }
 
-PreferredSizeWidget _localGymAppBar(
+String _formatRestMinutesSeconds(int totalSeconds) {
+  final safe = totalSeconds < 0 ? 0 : totalSeconds;
+  final minutes = safe ~/ 60;
+  final seconds = (safe % 60).toString().padLeft(2, '0');
+  return '$minutes:$seconds';
+}
+
+PreferredSizeWidget _localGymFallbackAppBar(
   BuildContext context,
   String title, {
   required LocalGymSessionController session,
@@ -21,7 +28,6 @@ PreferredSizeWidget _localGymAppBar(
     surfaceTintColor: Colors.transparent,
     shadowColor: Colors.transparent,
     shape: Border(bottom: BorderSide(color: palette.border)),
-    foregroundColor: Colors.white,
     leading: IconButton(
       icon: Icon(Icons.arrow_back_ios_new_rounded, color: palette.fg),
       onPressed: onBack,
@@ -41,4 +47,93 @@ PreferredSizeWidget _localGymAppBar(
         ),
     ],
   );
+}
+
+class _LocalGymTopBar extends StatelessWidget {
+  const _LocalGymTopBar({
+    required this.session,
+    required this.title,
+    required this.activeIndex,
+    required this.onBack,
+    required this.onTapRestPill,
+    required this.onEnd,
+  });
+
+  final LocalGymSessionController session;
+  final String title;
+  final int activeIndex;
+  final VoidCallback onBack;
+  final VoidCallback onTapRestPill;
+  final VoidCallback onEnd;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.yoursPalette;
+    return SizedBox(
+      height: 48,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        child: Row(
+          children: [
+            IconButton(
+              key: const ValueKey('gym-back-button'),
+              icon: Icon(Icons.arrow_back_ios_new_rounded, color: palette.fg, size: 20),
+              onPressed: onBack,
+            ),
+            Expanded(
+              child: Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context
+                    .yoursText(YoursTextRole.cardTitle)
+                    .copyWith(fontSize: 17, color: palette.fg),
+              ),
+            ),
+            ValueListenableBuilder<int>(
+              valueListenable: session.clockTick,
+              builder: (context, _, _) {
+                final showRestPill =
+                    !session.isFinished &&
+                    session.isResting &&
+                    !session.isRestOvertime &&
+                    session.restTargetFlat != activeIndex;
+                return Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (showRestPill) ...[
+                      YoursGlassRestPill(
+                        key: const ValueKey('gym-top-rest-pill'),
+                        text: _formatRestMinutesSeconds(session.restRemainingSeconds),
+                        onTap: onTapRestPill,
+                      ),
+                      const SizedBox(width: 8),
+                    ],
+                    Text(
+                      _formatLocalGymDuration(session.elapsed),
+                      key: const ValueKey('gym-elapsed-clock'),
+                      textScaler: TextScaler.noScaling,
+                      style: context.yoursText(YoursTextRole.time).copyWith(
+                        fontSize: 15,
+                        color: palette.muted,
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+            if (!session.isFinished)
+              IconButton(
+                key: const ValueKey('gym-end-button'),
+                tooltip: context.l10n.workoutEnd,
+                icon: Icon(Icons.close_rounded, color: palette.fg, size: 24),
+                onPressed: session.isSaving ? null : onEnd,
+              )
+            else
+              const SizedBox(width: 10),
+          ],
+        ),
+      ),
+    );
+  }
 }

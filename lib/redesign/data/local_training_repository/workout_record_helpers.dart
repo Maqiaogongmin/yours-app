@@ -122,3 +122,5 @@ List<LocalWorkoutLogEditModel> _toWorkoutLogEditModelsWithDisplayIndexes(
     return _toWorkoutLogEditModel(log, displaySetIndex: displaySetIndex);
   }).toList();
 }
+
+num _logVolume(LocalWorkoutLog log) => log.weight * log.reps;

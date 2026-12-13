@@ -4,13 +4,11 @@ class _LocalGymInput extends StatelessWidget {
   const _LocalGymInput({
     required this.label,
     required this.controller,
-    this.decimal = false,
     this.onChanged,
   });
 
   final String label;
   final TextEditingController controller;
-  final bool decimal;
   final ValueChanged<String>? onChanged;
 
   @override
@@ -18,7 +16,7 @@ class _LocalGymInput extends StatelessWidget {
     final palette = context.yoursPalette;
     return TextField(
       controller: controller,
-      keyboardType: TextInputType.numberWithOptions(decimal: decimal),
+      keyboardType: TextInputType.number,
       onChanged: onChanged,
       cursorColor: palette.accent,
       style: context.yoursText(YoursTextRole.body).copyWith(color: palette.fg),

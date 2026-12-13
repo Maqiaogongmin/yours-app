@@ -106,17 +106,17 @@ void main() {
     expect(unknownError, '不明なエラー');
   });
 
-  testWidgets('settings exposes appearance, language, and about entries', (tester) async {
+  testWidgets('settings exposes appearance and language entries', (tester) async {
     await tester.pumpWidget(
       _localizedApp(
         locale: const Locale('zh'),
-        home: SettingsPage(onAbout: () {}),
+        home: const SettingsPage(),
       ),
     );
 
     expect(find.text('外观'), findsOneWidget);
     expect(find.text('语言'), findsOneWidget);
-    expect(find.text('关于有思（Yours）'), findsOneWidget);
+    expect(find.byKey(const ValueKey('settings-appearance-control')), findsOneWidget);
 
     await tester.tap(find.text('语言'));
     await tester.pumpAndSettle();
@@ -126,7 +126,7 @@ void main() {
     expect(find.text('日本語'), findsOneWidget);
   });
 
-  testWidgets('appearance page changes the persisted theme controller', (tester) async {
+  testWidgets('appearance control changes the persisted theme controller', (tester) async {
     final values = <String, String>{};
     final controller = YoursThemeModeController(
       readMode: () async => values[yoursThemeModePreferenceKey],
@@ -137,16 +137,13 @@ void main() {
       _localizedApp(
         locale: const Locale('zh'),
         home: SettingsPage(
-          onAbout: () {},
           themeController: controller,
         ),
       ),
     );
 
-    await tester.tap(find.text('外观'));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('深色'));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(controller.mode, ThemeMode.dark);
     expect(values[yoursThemeModePreferenceKey], 'dark');

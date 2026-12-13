@@ -188,6 +188,7 @@ void main() {
     expect(log.actionIndex, -1);
     expect(session.actionsSnapshotJson, '[]');
     expect(session.actionsCustomized, isFalse);
+    expect(session.mood, isEmpty);
 
     final exerciseFile = File('${dir.path}/custom.sqlite');
     final oldExercises = sqlite.sqlite3.open(exerciseFile.path);
@@ -234,5 +235,177 @@ void main() {
     addTearDown(exerciseDb.close);
     final exercise = (await exerciseDb.select(exerciseDb.customExercises).get()).single;
     expect(exercise.syncId, isNotEmpty);
+  });
+
+  test('v10 database upgrades to v11 preserving sessions with empty mood', () async {
+    final dir = await Directory.systemTemp.createTemp('yours-v10-v11-');
+    addTearDown(() {
+      if (dir.existsSync()) {
+        dir.deleteSync(recursive: true);
+      }
+    });
+    final file = File('${dir.path}/training.sqlite');
+    final v10 = sqlite.sqlite3.open(file.path);
+    final timestamp = DateTime(2026, 12, 10, 8).millisecondsSinceEpoch;
+    try {
+      v10
+        ..execute('PRAGMA user_version = 10')
+        ..execute('''
+          CREATE TABLE local_routines (
+            id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+            sync_id TEXT NOT NULL DEFAULT '',
+            remote_id INTEGER NULL,
+            name TEXT NOT NULL,
+            total_weeks INTEGER NOT NULL DEFAULT 4,
+            days_per_week INTEGER NOT NULL DEFAULT 4,
+            archived INTEGER NOT NULL DEFAULT 0,
+            completed_weeks_json TEXT NOT NULL DEFAULT '[]',
+            sync_status TEXT NOT NULL DEFAULT 'pending',
+            deleted INTEGER NOT NULL DEFAULT 0,
+            created_at INTEGER NOT NULL,
+            updated_at INTEGER NOT NULL
+          )
+        ''')
+        ..execute('''
+          CREATE TABLE local_training_days (
+            id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+            sync_id TEXT NOT NULL DEFAULT '',
+            remote_id INTEGER NULL,
+            routine_id INTEGER NOT NULL,
+            week INTEGER NOT NULL,
+            day INTEGER NOT NULL,
+            name TEXT NOT NULL,
+            actions_json TEXT NOT NULL DEFAULT '[]',
+            sync_status TEXT NOT NULL DEFAULT 'pending',
+            updated_at INTEGER NOT NULL
+          )
+        ''')
+        ..execute('''
+          CREATE TABLE local_slots (
+            id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+            sync_id TEXT NOT NULL DEFAULT '',
+            remote_id INTEGER NULL,
+            day_id INTEGER NOT NULL,
+            "order" INTEGER NOT NULL,
+            sync_status TEXT NOT NULL DEFAULT 'pending'
+          )
+        ''')
+        ..execute('''
+          CREATE TABLE local_slot_entries (
+            id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+            sync_id TEXT NOT NULL DEFAULT '',
+            remote_id INTEGER NULL,
+            slot_id INTEGER NOT NULL,
+            exercise_name TEXT NOT NULL,
+            exercise_id INTEGER NULL,
+            target_sets INTEGER NOT NULL DEFAULT 3,
+            target_reps INTEGER NULL,
+            target_weight REAL NULL,
+            record_mode TEXT NOT NULL DEFAULT 'standard',
+            sync_status TEXT NOT NULL DEFAULT 'pending'
+          )
+        ''')
+        ..execute('''
+          CREATE TABLE local_workout_sessions (
+            id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+            sync_id TEXT NOT NULL DEFAULT '',
+            remote_id INTEGER NULL,
+            routine_id INTEGER NOT NULL,
+            day_id INTEGER NULL,
+            routine_name_snapshot TEXT NOT NULL DEFAULT '',
+            routine_sync_id_snapshot TEXT NOT NULL DEFAULT '',
+            day_name_snapshot TEXT NOT NULL DEFAULT '',
+            day_week_snapshot INTEGER NULL,
+            day_index_snapshot INTEGER NULL,
+            day_sync_id_snapshot TEXT NOT NULL DEFAULT '',
+            actions_snapshot_json TEXT NOT NULL DEFAULT '[]',
+            actions_customized INTEGER NOT NULL DEFAULT 0,
+            started_at INTEGER NOT NULL,
+            ended_at INTEGER NULL,
+            note TEXT NOT NULL DEFAULT '',
+            sync_status TEXT NOT NULL DEFAULT 'pending',
+            updated_at INTEGER NOT NULL
+          )
+        ''')
+        ..execute('''
+          CREATE TABLE local_workout_logs (
+            id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+            sync_id TEXT NOT NULL DEFAULT '',
+            remote_id INTEGER NULL,
+            session_id INTEGER NOT NULL,
+            routine_id INTEGER NOT NULL,
+            day_id INTEGER NULL,
+            exercise_name TEXT NOT NULL,
+            action_index INTEGER NOT NULL DEFAULT -1,
+            set_index INTEGER NOT NULL,
+            weight REAL NOT NULL DEFAULT 0,
+            reps INTEGER NOT NULL DEFAULT 0,
+            rir REAL NULL,
+            duration_seconds INTEGER NOT NULL DEFAULT 0,
+            actual_weight REAL NULL,
+            actual_reps INTEGER NULL,
+            actual_duration_seconds INTEGER NULL,
+            rest_seconds INTEGER NULL,
+            has_actual_values INTEGER NOT NULL DEFAULT 0,
+            record_mode TEXT NOT NULL DEFAULT 'standard',
+            note TEXT NOT NULL DEFAULT '',
+            note_edited INTEGER NOT NULL DEFAULT 0,
+            sync_status TEXT NOT NULL DEFAULT 'pending',
+            created_at INTEGER NOT NULL
+          )
+        ''')
+        ..execute('''
+          CREATE TABLE local_workout_set_drafts (
+            id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+            session_id INTEGER NOT NULL,
+            action_index INTEGER NOT NULL,
+            set_index INTEGER NOT NULL,
+            weight_text TEXT NOT NULL DEFAULT '',
+            reps_text TEXT NOT NULL DEFAULT '',
+            duration_text TEXT NOT NULL DEFAULT '',
+            rest_text TEXT NOT NULL DEFAULT '',
+            note_text TEXT NOT NULL DEFAULT '',
+            note_edited INTEGER NOT NULL DEFAULT 0,
+            updated_at INTEGER NOT NULL
+          )
+        ''')
+        ..execute('''
+          CREATE TABLE local_sync_queue (
+            id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+            event_id TEXT NOT NULL DEFAULT '',
+            device_id TEXT NOT NULL DEFAULT '',
+            entity_type TEXT NOT NULL,
+            entity_id INTEGER NOT NULL,
+            entity_sync_id TEXT NOT NULL DEFAULT '',
+            action TEXT NOT NULL,
+            payload TEXT NOT NULL DEFAULT '{}',
+            status TEXT NOT NULL DEFAULT 'pending',
+            server_seq INTEGER NULL,
+            attempts INTEGER NOT NULL DEFAULT 0,
+            created_at INTEGER NOT NULL,
+            updated_at INTEGER NOT NULL
+          )
+        ''')
+        ..execute('''
+          INSERT INTO local_routines
+            (id, sync_id, name, total_weeks, days_per_week, sync_status, deleted, created_at, updated_at)
+          VALUES (1, 'r-v10', 'V10计划', 1, 1, 'pending', 0, $timestamp, $timestamp)
+        ''')
+        ..execute('''
+          INSERT INTO local_workout_sessions
+            (id, sync_id, routine_id, day_name_snapshot, started_at, note, sync_status, updated_at)
+          VALUES (1, 's-v10', 1, '推日 A', $timestamp, '老版本训练备注', 'synced', $timestamp)
+        ''');
+    } finally {
+      v10.dispose();
+    }
+
+    final upgraded = LocalTrainingDatabase.inMemory(NativeDatabase(file));
+    addTearDown(upgraded.close);
+    final session = (await upgraded.select(upgraded.localWorkoutSessions).get()).single;
+    expect(session.syncId, 's-v10');
+    expect(session.dayNameSnapshot, '推日 A');
+    expect(session.note, '老版本训练备注');
+    expect(session.mood, isEmpty);
   });
 }

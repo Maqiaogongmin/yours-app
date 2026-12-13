@@ -43,7 +43,7 @@ extension YoursDesignTokenContext on BuildContext {
       YoursSurfaceRole.elevated => palette.elevated,
       YoursSurfaceRole.danger => palette.danger.withValues(alpha: 0.08),
       YoursSurfaceRole.controlOverlay =>
-        palette.brightness == Brightness.light ? const Color(0xFFF1E8DD) : palette.surface,
+        palette.brightness == Brightness.light ? const Color(0xFFEFEFF1) : palette.surface,
     };
   }
 
@@ -51,7 +51,7 @@ extension YoursDesignTokenContext on BuildContext {
     final palette = yoursPalette;
     return switch (role) {
       YoursSurfaceRole.controlOverlay =>
-        palette.brightness == Brightness.light ? const Color(0xFF3D342D) : palette.fg,
+        palette.brightness == Brightness.light ? const Color(0xFF3A3A40) : palette.fg,
       _ => palette.fg,
     };
   }
@@ -60,7 +60,7 @@ extension YoursDesignTokenContext on BuildContext {
     final palette = yoursPalette;
     return switch (role) {
       YoursSurfaceRole.controlOverlay =>
-        palette.brightness == Brightness.light ? const Color(0xFF84786D) : palette.muted,
+        palette.brightness == Brightness.light ? const Color(0xFF7A7A80) : palette.muted,
       _ => palette.muted,
     };
   }
@@ -69,16 +69,9 @@ extension YoursDesignTokenContext on BuildContext {
     final palette = yoursPalette;
     return switch (role) {
       YoursSurfaceRole.controlOverlay =>
-        palette.brightness == Brightness.light ? const Color(0xFFE1D4C6) : palette.border,
+        palette.brightness == Brightness.light ? const Color(0xFFE1E1E5) : palette.border,
       _ => palette.border,
     };
-  }
-
-  Color get yoursSharePreviewMatte {
-    final palette = yoursPalette;
-    return palette.brightness == Brightness.light
-        ? const Color(0xFFEDE4D8)
-        : const Color(0xFF101015);
   }
 
   double yoursBrandMarkRadius(double size) => size * 0.2237;
@@ -172,13 +165,36 @@ extension YoursDesignTokenContext on BuildContext {
 
   BorderSide get yoursHairline => BorderSide(color: yoursPalette.border);
 
-  List<BoxShadow> get yoursCardShadow => [
+  Color get yoursHairlineColor => yoursPalette.border.withValues(alpha: 0.7);
+
+  TextStyle yoursMono({
+    double fontSize = 11,
+    FontWeight fontWeight = FontWeight.w500,
+    double? height,
+    double? letterSpacing,
+    Color? color,
+    YoursTone? tone,
+  }) {
+    final resolvedColor = color ?? (tone != null ? yoursTone(tone) : yoursPalette.fg);
+    return TextStyle(
+      fontFamily: 'JetBrainsMono',
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      height: height,
+      letterSpacing: letterSpacing,
+      color: resolvedColor,
+    );
+  }
+
+  List<BoxShadow> get yoursSheetShadow => [
     BoxShadow(
-      color: Colors.black.withValues(
-        alpha: yoursPalette.brightness == Brightness.light ? 0.045 : 0.0,
-      ),
-      offset: const Offset(0, 2),
-      blurRadius: 10,
+      color: Colors.black.withValues(alpha: 0.22),
+      blurRadius: 36,
+      offset: const Offset(0, 12),
     ),
   ];
+
+  double get shellBottomInset => MediaQuery.paddingOf(this).bottom;
+
+  List<BoxShadow> get yoursCardShadow => const <BoxShadow>[];
 }

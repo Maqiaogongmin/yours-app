@@ -448,6 +448,60 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeIncompleteWorkoutMarker => '未完了のトレーニングプラン';
 
   @override
+  String get moodGreat => '最高';
+
+  @override
+  String get moodGood => 'ちょうどいい';
+
+  @override
+  String get moodMeh => 'まあまあ';
+
+  @override
+  String get moodTired => '疲れた';
+
+  @override
+  String get moodSore => '不調';
+
+  @override
+  String get homeToday => '今日';
+
+  @override
+  String get homeRest => '休息';
+
+  @override
+  String get homeInProgress => 'トレーニング中';
+
+  @override
+  String get homeMetricSetsUnit => 'セット';
+
+  @override
+  String get homeMetricItemsUnit => '件';
+
+  @override
+  String get homeMetricMinutesUnit => '分';
+
+  @override
+  String homeDateMonthWeekday(int month, String weekday) {
+    return '$month月 ($weekday)';
+  }
+
+  @override
+  String homeDateMonthDayWeekday(int month, int day, String weekday) {
+    return '$month月$day日 ($weekday)';
+  }
+
+  @override
+  String homeMoodSemantics(String mood) {
+    return '調子：$mood';
+  }
+
+  @override
+  String get homeTrainedSemantics => '記録あり';
+
+  @override
+  String get homeSelectedSemantics => '選択中';
+
+  @override
   String get homeRecordUpdated => 'トレーニング記録を更新しました';
 
   @override
@@ -549,30 +603,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get sharePosterBackground => '背景';
-
-  @override
-  String get sharePosterComponents => 'コンポーネント';
-
-  @override
-  String get sharePosterUsePhoto => '写真を使う';
-
-  @override
-  String get sharePosterPhotoSelected => '写真背景';
-
-  @override
-  String get sharePosterPresetDeepPurple => 'ディープパープル';
-
-  @override
-  String get sharePosterPresetWarmPaper => 'ウォームペーパー';
-
-  @override
-  String get sharePosterPresetEmber => 'Ember';
-
-  @override
-  String get sharePosterPresetForest => 'Forest';
-
-  @override
   String get sharePosterWorkoutName => 'トレーニング名';
 
   @override
@@ -597,6 +627,87 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sharePosterBrand => 'Yours 表示';
 
   @override
+  String get sharePosterBrandPill => 'Yours';
+
+  @override
+  String get sharePosterExercisesUnit => '種目';
+
+  @override
+  String get sharePosterPickPhoto => '写真を選択';
+
+  @override
+  String get sharePosterChangePhoto => '変更';
+
+  @override
+  String get sharePosterSaveShort => '保存';
+
+  @override
+  String sharePosterDateLabel(int year, int month, int day, String weekday) {
+    return '$year年$month月$day日 ($weekday)';
+  }
+
+  @override
+  String get sharePosterMoveTopLeft => '左上に移動';
+
+  @override
+  String get sharePosterMoveTopRight => '右上に移動';
+
+  @override
+  String get sharePosterMoveBottomLeft => '左下に移動';
+
+  @override
+  String get sharePosterMoveBottomRight => '右下に移動';
+
+  @override
+  String get sharePosterMoodHero => '気分';
+
+  @override
+  String get sharePosterStats => 'データ';
+
+  @override
+  String get sharePosterFreeRecord => 'フリー';
+
+  @override
+  String get sharePosterBackSemantics => '共有ポスターを閉じる';
+
+  @override
+  String get sharePosterSaveSemantics => '写真に保存';
+
+  @override
+  String get sharePosterSavedSemantics => '写真に保存済み';
+
+  @override
+  String get sharePosterSaveNeedPhoto => '先に写真を選択してください';
+
+  @override
+  String sharePosterPosterIndex(String label, int index, int total) {
+    return '$labelポスター（$index/$total）';
+  }
+
+  @override
+  String get sharePosterKindDate => 'カレンダー';
+
+  @override
+  String get sharePosterKindMood => '気分';
+
+  @override
+  String get sharePosterKindPhoto => '写真';
+
+  @override
+  String get sharePosterHideElement => '要素を非表示';
+
+  @override
+  String sharePosterRestoreElement(String label) {
+    return '$labelを戻す';
+  }
+
+  @override
+  String get sharePosterPrevPoster => '前のポスター';
+
+  @override
+  String get sharePosterNextPoster => '次のポスター';
+
+  @override
   String get exerciseLibrary => 'エクササイズ';
 
   @override
@@ -604,6 +715,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dataManagement => 'データ管理';
+
+  @override
+  String get dataManagementDescription => 'バックアップ・Vault・サーバー同期';
 
   @override
   String get profileProcessingData => 'データを処理中...';
@@ -660,9 +774,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get profileProcessing => '処理...';
-
-  @override
   String get profileCreateExport => '作成してエクスポート';
 
   @override
@@ -681,12 +792,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get profileCopyDiagnostics => '診断情報をコピー';
 
   @override
-  String get profileLocalDataSafety => 'ローカルデータの安全性';
-
-  @override
-  String get profileProcessingDataShort => 'データの処理';
-
-  @override
   String get profileExportingVault => 'Vault をエクスポート中';
 
   @override
@@ -694,9 +799,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get profileAvailable => '利用可能';
-
-  @override
-  String get profileManualExport => '手動エクスポート';
 
   @override
   String get profileFile => 'ファイル';
@@ -755,9 +857,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get profileICloudUnknown => 'iCloudドライブのステータスが不明です。';
-
-  @override
-  String get profileLocalFirstRecord => 'ローカルファーストのトレーニング記録';
 
   @override
   String get profileToggleDark => 'ダークモードに切り替える';
@@ -843,10 +942,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get exerciseName => '名前';
 
   @override
-  String get exerciseCategoryOne => 'カテゴリー1';
+  String get exerciseCategoryOne => '対象部位';
 
   @override
-  String get exerciseCategoryTwo => 'カテゴリー2';
+  String get exerciseCategoryTwo => '使用器具';
 
   @override
   String get exerciseDescription => '説明';
@@ -1153,13 +1252,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appearanceTitle => '外観';
 
   @override
-  String get appearanceDescription => 'テーマとディスプレイ';
-
-  @override
   String get themeTitle => 'テーマ';
-
-  @override
-  String get themeSystem => 'システム';
 
   @override
   String get themeLight => 'ライト';
@@ -1169,9 +1262,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get languageDescription => 'Yoursで使用する言語を選択';
-
-  @override
-  String get aboutDescription => 'Web サイト、バージョン、アップデート';
 
   @override
   String settingsCurrentValue(String value) {
@@ -1365,4 +1455,517 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get commonRetry => '再試行';
+
+  @override
+  String get workoutStatusDone => '完了';
+
+  @override
+  String get workoutStatusCurrent => '次のセット';
+
+  @override
+  String get workoutStatusUpcoming => 'あとで';
+
+  @override
+  String workoutActionProgress(int current, int total) {
+    return '種目 $current/$total';
+  }
+
+  @override
+  String workoutRestShort(String time) {
+    return '休憩 $time';
+  }
+
+  @override
+  String workoutRestPlanned(String time) {
+    return '休憩 · 予定 $time';
+  }
+
+  @override
+  String get workoutRestReadyHint => '休憩中・いつでも開始できます';
+
+  @override
+  String workoutRestOvertime(String time) {
+    return '再開 +$time';
+  }
+
+  @override
+  String get workoutRestSkipShort => 'スキップ';
+
+  @override
+  String get workoutLessRest15 => '休憩を15秒短縮';
+
+  @override
+  String get workoutMoreRest15 => '休憩を15秒延長';
+
+  @override
+  String get workoutRestSkipped => '休憩をスキップしました';
+
+  @override
+  String get workoutRestDoneToast => '休憩終了・次のセットへ';
+
+  @override
+  String workoutRestBubble(String time) {
+    return '休憩 $time';
+  }
+
+  @override
+  String get workoutRestBubbleOver => '再開';
+
+  @override
+  String workoutCompleteSetAction(int set) {
+    return '第$setセット完了';
+  }
+
+  @override
+  String workoutUpdateSetAction(int set) {
+    return '第$setセットを更新';
+  }
+
+  @override
+  String workoutSetUpdated(int set) {
+    return '第$setセットを更新しました';
+  }
+
+  @override
+  String get workoutSkipAheadAction => '前を飛ばして完了';
+
+  @override
+  String get workoutSkipAheadConfirm => 'もう一度タップして確定';
+
+  @override
+  String workoutSkipAheadWarning(String exercise, int set) {
+    return '$exercise 第$setセット未完了・戻る';
+  }
+
+  @override
+  String workoutBackToExpected(String exercise, int set) {
+    return '次の組へ戻る：$exercise 第$setセット';
+  }
+
+  @override
+  String workoutSetOfTotal(int total) {
+    return '/ $total セット';
+  }
+
+  @override
+  String workoutScrubberTip(String exercise, int set) {
+    return '$exercise · 第$setセット';
+  }
+
+  @override
+  String get workoutScrubberSemantic => 'セット進捗スライダー';
+
+  @override
+  String get workoutEditRest => '休憩時間を変更';
+
+  @override
+  String get workoutEditNote => 'メモを編集';
+
+  @override
+  String get workoutAddNote => 'メモを追加';
+
+  @override
+  String get workoutUnitReps => '回';
+
+  @override
+  String get profileCompanionPrefix => 'Yoursと記録した日数';
+
+  @override
+  String get profileDaysUnit => '日';
+
+  @override
+  String profileSinceDate(String date) {
+    return '$date から';
+  }
+
+  @override
+  String get profileVolumeTitle => 'トレーニング量';
+
+  @override
+  String get profileRangeDay => '日';
+
+  @override
+  String get profileRangeWeek => '週';
+
+  @override
+  String get profileRangeMonth => '月';
+
+  @override
+  String get profileRangeYear => '年';
+
+  @override
+  String get navMainTabsLabel => 'メインナビゲーション';
+
+  @override
+  String get profileVolumeRangeLabel => '期間';
+
+  @override
+  String get profileSkillsTitle => 'Yours スキル';
+
+  @override
+  String profileBackedUpAt(String time) {
+    return '$time バックアップ済';
+  }
+
+  @override
+  String get settingsAppearanceSystem => 'システム';
+
+  @override
+  String aboutVersionLine(String version) {
+    return 'v$version · オープンソース · ローカル優先';
+  }
+
+  @override
+  String get aboutOpenSourceLocal => 'オープンソース · ローカル優先';
+
+  @override
+  String get aboutWebsiteTitle => '公式サイト';
+
+  @override
+  String get aboutGithubTitle => 'GitHub';
+
+  @override
+  String get aboutUpdateChecking => '確認中';
+
+  @override
+  String get aboutUpdateLatest => '最新です';
+
+  @override
+  String aboutUpdateNewVersion(String version) {
+    return '新バージョン $version';
+  }
+
+  @override
+  String get aboutUpdateFailed => '確認に失敗';
+
+  @override
+  String get aboutLinkOpenFailed => '開けません';
+
+  @override
+  String get exerciseSearchOrCreateHint => '検索または作成';
+
+  @override
+  String exerciseCreateInline(String name) {
+    return '「$name」を作成';
+  }
+
+  @override
+  String get exerciseUncategorized => '未分類';
+
+  @override
+  String get exerciseHoldToDelete => '長押しで削除';
+
+  @override
+  String get exerciseDeleteDialogTitle => '種目を削除';
+
+  @override
+  String exerciseDeleteDialogMessage(String name) {
+    return '「$name」を削除しますか？';
+  }
+
+  @override
+  String get exerciseBodyPartHint => '部位';
+
+  @override
+  String get exerciseEquipmentHint => '器具';
+
+  @override
+  String get exerciseOptionalLabel => '任意';
+
+  @override
+  String get exerciseDescriptionPlaceholder => 'フォームの要点など簡単なメモ';
+
+  @override
+  String get exerciseNamePlaceholder => '種目名';
+
+  @override
+  String get exerciseAddCustomChip => 'その他';
+
+  @override
+  String get dataLastBackupLabel => '前回のバックアップ';
+
+  @override
+  String get dataNoBackupYet => 'バックアップはまだありません';
+
+  @override
+  String get dataBackupAndShare => 'バックアップして共有';
+
+  @override
+  String get dataCreateBackupOnly => 'バックアップを作成';
+
+  @override
+  String get dataSaveToICloud => 'iCloud に保存';
+
+  @override
+  String dataICloudAt(String time) {
+    return 'iCloud · $time';
+  }
+
+  @override
+  String get dataICloudSignedOut => 'iCloud 未サインイン';
+
+  @override
+  String get dataICloudUnavailable => 'iCloud 利用不可';
+
+  @override
+  String get dataBackupPlaintextNote => 'バックアップは暗号化されていません。公開しないでください。';
+
+  @override
+  String get dataBackupAndroidPlaintextNote =>
+      'バックアップは暗号化されていません。公開しないでください。Documents/Yours/backups に保存されます。';
+
+  @override
+  String get dataRestoreFromBackup => 'バックアップから復元';
+
+  @override
+  String dataVaultExportedAt(String time) {
+    return '$time エクスポート済';
+  }
+
+  @override
+  String get dataVaultNotExported => '未エクスポート';
+
+  @override
+  String get dataVaultExportBtn => 'エクスポート';
+
+  @override
+  String get dataVaultImportBtn => 'inbox を取り込む';
+
+  @override
+  String get dataServerUnconfigured => '未設定';
+
+  @override
+  String get dataServerPendingCount => '件の未同期';
+
+  @override
+  String get dataServerAllSynced => 'すべて同期済み';
+
+  @override
+  String get dataServerSyncNow => '今すぐ同期';
+
+  @override
+  String get dataServerSettingsTooltip => 'サーバー設定';
+
+  @override
+  String dataServerLatestSnapshot(String time) {
+    return '最新スナップショット $time';
+  }
+
+  @override
+  String get dataServerNoSnapshot => 'サーバーにまだスナップショットがありません';
+
+  @override
+  String get restoreSourceTitle => '復元元';
+
+  @override
+  String get restoreSourceFile => 'ファイル';
+
+  @override
+  String get restoreSourceFileSub => 'Yours バックアップを選択';
+
+  @override
+  String get restoreSourceICloud => 'iCloud Drive';
+
+  @override
+  String restoreSourceICloudRecent(String time) {
+    return '最新 $time';
+  }
+
+  @override
+  String get restoreSourceICloudPick => 'iCloud 内のバックアップを選択';
+
+  @override
+  String get restoreConfirmTitle => 'このバックアップを復元しますか？';
+
+  @override
+  String get restoreDefaultLabel => 'Yours バックアップ';
+
+  @override
+  String get restoreServerSnapshotLabel => 'サーバースナップショット';
+
+  @override
+  String get restoreConfirmWarn => 'この端末のデータが置き換わります。置き換え前に自動で現在のコピーを保存します。';
+
+  @override
+  String get restoreHoldAction => '長押しで復元';
+
+  @override
+  String get restoreInProgress => '復元中…';
+
+  @override
+  String get restoreDoneTitle => '復元しました';
+
+  @override
+  String restoreDoneSafety(String name) {
+    return '元のデータは「$name」として保存しました';
+  }
+
+  @override
+  String get restoreDoneOk => '完了';
+
+  @override
+  String get serverFieldUrl => 'アドレス';
+
+  @override
+  String get serverFieldApiKey => 'API キー';
+
+  @override
+  String get serverFieldOptional => '任意';
+
+  @override
+  String get serverFieldApiKeyHint => '空欄なら送信しません';
+
+  @override
+  String get serverTestBtn => '接続テスト';
+
+  @override
+  String serverTestAvailable(int count) {
+    return '利用可能 · $count 件';
+  }
+
+  @override
+  String get serverTestFailed => '接続できません';
+
+  @override
+  String get serverCopyDiagnostics => '診断をコピー';
+
+  @override
+  String get serverCopied => 'コピー済';
+
+  @override
+  String get serverClearBtn => 'クリア';
+
+  @override
+  String get serverShowKeyTooltip => 'キーを表示';
+
+  @override
+  String get serverHideKeyTooltip => 'キーを隠す';
+
+  @override
+  String get skillsTitle => 'Yours スキル';
+
+  @override
+  String get skillsLead => 'Yours は記録し、あなたの AI が考える。';
+
+  @override
+  String get skillsSec1Sub => 'できること';
+
+  @override
+  String get skillsSec2Sub => '使い方';
+
+  @override
+  String get skillsCap1Title => '計画を作成';
+
+  @override
+  String get skillsCap1Desc => '目標・時間・器具からそのまま取り込める計画を作成。';
+
+  @override
+  String get skillsCap2Title => '計画を調整';
+
+  @override
+  String get skillsCap2Desc => '既存の計画を変更しても、過去の記録はそのまま。';
+
+  @override
+  String get skillsCap3Title => '種目ライブラリ拡張';
+
+  @override
+  String get skillsCap3Desc => '計画で使われる未登録の種目もまとめて追加。';
+
+  @override
+  String get skillsCap4Title => '記録を分析';
+
+  @override
+  String get skillsCap4Desc => '書き出した記録を読み、筋トレと有酸素・ストレッチを分けて分析。';
+
+  @override
+  String get skillsCap5Title => '次の周期を設計';
+
+  @override
+  String get skillsCap5Desc => '実際にこなした記録をもとに今後数週間を設計。';
+
+  @override
+  String get skillsFineNote => 'inbox/ にファイルを置くだけで事前に自己チェックします。取り込むかどうかは Yours 内であなたが決められます。';
+
+  @override
+  String get skillsStep1Title => 'インストール';
+
+  @override
+  String get skillsStep1DescPrefix => 'YoursVault 内の ';
+
+  @override
+  String get skillsStep1DescSuffix => ' を AI ツールのスキルフォルダに配置します（初回のみ）。';
+
+  @override
+  String get skillsStep1Action => 'リンクをコピー';
+
+  @override
+  String get skillsStep1Status => 'リンクをコピー済';
+
+  @override
+  String get skillsStep2Title => '書き出し';
+
+  @override
+  String get skillsStep2Desc => 'トレーニングデータを Vault に書き出す。';
+
+  @override
+  String get skillsStep2Action => '書き出す';
+
+  @override
+  String skillsStep2Status(String when) {
+    return '$when 書き出し済';
+  }
+
+  @override
+  String get skillsStep3Title => 'AI に頼む';
+
+  @override
+  String get skillsStep3Desc => 'この一文を送り、後半は自由に書き換えられます。';
+
+  @override
+  String get skillsStep3Action => 'コピー';
+
+  @override
+  String get skillsStep3Status => 'コピー済';
+
+  @override
+  String get skillsStep4Title => '取り込み';
+
+  @override
+  String get skillsStep4Desc => 'AI が inbox/ にファイルを置いたら、ここで取り込みます。';
+
+  @override
+  String get skillsStep4Action => '取り込む';
+
+  @override
+  String get skillsPromptPrefix => '';
+
+  @override
+  String get skillsPromptMiddle => ' で私の Yours Vault を処理して。';
+
+  @override
+  String get skillsPromptEnd => '。';
+
+  @override
+  String get skillsPresetCycle => '周期設計';
+
+  @override
+  String get skillsPresetLib => '種目追加';
+
+  @override
+  String get skillsPresetBench => 'ベンチ分析';
+
+  @override
+  String get skillsPresetCycleText => '直近8週間の記録をもとに、週4日の次の4週間サイクルを組んで';
+
+  @override
+  String get skillsPresetLibText => 'ジムで使える種目をライブラリに追加して：スミスマシン、ケーブル、ダンベル30kgまで';
+
+  @override
+  String get skillsPresetBenchText => '過去3ヶ月のバーベルベンチプレスが停滞していないか見て、来月の調整案を出して';
+
+  @override
+  String get skillsJustNow => 'たった今';
+
+  @override
+  String get aboutBrandTitle => 'Yours';
 }

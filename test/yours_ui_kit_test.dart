@@ -453,8 +453,8 @@ void main() {
     await tester.pump();
     expect(selectedChip, '脚・下半身トレーニング');
 
-    await tester.tap(find.text('Archived plans'));
-    await tester.pump();
+    await tester.tap(find.bySemanticsLabel('Archived plans'));
+    await tester.pumpAndSettle();
     expect(selectedSegment, isTrue);
 
     await tester.tap(find.byIcon(Icons.close_rounded));
@@ -583,5 +583,58 @@ void main() {
     await tester.scrollUntilVisible(find.text('立即同步'), 120);
     await tester.tap(find.text('立即同步'));
     expect(actionTaps, 1);
+  });
+
+  testWidgets('YoursPageScaffold toggles chevron_left and close icons based on isModal', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: yoursLightTheme,
+        home: const YoursPageScaffold(
+          title: 'Push Page',
+          child: SizedBox.shrink(),
+        ),
+      ),
+    );
+    expect(find.byIcon(Icons.chevron_left_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.close_rounded), findsNothing);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: yoursLightTheme,
+        home: const YoursPageScaffold(
+          title: 'Modal Page',
+          isModal: true,
+          child: SizedBox.shrink(),
+        ),
+      ),
+    );
+    expect(find.byIcon(Icons.close_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.chevron_left_rounded), findsNothing);
+  });
+
+  testWidgets('YoursWorkoutNoteStrip keeps translucent dark glass alpha instead of 0.78 white', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: yoursDarkTheme,
+        home: const Scaffold(
+          body: YoursWorkoutNoteStrip(
+            noteText: '保持节奏',
+            emptyLabel: '备注',
+          ),
+        ),
+      ),
+    );
+    final container = tester.widget<Container>(
+      find.descendant(
+        of: find.byType(YoursWorkoutNoteStrip),
+        matching: find.byType(Container),
+      ),
+    );
+    final decoration = container.decoration as BoxDecoration;
+    expect(decoration.color!.a, lessThan(0.25));
   });
 }

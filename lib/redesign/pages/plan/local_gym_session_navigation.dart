@@ -17,6 +17,9 @@ mixin _LocalGymSessionNavigation on ChangeNotifier, _LocalGymSessionState {
       );
     }
     _actions = nextActions;
+    _invalidateFlat();
+    _setIndex = _setIndex.clamp(1, currentTargetSets);
+    _expectedFlat = nextPendingAfter(flatIndex - 1);
     final prefix = '$actionIndex:';
     _inputDrafts.removeWhere((key, _) => key.startsWith(prefix));
     _setNoteDrafts.removeWhere((key, _) => key.startsWith(prefix));
@@ -52,38 +55,61 @@ mixin _LocalGymSessionNavigation on ChangeNotifier, _LocalGymSessionState {
     notifyListeners();
   }
 
+  void adjustRest(int deltaSeconds) {
+    if (!isResting || _restStartedAt == null) {
+      return;
+    }
+    final minSeconds = restElapsed.inSeconds + 5;
+    final candidate = (_restPlannedSeconds + deltaSeconds).clamp(5, 3600);
+    _restPlannedSeconds = math.min(3600, math.max(minSeconds, candidate));
+    _restEndsAt = _restStartedAt!.add(Duration(seconds: _restPlannedSeconds));
+    notifyListeners();
+  }
+
+  @override
+  Future<void> skipRest() async {
+    if (!isResting) {
+      return;
+    }
+    await _commitRestIfAny(skipped: true);
+    notifyListeners();
+  }
+
+  @override
+  Future<void> _commitRestIfAny({required bool skipped}) async {
+    if (!isResting) {
+      return;
+    }
+    final fromLogId = _restFromLogId;
+    final originalSaved = _restOriginalSavedSeconds;
+    final actualRest = skipped
+        ? restElapsed.inSeconds.clamp(0, 3600)
+        : _restPlannedSeconds.clamp(0, 3600);
+    _clearRest();
+    if (fromLogId != null && actualRest != originalSaved) {
+      final idx = _history.lastIndexWhere((item) => item.logId == fromLogId);
+      if (idx != -1) {
+        _history[idx] = _history[idx].copyWithRestSeconds(actualRest);
+      }
+      await _repository.updateWorkoutLogRestSeconds(
+        logId: fromLogId,
+        restSeconds: actualRest,
+      );
+    }
+  }
+
   bool previewNextSet() {
     if (_actions.isEmpty || !canPreviewNextSet) {
       return false;
     }
-    _finished = false;
-    // 如果倒计时已完成，清除休息状态，避免滑动预览时残留"完成"界面。
-    if (isRestComplete) {
-      _clearRest();
-    }
-    _moveToNextSet();
-    notifyListeners();
-    return true;
+    return jumpToFlat(flatIndex + 1);
   }
 
   bool previewPreviousSet() {
     if (_actions.isEmpty || !canPreviewPreviousSet) {
       return false;
     }
-    _finished = false;
-    // 如果倒计时已完成，清除休息状态，避免滑动预览时残留"完成"界面。
-    if (isRestComplete) {
-      _clearRest();
-    }
-    if (_setIndex <= 1) {
-      _exerciseIndex -= 1;
-      _setIndex = currentTargetSets;
-      _markActionStartedIfNeeded(_exerciseIndex);
-    } else {
-      _setIndex -= 1;
-    }
-    notifyListeners();
-    return true;
+    return jumpToFlat(flatIndex - 1);
   }
 
   @override
@@ -94,7 +120,6 @@ mixin _LocalGymSessionNavigation on ChangeNotifier, _LocalGymSessionState {
         _exerciseIndex += 1;
         _setIndex = 1;
       }
-      // 如果倒计时已完成，清除休息状态，避免滑动预览时残留"完成"界面。
       if (isRestComplete) {
         _clearRest();
       }
@@ -122,6 +147,7 @@ mixin _LocalGymSessionNavigation on ChangeNotifier, _LocalGymSessionState {
     _saving = false;
     _exerciseIndex = snapshot.exerciseIndex;
     _setIndex = snapshot.setIndex;
+    _expectedFlat = flatIndex;
     _actionStartedAtByIndex[snapshot.exerciseIndex] = DateTime.now();
     _actionStartedAt = _actionStartedAtByIndex[snapshot.exerciseIndex]!;
     if (!_stopwatch.isRunning) {
@@ -144,6 +170,7 @@ mixin _LocalGymSessionNavigation on ChangeNotifier, _LocalGymSessionState {
     _saving = false;
     _exerciseIndex = snapshot.exerciseIndex;
     _setIndex = snapshot.setIndex;
+    _expectedFlat = flatIndex;
     _actionStartedAtByIndex[snapshot.exerciseIndex] = DateTime.now();
     _actionStartedAt = _actionStartedAtByIndex[snapshot.exerciseIndex]!;
     if (!_stopwatch.isRunning) {
@@ -158,6 +185,7 @@ mixin _LocalGymSessionNavigation on ChangeNotifier, _LocalGymSessionState {
   Future<void> finishSessionLocal({
     String note = '',
     bool markIncomplete = false,
+    WorkoutMood? mood,
   }) async {
     final sessionId = _sessionId;
     final finalNote = _buildFinalNote(note: note, markIncomplete: markIncomplete);
@@ -166,7 +194,7 @@ mixin _LocalGymSessionNavigation on ChangeNotifier, _LocalGymSessionState {
     if (sessionId != null) {
       await flushInputDrafts();
       await _repository.deleteWorkoutInputDraftsForSession(sessionId);
-      await _repository.finishSession(sessionId, note: finalNote);
+      await _repository.finishSession(sessionId, note: finalNote, mood: mood);
     }
     _inputDrafts.clear();
     _saving = false;
@@ -194,8 +222,9 @@ mixin _LocalGymSessionNavigation on ChangeNotifier, _LocalGymSessionState {
   Future<LocalGymFinishResult> finishSession({
     String note = '',
     bool markIncomplete = false,
+    WorkoutMood? mood,
   }) async {
-    await finishSessionLocal(note: note, markIncomplete: markIncomplete);
+    await finishSessionLocal(note: note, markIncomplete: markIncomplete, mood: mood);
     return createFinishBackup();
   }
 
@@ -210,21 +239,45 @@ mixin _LocalGymSessionNavigation on ChangeNotifier, _LocalGymSessionState {
   }
 
   @override
-  void _startRest(int seconds) {
+  void _startRest(
+    int seconds, {
+    int? targetFlat,
+    int? fromLogId,
+    int? savedRestSeconds,
+  }) {
     _restTicker?.cancel();
-    _captureRestAdvanceTarget();
-    _restEndsAt = DateTime.now().add(Duration(seconds: seconds));
-    notifyListeners();
+    final deck = this as _LocalGymSessionDeck;
+    final resolvedTarget = targetFlat ?? deck.nextPendingAfter(flatIndex) ?? flatIndex;
+    final sets = deck.flatSets;
+    _restStartedAt = DateTime.now();
+    _restPlannedSeconds = seconds;
+    _restEndsAt = _restStartedAt!.add(Duration(seconds: seconds));
+    _restTargetFlat = sets.isEmpty ? null : resolvedTarget.clamp(0, sets.length - 1);
+    _restFromLogId = fromLogId;
+    _restOriginalSavedSeconds = savedRestSeconds;
+    if (_restTargetFlat != null && sets.isNotEmpty) {
+      final targetRef = sets[_restTargetFlat!];
+      _restNextExerciseIndex = targetRef.exerciseIndex;
+      _restNextSetIndex = targetRef.setIndex;
+    } else {
+      _captureRestAdvanceTarget();
+    }
+    var reachedEnd = false;
     _restTicker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!isResting) {
         _restTicker?.cancel();
         return;
       }
-      notifyListeners();
-      if (isRestComplete) {
-        _restTicker?.cancel();
+      clockTick.value++;
+      if (!reachedEnd && isRestComplete) {
+        reachedEnd = true;
+        notifyListeners();
+      }
+      if (restElapsed.inSeconds >= 3600) {
+        unawaited(skipRest());
       }
     });
+    notifyListeners();
   }
 
   void _captureRestAdvanceTarget() {
@@ -246,6 +299,11 @@ mixin _LocalGymSessionNavigation on ChangeNotifier, _LocalGymSessionState {
   void _clearRest() {
     _restTicker?.cancel();
     _restEndsAt = null;
+    _restStartedAt = null;
+    _restPlannedSeconds = 0;
+    _restTargetFlat = null;
+    _restFromLogId = null;
+    _restOriginalSavedSeconds = null;
     _restNextExerciseIndex = null;
     _restNextSetIndex = null;
   }
@@ -274,7 +332,7 @@ mixin _LocalGymSessionNavigation on ChangeNotifier, _LocalGymSessionState {
   void _ensureTicker() {
     _ticker ??= Timer.periodic(const Duration(seconds: 1), (_) {
       if (_active && !_finished) {
-        notifyListeners();
+        clockTick.value++;
       }
     });
   }

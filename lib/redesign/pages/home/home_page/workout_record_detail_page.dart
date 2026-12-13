@@ -73,6 +73,7 @@ class _WorkoutRecordDetailPageState extends State<WorkoutRecordDetailPage> {
             startedAt: draft.startedAt,
             endedAt: draft.requiredEndedAt,
             sessionNote: draft.note,
+            mood: draft.mood,
             exerciseName: draft.exerciseName,
             recordMode: draft.recordMode,
             setIndex: draft.setIndex,
@@ -86,6 +87,7 @@ class _WorkoutRecordDetailPageState extends State<WorkoutRecordDetailPage> {
             startedAt: draft.startedAt,
             endedAt: draft.endedAt,
             note: draft.note,
+            mood: draft.mood,
           );
         }
       }
@@ -210,39 +212,25 @@ class _WorkoutRecordDetailPageState extends State<WorkoutRecordDetailPage> {
   @override
   Widget build(BuildContext context) {
     final palette = context.yoursPalette;
-    return Scaffold(
-      backgroundColor: palette.bg,
-      appBar: AppBar(
-        backgroundColor: palette.accent,
-        foregroundColor: Colors.white,
-        title: Text(
-          context.l10n.homeWorkoutRecordTitle(widget.date.month, widget.date.day),
-          style: context.yoursText(YoursTextRole.body).copyWith(fontWeight: FontWeight.w700),
+    return YoursPageScaffold(
+      title: context.l10n.homeWorkoutRecordTitle(widget.date.month, widget.date.day),
+      scrollable: false,
+      actions: [
+        IconButton(
+          tooltip: context.l10n.sharePosterCreate,
+          onPressed: _saving
+              ? null
+              : () => openWorkoutSharePoster(
+                  context: context,
+                  repository: widget.repository,
+                  date: widget.date,
+                ),
+          icon: Icon(Icons.ios_share_outlined, color: palette.fg),
         ),
-        actions: [
-          IconButton(
-            tooltip: context.l10n.sharePosterCreate,
-            onPressed: _saving
-                ? null
-                : () => openWorkoutSharePoster(
-                    context: context,
-                    repository: widget.repository,
-                    date: widget.date,
-                  ),
-            icon: const Icon(Icons.ios_share_outlined),
-          ),
-          TextButton(
-            onPressed: _saving ? null : _saveAllLogs,
-            child: Text(
-              _saving ? context.l10n.homeSaving : context.l10n.commonSave,
-              style: context
-                  .yoursText(YoursTextRole.body)
-                  .copyWith(color: Colors.white, fontWeight: FontWeight.w800),
-            ),
-          ),
-        ],
-      ),
-      body: FutureBuilder<List<LocalWorkoutSessionEditModel>>(
+      ],
+      primaryActionLabel: _saving ? context.l10n.homeSaving : context.l10n.commonSave,
+      onPrimaryAction: _saving ? null : _saveAllLogs,
+      child: FutureBuilder<List<LocalWorkoutSessionEditModel>>(
         future: _sessionsFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
@@ -256,12 +244,13 @@ class _WorkoutRecordDetailPageState extends State<WorkoutRecordDetailPage> {
             );
           }
           return ListView(
-            padding: const EdgeInsets.fromLTRB(kGutter, 16, kGutter, 28),
+            padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 28),
             children: sessions.map((session) {
               final draft = _sessionDraftFor(session);
               return _WorkoutSessionLogSection(
                 draft: draft,
                 draftFor: _draftFor,
+                onMoodChanged: (next) => setState(() => draft.mood = next),
                 onEndTimeChanged: () => _syncDurationFromEnd(draft),
                 onDurationChanged: (log) => _syncEndFromDuration(draft, log),
                 onEmptyDurationChanged: () => _syncEndFromEmptyDuration(draft),

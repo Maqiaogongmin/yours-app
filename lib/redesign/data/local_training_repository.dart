@@ -9,6 +9,7 @@ import 'package:yours/redesign/data/local_sync_queue_repository.dart';
 import 'package:yours/redesign/data/local_training_database.dart';
 import 'package:yours/redesign/data/local_training_models.dart';
 import 'package:yours/redesign/data/sync_identity.dart';
+import 'package:yours/redesign/data/workout_mood.dart';
 
 part 'local_training_repository/training_seed_service.dart';
 part 'local_training_repository/training_plan_store.dart';
@@ -71,8 +72,12 @@ class LocalTrainingRepository {
     return _workouts.startSession(plan, day);
   }
 
-  Future<void> finishSession(int sessionId, {String note = ''}) async {
-    await _workouts.finishSession(sessionId, note: note);
+  Future<void> finishSession(
+    int sessionId, {
+    String note = '',
+    WorkoutMood? mood,
+  }) async {
+    await _workouts.finishSession(sessionId, note: note, mood: mood);
   }
 
   Future<LocalWorkoutSessionResumeModel?> findOpenSessionForDay({
@@ -202,6 +207,14 @@ class LocalTrainingRepository {
     noteEdited: noteEdited,
   );
 
+  Future<void> updateWorkoutLogRestSeconds({
+    required int logId,
+    required int? restSeconds,
+  }) => _workouts.updateWorkoutLogRestSeconds(
+    logId: logId,
+    restSeconds: restSeconds,
+  );
+
   Future<void> saveWorkoutInputDraft({
     required int sessionId,
     required LocalWorkoutInputDraft draft,
@@ -225,12 +238,14 @@ class LocalTrainingRepository {
     required DateTime startedAt,
     required DateTime? endedAt,
     required String note,
+    WorkoutMood? mood,
   }) async {
     await _workouts.updateWorkoutSession(
       sessionId: sessionId,
       startedAt: startedAt,
       endedAt: endedAt,
       note: note,
+      mood: mood,
     );
   }
 
@@ -239,6 +254,7 @@ class LocalTrainingRepository {
     required DateTime startedAt,
     required DateTime endedAt,
     required String sessionNote,
+    WorkoutMood? mood,
     required String exerciseName,
     required String recordMode,
     required int setIndex,
@@ -251,6 +267,7 @@ class LocalTrainingRepository {
       startedAt: startedAt,
       endedAt: endedAt,
       sessionNote: sessionNote,
+      mood: mood,
       exerciseName: exerciseName,
       recordMode: recordMode,
       setIndex: setIndex,
@@ -266,6 +283,17 @@ class LocalTrainingRepository {
 
   Future<Map<DateTime, LocalTrainingDailyRecord>> getDailyRecordsForMonth(DateTime month) async {
     return _stats.getDailyRecordsForMonth(month);
+  }
+
+  Future<ProfileSummary> getProfileSummary(
+    DateTime now, {
+    required int firstWeekday,
+  }) async {
+    return _stats.getProfileSummary(now, firstWeekday: firstWeekday);
+  }
+
+  Future<WorkoutMood?> latestMood(DateTime now) async {
+    return _stats.latestMood(now);
   }
 }
 

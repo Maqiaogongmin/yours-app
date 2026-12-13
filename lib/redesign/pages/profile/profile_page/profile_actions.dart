@@ -35,8 +35,8 @@ class _ProfilePageActions {
     return YoursDataManagementError.raw(error);
   }
 
-  void _showMessage(String message) {
-    final safeMessage = message
+  String _sanitizeOutcomeMessage(String message) {
+    return message
         .replaceAll(
           RegExp(r'.*connection was closed.*', caseSensitive: false, dotAll: true),
           state.context.l10n.profileDatabasePreparing,
@@ -57,12 +57,6 @@ class _ProfilePageActions {
           RegExp(r'target-server', caseSensitive: false),
           state.context.l10n.profileTargetServer,
         );
-    ScaffoldMessenger.of(state.context).showSnackBar(
-      SnackBar(
-        content: Text(safeMessage),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
   }
 
   String fileName(String path) {

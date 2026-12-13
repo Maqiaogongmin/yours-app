@@ -12,6 +12,7 @@ import 'package:yours/redesign/data/custom_exercise_repository.dart';
 import 'package:yours/redesign/data/local_training_database.dart';
 import 'package:yours/redesign/data/local_training_models.dart';
 import 'package:yours/redesign/data/local_training_repository.dart';
+import 'package:yours/redesign/data/workout_mood.dart';
 import 'package:yours/redesign/data/yours_vault_service.dart';
 
 void main() {
@@ -102,6 +103,33 @@ void main() {
     final workoutFile = Directory('${dir.path}/logs').listSync(recursive: true).whereType<File>().single;
     final workoutJson = jsonDecode(await workoutFile.readAsString()) as Map<String, dynamic>;
     expect(workoutJson['incomplete'], isTrue);
+    expect(workoutJson.containsKey('mood'), isFalse);
+
+    final moodSessionId = await repository.startSession(savedPlan, savedDay);
+    await repository.addLog(
+      sessionId: moodSessionId,
+      routineId: routineId,
+      dayId: savedDay.id,
+      exerciseName: '杠铃卧推',
+      setIndex: 1,
+      weight: 60,
+      reps: 8,
+      durationSeconds: 60,
+    );
+    await repository.finishSession(moodSessionId, mood: WorkoutMood.sore);
+    final dirWithMood = await Directory.systemTemp.createTemp('yours_vault_mood_test_');
+    addTearDown(() async {
+      if (dirWithMood.existsSync()) {
+        await dirWithMood.delete(recursive: true);
+      }
+    });
+    await YoursVaultService(trainingDb: trainingDb, exerciseDb: exerciseDb).exportVault(dirWithMood);
+    final moodFile = Directory('${dirWithMood.path}/logs')
+        .listSync(recursive: true)
+        .whereType<File>()
+        .singleWhere((file) => file.path.contains('session-$moodSessionId.workout.json'));
+    final moodJson = jsonDecode(await moodFile.readAsString()) as Map<String, dynamic>;
+    expect(moodJson['mood'], 'sore');
     final exportedLog = (workoutJson['logs'] as List<dynamic>).single as Map<String, dynamic>;
     expect(exportedLog['actualDurationSeconds'], 75);
     expect(exportedLog['restSeconds'], 30);

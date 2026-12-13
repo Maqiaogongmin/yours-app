@@ -7,22 +7,96 @@ import 'package:yours/l10n/app_localizations.dart';
 import 'package:yours/redesign/data/local_training_database.dart';
 import 'package:yours/redesign/data/local_training_models.dart';
 import 'package:yours/redesign/data/local_training_repository.dart';
+import 'package:yours/redesign/data/workout_mood.dart';
 import 'package:yours/redesign/design_system/yours_design_system.dart';
 import 'package:yours/redesign/shareability/yours_share_models.dart';
+import 'package:yours/redesign/shareability/yours_share_platform.dart';
 import 'package:yours/redesign/shareability/yours_workout_share_poster_page.dart';
 import 'package:yours/theme/theme.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('share poster options default to deep purple', () {
-    const options = YoursSharePosterOptions();
-    expect(options.preset, YoursSharePosterPreset.deepPurple);
-    expect(options.showWorkoutName, isTrue);
-    expect(options.showBrand, isTrue);
+  test('share poster data derives posterKinds, initialFrontIndex, and statElements', () {
+    final withMood = _shareData(mood: WorkoutMood.great, freeRecordCount: 2);
+    expect(withMood.posterKinds, [PosterKind.date, PosterKind.mood, PosterKind.photo]);
+    expect(withMood.initialFrontIndex, 1);
+    expect(withMood.statElements, [
+      PosterElement.volume,
+      PosterElement.sets,
+      PosterElement.exercises,
+      PosterElement.freeRecords,
+      PosterElement.duration,
+    ]);
+
+    final freeOnly = YoursWorkoutShareData(
+      workoutName: '拉伸放松',
+      recordLabel: '训练记录',
+      date: DateTime(2026, 6, 17),
+      duration: const Duration(minutes: 25),
+      exerciseCount: 0,
+      setCount: 0,
+      freeRecordCount: 3,
+      totalVolume: 0,
+      note: '',
+    );
+    expect(freeOnly.posterKinds, [PosterKind.date, PosterKind.photo]);
+    expect(freeOnly.initialFrontIndex, 0);
+    expect(freeOnly.statElements, [
+      PosterElement.freeRecords,
+      PosterElement.duration,
+    ]);
   });
 
-  test('workout share data aggregates exercise count from sessions', () {
+  test('PosterLayout hide/restore notifies revision and clamps anchor cleanly', () {
+    final layout = PosterLayout();
+    var ticks = 0;
+    layout.revision.addListener(() => ticks++);
+
+    layout.hide(PosterElement.date);
+    expect(layout.isVisible(PosterElement.date), isFalse);
+    expect(ticks, 1);
+
+    layout.restore(PosterElement.date);
+    expect(layout.isVisible(PosterElement.date), isTrue);
+    expect(ticks, 2);
+
+    const cardSize = Size(240, 120);
+    final clamped = PosterLayout.clampAnchor(const Offset(-20, 900), cardSize);
+    expect(clamped.dx, PosterLayout.minGap);
+    expect(clamped.dy, kPosterHeight - cardSize.height - PosterLayout.minGap);
+    layout.dispose();
+  });
+
+  test('StackSlot.at evaluates Travel-Log fan slots, interpolation, and clamping', () {
+    final front = StackSlot.at(0);
+    expect(front.dx, 0);
+    expect(front.dy, 0);
+    expect(front.rotDeg, 0);
+    expect(front.opacity, 1);
+
+    final right = StackSlot.at(1);
+    expect(right.dx, closeTo(56, 0.01));
+    expect(right.dy, closeTo(12, 0.01));
+    expect(right.rotDeg, closeTo(6, 0.01));
+    expect(right.opacity, 1);
+
+    final left = StackSlot.at(-1);
+    expect(left.dx, closeTo(-56, 0.01));
+    expect(left.dy, closeTo(12, 0.01));
+    expect(left.rotDeg, closeTo(-6, 0.01));
+    expect(left.opacity, 1);
+
+    final farRight = StackSlot.at(5);
+    expect(farRight.dx, closeTo(112, 0.01));
+    expect(farRight.opacity, 0);
+
+    final midRight = StackSlot.at(0.5);
+    expect(midRight.dx, closeTo(28, 0.01));
+    expect(midRight.rotDeg, closeTo(3, 0.01));
+  });
+
+  test('workout share data uses clean userNote and counts standard exercises only', () {
     final date = DateTime(2026, 6, 17);
     final data = YoursWorkoutShareData.fromRecord(
       record: LocalTrainingDailyRecord(
@@ -30,9 +104,12 @@ void main() {
         name: '上肢力量训练',
         sessionCount: 2,
         setCount: 3,
+        freeRecordCount: 1,
         totalVolume: 8420,
         duration: const Duration(minutes: 48),
-        note: '今天状态不错',
+        note: '[W1 D1 · 推A]',
+        userNote: '今天状态不错',
+        mood: WorkoutMood.good,
       ),
       sessions: [
         LocalWorkoutSessionEditModel(
@@ -41,7 +118,7 @@ void main() {
           endedAt: date.add(const Duration(minutes: 20)),
           dayId: 1,
           dayName: '休息',
-          note: '撤销最后一组，返回记录页\n返回上一个动作后，计时器继续运行。',
+          note: '[planMeta]',
           logs: [
             LocalWorkoutLogEditModel(
               id: 1,
@@ -83,6 +160,17 @@ void main() {
               note: '',
               createdAt: date,
             ),
+            LocalWorkoutLogEditModel(
+              id: 4,
+              sessionId: 2,
+              exerciseName: '跑步机慢跑',
+              recordMode: localRecordModeFree,
+              setIndex: 1,
+              weight: 0,
+              reps: 0,
+              note: '',
+              createdAt: date,
+            ),
           ],
         ),
       ],
@@ -91,7 +179,9 @@ void main() {
 
     expect(data.workoutName, '休息');
     expect(data.recordLabel, '训练记录');
-    expect(data.note, '撤销最后一组，返回记录页\n返回上一个动作后，计时器继续运行。');
+    expect(data.note, '今天状态不错');
+    expect(data.mood, WorkoutMood.good);
+    expect(data.freeRecordCount, 1);
     expect(data.exerciseCount, 2);
     expect(data.setCount, 3);
     expect(data.totalVolume, 8420);
@@ -438,154 +528,389 @@ void main() {
     expect(day18.single.dayName, '腿A');
   });
 
-  for (final preset in YoursSharePosterPreset.values) {
-    testWidgets('share poster renders $preset preset without overflow', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: yoursDarkTheme,
-          home: Center(
-            child: SizedBox(
-              width: 360,
-              child: YoursWorkoutSharePoster(
-                data: _shareData(),
-                options: YoursSharePosterOptions(preset: preset),
-              ),
-            ),
-          ),
-        ),
-      );
-
-      expect(find.text('上肢力量训练'), findsOneWidget);
-      expect(find.text('一次完整、安静、值得保存的训练完成记录。'), findsNothing);
-      expect(find.text('8,420'), findsOneWidget);
-      final volumeText = tester.widget<Text>(find.text('8,420'));
-      expect(volumeText.style?.fontFamily, 'RobotoCondensed');
-      expect(tester.takeException(), isNull);
-    });
-  }
-
-  testWidgets('share poster hides optional note component', (tester) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: yoursDarkTheme,
-        home: Center(
-          child: SizedBox(
-            width: 360,
-            child: YoursWorkoutSharePoster(
-              data: _shareData(),
-              options: const YoursSharePosterOptions(showNote: false),
-            ),
-          ),
-        ),
-      ),
-    );
-
-    expect(find.text('今天状态不错，卧推最后两组控制得更稳。'), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('share poster page calls save channel', (tester) async {
-    tester.view.physicalSize = const Size(390, 1200);
+  testWidgets('renders 3 posters with mood front when mood exists and 2 without mood', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(() {
       tester.view.resetPhysicalSize();
       tester.view.resetDevicePixelRatio();
     });
-    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    var saved = false;
-    messenger.setMockMethodCallHandler(const MethodChannel('yours/photos'), (call) async {
-      if (call.method == 'saveImageToPhotos') {
-        final args = call.arguments as Map<Object?, Object?>;
-        expect(args['bytes'], isA<Uint8List>());
-        saved = true;
-        return true;
-      }
-      return null;
-    });
+
+    await _pumpSharePosterPage(tester, _shareData(mood: WorkoutMood.great));
+    expect(find.byKey(const ValueKey<String>('share-poster-date')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('share-poster-mood')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('share-poster-photo')), findsOneWidget);
+    expect(find.text('上肢力量训练'), findsNWidgets(3));
+    expect(find.text('8,420'), findsNWidgets(3));
+    expect(tester.takeException(), isNull);
+
+    await _pumpSharePosterPage(tester, _shareData(mood: null));
+    expect(find.byKey(const ValueKey<String>('share-poster-date')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('share-poster-mood')), findsNothing);
+    expect(find.byKey(const ValueKey<String>('share-poster-photo')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('tapping poster element hides it to tray and restores via tray chip per poster', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
     addTearDown(() {
-      messenger.setMockMethodCallHandler(const MethodChannel('yours/photos'), null);
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
     });
 
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: yoursLightTheme,
-        locale: const Locale('zh'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: MediaQuery(
-          data: const MediaQueryData(size: Size(280, 700), textScaler: TextScaler.linear(1.4)),
-          child: YoursWorkoutSharePosterPage(
-            data: _shareData(),
-            exportPosterBytes: (_, _) async => Uint8List.fromList([1, 2, 3]),
-          ),
-        ),
+    await _pumpSharePosterPage(tester, _shareData(mood: WorkoutMood.good));
+    expect(find.byType(ShaderMask), findsNothing);
+
+    // Tap frosted brand icon on front (mood) poster -> moves to tray with text label
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey<String>('share-poster-mood')),
+        matching: find.byKey(const ValueKey<String>('share-poster-brand')),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
+    expect(find.byKey(const ValueKey<String>('share-tray-chip-brand')), findsOneWidget);
     expect(tester.takeException(), isNull);
-    final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
-    expect(scaffold.backgroundColor, const Color(0xFFEDE4D8));
-    expect(find.byType(YoursTonalAction), findsOneWidget);
+    await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithIcon(IconButton, Icons.file_download_outlined));
-    for (var i = 0; i < 10 && !saved; i++) {
-      await tester.pump(const Duration(milliseconds: 200));
+    // Switch to date poster via keyboard ArrowLeft -> date poster keeps its own brand icon
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey<String>('share-tray-chip-brand')), findsNothing);
+
+    // Switch back to mood poster -> tray restores mood poster's hidden state
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey<String>('share-tray-chip-brand')), findsOneWidget);
+
+    // Tap tray chip -> restores brand icon onto poster
+    await tester.tap(find.byKey(const ValueKey<String>('share-tray-chip-brand')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey<String>('share-tray-chip-brand')), findsNothing);
+    expect(find.byKey(const ValueKey<String>('share-poster-brand')), findsNWidgets(3));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('tapping exposed left and right side posters switches the front poster', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    await _pumpSharePosterPage(tester, _shareData(mood: WorkoutMood.great));
+
+    final moodCenterY =
+        tester.getCenter(find.byKey(const ValueKey<String>('share-poster-mood'))).dy;
+
+    // Initial front is mood (1 of 3); left strip exposes date, right strip exposes photo
+    await tester.tapAt(Offset(12, moodCenterY));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(find.byKey(const ValueKey<String>('share-poster-date'))).dx,
+      closeTo(25, 2),
+    );
+
+    // Now mood is exposed on the right -> tap right strip switches back to mood
+    await tester.tapAt(Offset(378, moodCenterY));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(find.byKey(const ValueKey<String>('share-poster-mood'))).dx,
+      closeTo(25, 2),
+    );
+
+    // Tap right strip again -> switches to photo
+    await tester.tapAt(Offset(378, moodCenterY));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(find.byKey(const ValueKey<String>('share-poster-photo'))).dx,
+      closeTo(25, 2),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('dragging glass card adjusts position cleanly without overflow', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    await _pumpSharePosterPage(tester, _shareData(mood: null));
+    final frontVolume = find.descendant(
+      of: find.byKey(const ValueKey<String>('share-poster-date')),
+      matching: find.text('8,420'),
+    );
+    final frontTitle = find.descendant(
+      of: find.byKey(const ValueKey<String>('share-poster-date')),
+      matching: find.text('上肢力量训练'),
+    );
+    final beforeTop = tester.getTopLeft(frontVolume);
+    await tester.timedDrag(
+      frontTitle,
+      const Offset(0, -80),
+      const Duration(milliseconds: 200),
+    );
+    await tester.pumpAndSettle();
+    final afterTop = tester.getTopLeft(frontVolume);
+    expect(afterTop.dy, lessThan(beforeTop.dy));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('photo poster disables save until photo chosen and shows green check without SnackBar', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    var exportCount = 0;
+    var saveCount = 0;
+    var pickCount = 0;
+    final platform = _FakeSharePlatform(
+      onPick: () async {
+        pickCount++;
+        return '/tmp/nonexistent-photo.jpg';
+      },
+      onSave: (bytes) async {
+        expect(bytes, Uint8List.fromList([1, 2, 3]));
+        saveCount++;
+      },
+    );
+
+    await _pumpSharePosterPage(
+      tester,
+      _shareData(mood: null),
+      platform: platform,
+      exportPosterBytes: (_, _) async {
+        exportCount++;
+        return Uint8List.fromList([1, 2, 3]);
+      },
+    );
+
+    // Move to photo poster (index 1 of [date, photo])
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+
+    // Tapping save when no photo picked is ignored
+    await tester.tap(find.byKey(const ValueKey<String>('share-save-button')));
+    await tester.pumpAndSettle();
+    expect(exportCount, 0);
+    expect(saveCount, 0);
+
+    // Tapping empty photo poster background invokes photo picker
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey<String>('share-poster-photo')),
+        matching: find.byIcon(Icons.image_outlined),
+      ).first,
+    );
+    await tester.pumpAndSettle();
+    expect(pickCount, 1);
+
+    // Save now enabled
+    await tester.tap(find.byKey(const ValueKey<String>('share-save-button')));
+    for (var i = 0; i < 6 && saveCount == 0; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(saved, isTrue);
+    expect(exportCount, 1);
+    expect(saveCount, 1);
+    expect(find.byType(SnackBar), findsNothing);
+    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+
+    // Advance past 1.8s done timer and verify switching posters does not replay sheen
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pumpAndSettle();
+    final dateOverlay = tester.widget<YoursWorkoutSheenOverlay>(
+      find.descendant(
+        of: find.byKey(const ValueKey<String>('share-poster-date')),
+        matching: find.byType(YoursWorkoutSheenOverlay),
+      ),
+    );
+    expect(dateOverlay.triggerId, 0);
+    expect(tester.takeException(), isNull);
   });
 
-  testWidgets('share poster settings sections expand from compact headers', (tester) async {
-    tester.view.physicalSize = const Size(390, 1200);
+  testWidgets('save failure shows error SnackBar and recovers idle state', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(() {
       tester.view.resetPhysicalSize();
       tester.view.resetDevicePixelRatio();
     });
 
+    final platform = _FakeSharePlatform(
+      onPick: () async => null,
+      onSave: (_) async => throw StateError('disk full'),
+    );
+    await _pumpSharePosterPage(
+      tester,
+      _shareData(mood: null),
+      platform: platform,
+      exportPosterBytes: (_, _) async => Uint8List.fromList([7, 8, 9]),
+    );
+
+    await tester.tap(find.byKey(const ValueKey<String>('share-save-button')));
+    await tester.pumpAndSettle();
+    expect(find.byType(SnackBar), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('openWorkoutSharePoster pushes SharePosterRoute with fromRect', (tester) async {
+    final db = LocalTrainingDatabase.inMemory(NativeDatabase.memory());
+    addTearDown(db.close);
+    final repository = LocalTrainingRepository(db);
+    final now = DateTime(2026, 6, 17, 9);
+    final routineId = await db.into(db.localRoutines).insert(
+          LocalRoutinesCompanion.insert(
+            name: 'Push Pull Legs',
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+    final dayId = await db.into(db.localTrainingDays).insert(
+          LocalTrainingDaysCompanion.insert(
+            routineId: routineId,
+            week: 1,
+            day: 1,
+            name: '胸肩三头',
+            updatedAt: now,
+          ),
+        );
+    final sessionId = await db.into(db.localWorkoutSessions).insert(
+          LocalWorkoutSessionsCompanion.insert(
+            routineId: routineId,
+            startedAt: now,
+            endedAt: Value(now.add(const Duration(minutes: 45))),
+            dayId: Value(dayId),
+            mood: const Value('great'),
+            note: const Value('[W1 D1]\n训练笔记'),
+            updatedAt: now,
+          ),
+        );
+    await db.into(db.localWorkoutLogs).insert(
+          LocalWorkoutLogsCompanion.insert(
+            sessionId: sessionId,
+            routineId: routineId,
+            dayId: Value(dayId),
+            exerciseName: '杠铃卧推',
+            setIndex: 1,
+            weight: const Value(60),
+            reps: const Value(10),
+            createdAt: now.add(const Duration(minutes: 1)),
+          ),
+        );
+
+    late BuildContext navContext;
     await tester.pumpWidget(
       MaterialApp(
         theme: yoursLightTheme,
         locale: const Locale('zh'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: MediaQuery(
-          data: const MediaQueryData(size: Size(280, 700), textScaler: TextScaler.linear(1.2)),
-          child: YoursWorkoutSharePosterPage(
-            data: _shareData(),
-            exportPosterBytes: (_, _) async => Uint8List.fromList([1, 2, 3]),
-          ),
+        home: Builder(
+          builder: (context) {
+            navContext = context;
+            return const Scaffold(body: SizedBox.shrink());
+          },
         ),
       ),
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('背景'), findsOneWidget);
-    expect(find.text('组件'), findsOneWidget);
-    final sectionCards = tester
-        .widgetList<YoursSurfaceCard>(find.byType(YoursSurfaceCard))
-        .where((card) => card.role == YoursSurfaceRole.controlOverlay)
-        .toList();
-    expect(sectionCards, hasLength(2));
-    var sections = tester.widgetList<AnimatedCrossFade>(find.byType(AnimatedCrossFade)).toList();
-    expect(sections, hasLength(2));
-    expect(sections.every((section) => section.crossFadeState == CrossFadeState.showFirst), isTrue);
+    final future = openWorkoutSharePoster(
+      context: navContext,
+      repository: repository,
+      date: now,
+      fromRect: const Rect.fromLTWH(20, 120, 350, 180),
+    );
+    for (var i = 0; i < 20 && find.byType(YoursWorkoutSharePosterPage).evaluate().isEmpty; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 25)));
+      await tester.pump();
+    }
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(find.byType(YoursWorkoutSharePosterPage), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('share-poster-mood')), findsOneWidget);
+    expect(find.byType(PosterWeatherBackdrop), findsWidgets);
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is Image && w.image is AssetImage && (w.image as AssetImage).assetName == WorkoutMood.great.asset,
+      ),
+      findsWidgets,
+    );
 
-    await tester.tap(find.text('背景'));
-    await tester.pumpAndSettle();
-    sections = tester.widgetList<AnimatedCrossFade>(find.byType(AnimatedCrossFade)).toList();
-    expect(sections.first.crossFadeState, CrossFadeState.showSecond);
-    expect(sections.last.crossFadeState, CrossFadeState.showFirst);
-
-    await tester.tap(find.text('组件'));
-    await tester.pumpAndSettle();
-    sections = tester.widgetList<AnimatedCrossFade>(find.byType(AnimatedCrossFade)).toList();
-    expect(sections.first.crossFadeState, CrossFadeState.showSecond);
-    expect(sections.last.crossFadeState, CrossFadeState.showSecond);
+    await tester.tap(find.byKey(const ValueKey<String>('share-close-button')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump();
+    await future.timeout(const Duration(seconds: 2));
+    expect(find.byType(YoursWorkoutSharePosterPage), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }
 
-YoursWorkoutShareData _shareData() {
+class _FakeSharePlatform extends YoursSharePlatform {
+  _FakeSharePlatform({required this.onPick, required this.onSave});
+
+  final Future<String?> Function() onPick;
+  final Future<void> Function(Uint8List pngBytes) onSave;
+
+  @override
+  Future<String?> pickPosterBackground() => onPick();
+
+  @override
+  Future<void> savePosterToPhotos(Uint8List pngBytes) => onSave(pngBytes);
+}
+
+Future<void> _pumpSharePosterPage(
+  WidgetTester tester,
+  YoursWorkoutShareData data, {
+  YoursSharePlatform? platform,
+  Future<Uint8List> Function(GlobalKey posterKey, BuildContext context)? exportPosterBytes,
+}) async {
+  await tester.pumpWidget(
+    MaterialApp(
+      key: ObjectKey(data),
+      theme: yoursLightTheme,
+      locale: const Locale('zh'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: MediaQuery(
+        data: const MediaQueryData(
+          size: Size(390, 844),
+          disableAnimations: true,
+        ),
+        child: YoursWorkoutSharePosterPage(
+          key: ObjectKey(data),
+          data: data,
+          platform: platform,
+          exportPosterBytes: exportPosterBytes,
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+YoursWorkoutShareData _shareData({
+  WorkoutMood? mood,
+  int freeRecordCount = 0,
+}) {
   return YoursWorkoutShareData(
     workoutName: '上肢力量训练',
     recordLabel: '训练记录',
@@ -593,7 +918,9 @@ YoursWorkoutShareData _shareData() {
     duration: const Duration(minutes: 48),
     exerciseCount: 6,
     setCount: 18,
+    freeRecordCount: freeRecordCount,
     totalVolume: 8420,
     note: '今天状态不错，卧推最后两组控制得更稳。',
+    mood: mood,
   );
 }

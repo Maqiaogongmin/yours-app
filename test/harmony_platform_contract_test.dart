@@ -46,14 +46,11 @@ void main() {
     expect(plugin, contains("call.method === 'pickPublicBackup'"));
     expect(plugin, isNot(contains("call.method === 'syncBackupToPublicDocuments'")));
     expect(bridge, contains("invokeMethod<String>('pickPublicBackup')"));
-    expect(dataPage, contains('context.l10n.profileRestoreFromFile'));
-    expect(dataPage, contains('context.l10n.profileCreateBackup'));
+    expect(dataPage, contains('l10n.dataRestoreFromBackup'));
+    expect(dataPage, contains('l10n.dataCreateBackupOnly'));
     expect(
-      RegExp(
-        r'profileCreateBackup[\s\S]{0,180}'
-        r'icon: isHarmonyOS \? Icons\.archive_outlined : Icons\.ios_share_outlined',
-      ).hasMatch(dataPage),
-      isTrue,
+      dataPage,
+      contains('icon: isHarmonyOS ? Icons.archive_outlined : Icons.ios_share_rounded'),
     );
   });
 

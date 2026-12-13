@@ -21,7 +21,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tabExercises => '动作库';
 
   @override
-  String get tabProfile => '用户';
+  String get tabProfile => '我的';
 
   @override
   String get commonCancel => '取消';
@@ -448,6 +448,60 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeIncompleteWorkoutMarker => '未完成训练计划';
 
   @override
+  String get moodGreat => '状态好';
+
+  @override
+  String get moodGood => '正好';
+
+  @override
+  String get moodMeh => '一般';
+
+  @override
+  String get moodTired => '累';
+
+  @override
+  String get moodSore => '不舒服';
+
+  @override
+  String get homeToday => '今天';
+
+  @override
+  String get homeRest => '休息';
+
+  @override
+  String get homeInProgress => '进行中';
+
+  @override
+  String get homeMetricSetsUnit => '组';
+
+  @override
+  String get homeMetricItemsUnit => '项';
+
+  @override
+  String get homeMetricMinutesUnit => '分钟';
+
+  @override
+  String homeDateMonthWeekday(int month, String weekday) {
+    return '$month月 周$weekday';
+  }
+
+  @override
+  String homeDateMonthDayWeekday(int month, int day, String weekday) {
+    return '$month月$day日 周$weekday';
+  }
+
+  @override
+  String homeMoodSemantics(String mood) {
+    return '感受：$mood';
+  }
+
+  @override
+  String get homeTrainedSemantics => '已训练';
+
+  @override
+  String get homeSelectedSemantics => '已选中';
+
+  @override
   String get homeRecordUpdated => '训练记录已更新';
 
   @override
@@ -549,30 +603,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get sharePosterBackground => '背景';
-
-  @override
-  String get sharePosterComponents => '组件';
-
-  @override
-  String get sharePosterUsePhoto => '使用照片';
-
-  @override
-  String get sharePosterPhotoSelected => '照片背景';
-
-  @override
-  String get sharePosterPresetDeepPurple => '深紫黑';
-
-  @override
-  String get sharePosterPresetWarmPaper => '暖米';
-
-  @override
-  String get sharePosterPresetEmber => 'Ember';
-
-  @override
-  String get sharePosterPresetForest => 'Forest';
-
-  @override
   String get sharePosterWorkoutName => '训练名称';
 
   @override
@@ -594,16 +624,100 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sharePosterNote => '训练备注';
 
   @override
-  String get sharePosterBrand => 'Yours 标识';
+  String get sharePosterBrand => '有思标识';
+
+  @override
+  String get sharePosterBrandPill => '有思';
+
+  @override
+  String get sharePosterExercisesUnit => '动作';
+
+  @override
+  String get sharePosterPickPhoto => '选择照片';
+
+  @override
+  String get sharePosterChangePhoto => '换一张';
+
+  @override
+  String get sharePosterSaveShort => '保存';
+
+  @override
+  String sharePosterDateLabel(int year, int month, int day, String weekday) {
+    return '$year年$month月$day日 周$weekday';
+  }
+
+  @override
+  String get sharePosterMoveTopLeft => '移到左上';
+
+  @override
+  String get sharePosterMoveTopRight => '移到右上';
+
+  @override
+  String get sharePosterMoveBottomLeft => '移到左下';
+
+  @override
+  String get sharePosterMoveBottomRight => '移到右下';
+
+  @override
+  String get sharePosterMoodHero => '心情';
+
+  @override
+  String get sharePosterStats => '数据';
+
+  @override
+  String get sharePosterFreeRecord => '自由';
+
+  @override
+  String get sharePosterBackSemantics => '关闭分享海报';
+
+  @override
+  String get sharePosterSaveSemantics => '保存到照片';
+
+  @override
+  String get sharePosterSavedSemantics => '已保存到照片';
+
+  @override
+  String get sharePosterSaveNeedPhoto => '请先选择背景照片';
+
+  @override
+  String sharePosterPosterIndex(String label, int index, int total) {
+    return '$label海报（$index/$total）';
+  }
+
+  @override
+  String get sharePosterKindDate => '日历';
+
+  @override
+  String get sharePosterKindMood => '心情';
+
+  @override
+  String get sharePosterKindPhoto => '照片';
+
+  @override
+  String get sharePosterHideElement => '从海报中隐藏';
+
+  @override
+  String sharePosterRestoreElement(String label) {
+    return '放回$label';
+  }
+
+  @override
+  String get sharePosterPrevPoster => '上一张海报';
+
+  @override
+  String get sharePosterNextPoster => '下一张海报';
 
   @override
   String get exerciseLibrary => '动作库';
 
   @override
-  String get profileTitle => '用户';
+  String get profileTitle => '我的';
 
   @override
   String get dataManagement => '数据管理';
+
+  @override
+  String get dataManagementDescription => '备份、Vault 与服务器同步';
 
   @override
   String get profileProcessingData => '正在处理数据...';
@@ -660,9 +774,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get profileProcessing => '处理中...';
-
-  @override
   String get profileCreateExport => '创建并导出';
 
   @override
@@ -681,12 +792,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profileCopyDiagnostics => '复制诊断';
 
   @override
-  String get profileLocalDataSafety => '本地数据安全';
-
-  @override
-  String get profileProcessingDataShort => '正在处理数据';
-
-  @override
   String get profileExportingVault => '正在导出 Vault';
 
   @override
@@ -694,9 +799,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get profileAvailable => '已有';
-
-  @override
-  String get profileManualExport => '手动导出';
 
   @override
   String get profileFile => '文件';
@@ -755,9 +857,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get profileICloudUnknown => 'iCloud Drive 状态未知。';
-
-  @override
-  String get profileLocalFirstRecord => '本地优先训练记录';
 
   @override
   String get profileToggleDark => '切换到夜间模式';
@@ -843,10 +942,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get exerciseName => '名称';
 
   @override
-  String get exerciseCategoryOne => '分类 1';
+  String get exerciseCategoryOne => '目标肌群';
 
   @override
-  String get exerciseCategoryTwo => '分类 2';
+  String get exerciseCategoryTwo => '所需器械';
 
   @override
   String get exerciseDescription => '介绍';
@@ -1151,13 +1250,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appearanceTitle => '外观';
 
   @override
-  String get appearanceDescription => '主题与显示方式';
-
-  @override
   String get themeTitle => '主题';
-
-  @override
-  String get themeSystem => '跟随系统';
 
   @override
   String get themeLight => '浅色';
@@ -1167,9 +1260,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get languageDescription => '选择有思使用的语言';
-
-  @override
-  String get aboutDescription => '官网、版本与更新';
 
   @override
   String settingsCurrentValue(String value) {
@@ -1358,4 +1448,516 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get commonRetry => '重试';
+
+  @override
+  String get workoutStatusDone => '已完成';
+
+  @override
+  String get workoutStatusCurrent => '该做这组';
+
+  @override
+  String get workoutStatusUpcoming => '还没轮到';
+
+  @override
+  String workoutActionProgress(int current, int total) {
+    return '动作 $current/$total';
+  }
+
+  @override
+  String workoutRestShort(String time) {
+    return '组间 $time';
+  }
+
+  @override
+  String workoutRestPlanned(String time) {
+    return '组间休息 · 计划 $time';
+  }
+
+  @override
+  String get workoutRestReadyHint => '休息中 · 准备好了也可以直接开始';
+
+  @override
+  String workoutRestOvertime(String time) {
+    return '该练了 +$time';
+  }
+
+  @override
+  String get workoutRestSkipShort => '跳过';
+
+  @override
+  String get workoutLessRest15 => '少休息 15 秒';
+
+  @override
+  String get workoutMoreRest15 => '多休息 15 秒';
+
+  @override
+  String get workoutRestSkipped => '已跳过休息';
+
+  @override
+  String get workoutRestDoneToast => '休息结束，该做下一组了';
+
+  @override
+  String workoutRestBubble(String time) {
+    return '休息 $time';
+  }
+
+  @override
+  String get workoutRestBubbleOver => '该练了';
+
+  @override
+  String workoutCompleteSetAction(int set) {
+    return '完成第 $set 组';
+  }
+
+  @override
+  String workoutUpdateSetAction(int set) {
+    return '更新第 $set 组';
+  }
+
+  @override
+  String workoutSetUpdated(int set) {
+    return '第 $set 组已更新';
+  }
+
+  @override
+  String get workoutSkipAheadAction => '先跳过前面，完成这组';
+
+  @override
+  String get workoutSkipAheadConfirm => '再点一次，确认跳过';
+
+  @override
+  String workoutSkipAheadWarning(String exercise, int set) {
+    return '$exercise 第 $set 组还没做 · 点这里回去';
+  }
+
+  @override
+  String workoutBackToExpected(String exercise, int set) {
+    return '回到该做的：$exercise 第 $set 组';
+  }
+
+  @override
+  String workoutSetOfTotal(int total) {
+    return '/ $total 组';
+  }
+
+  @override
+  String workoutScrubberTip(String exercise, int set) {
+    return '$exercise · 第 $set 组';
+  }
+
+  @override
+  String get workoutScrubberSemantic => '组别进度滑块';
+
+  @override
+  String get workoutEditRest => '调整组间休息';
+
+  @override
+  String get workoutEditNote => '编辑备注';
+
+  @override
+  String get workoutAddNote => '添加备注';
+
+  @override
+  String get workoutUnitReps => '次';
+
+  @override
+  String get profileCompanionPrefix => '有思陪你记录了';
+
+  @override
+  String get profileDaysUnit => '天';
+
+  @override
+  String profileSinceDate(String date) {
+    return '从 $date 开始';
+  }
+
+  @override
+  String get profileVolumeTitle => '训练量';
+
+  @override
+  String get profileRangeDay => '日';
+
+  @override
+  String get profileRangeWeek => '周';
+
+  @override
+  String get profileRangeMonth => '月';
+
+  @override
+  String get profileRangeYear => '年';
+
+  @override
+  String get navMainTabsLabel => '主导航';
+
+  @override
+  String get profileVolumeRangeLabel => '时间范围';
+
+  @override
+  String get profileSkillsTitle => '有思技能';
+
+  @override
+  String profileBackedUpAt(String time) {
+    return '$time 已备份';
+  }
+
+  @override
+  String get settingsAppearanceSystem => '系统';
+
+  @override
+  String aboutVersionLine(String version) {
+    return '版本 $version · 开源 · 本地优先';
+  }
+
+  @override
+  String get aboutOpenSourceLocal => '开源 · 本地优先';
+
+  @override
+  String get aboutWebsiteTitle => '官网';
+
+  @override
+  String get aboutGithubTitle => 'GitHub';
+
+  @override
+  String get aboutUpdateChecking => '检查中';
+
+  @override
+  String get aboutUpdateLatest => '已是最新';
+
+  @override
+  String aboutUpdateNewVersion(String version) {
+    return '有新版本 $version';
+  }
+
+  @override
+  String get aboutUpdateFailed => '检查失败';
+
+  @override
+  String get aboutLinkOpenFailed => '打不开';
+
+  @override
+  String get exerciseSearchOrCreateHint => '搜索或新建';
+
+  @override
+  String exerciseCreateInline(String name) {
+    return '新建「$name」';
+  }
+
+  @override
+  String get exerciseUncategorized => '未分类';
+
+  @override
+  String get exerciseHoldToDelete => '按住删除';
+
+  @override
+  String get exerciseDeleteDialogTitle => '删除动作';
+
+  @override
+  String exerciseDeleteDialogMessage(String name) {
+    return '确定要删除「$name」吗？';
+  }
+
+  @override
+  String get exerciseBodyPartHint => '部位';
+
+  @override
+  String get exerciseEquipmentHint => '器械';
+
+  @override
+  String get exerciseOptionalLabel => '可选';
+
+  @override
+  String get exerciseDescriptionPlaceholder => '简短说明，比如动作要点';
+
+  @override
+  String get exerciseNamePlaceholder => '动作名称';
+
+  @override
+  String get exerciseAddCustomChip => '其他';
+
+  @override
+  String get dataLastBackupLabel => '上次备份';
+
+  @override
+  String get dataNoBackupYet => '还没有备份';
+
+  @override
+  String get dataBackupAndShare => '备份并分享';
+
+  @override
+  String get dataCreateBackupOnly => '创建备份';
+
+  @override
+  String get dataSaveToICloud => '存到 iCloud';
+
+  @override
+  String dataICloudAt(String time) {
+    return 'iCloud · $time';
+  }
+
+  @override
+  String get dataICloudSignedOut => 'iCloud 未登录';
+
+  @override
+  String get dataICloudUnavailable => 'iCloud 不可用';
+
+  @override
+  String get dataBackupPlaintextNote => '备份文件没有加密，别公开分享。';
+
+  @override
+  String get dataBackupAndroidPlaintextNote => '备份文件没有加密，别公开分享。可在 Documents/有思/backups 中查看。';
+
+  @override
+  String get dataRestoreFromBackup => '从备份恢复';
+
+  @override
+  String dataVaultExportedAt(String time) {
+    return '$time 导出';
+  }
+
+  @override
+  String get dataVaultNotExported => '尚未导出';
+
+  @override
+  String get dataVaultExportBtn => '导出';
+
+  @override
+  String get dataVaultImportBtn => '导入 inbox';
+
+  @override
+  String get dataServerUnconfigured => '未设置';
+
+  @override
+  String get dataServerPendingCount => '条待同步';
+
+  @override
+  String get dataServerAllSynced => '全部已同步';
+
+  @override
+  String get dataServerSyncNow => '立即同步';
+
+  @override
+  String get dataServerSettingsTooltip => '服务器设置';
+
+  @override
+  String dataServerLatestSnapshot(String time) {
+    return '最近快照 $time';
+  }
+
+  @override
+  String get dataServerNoSnapshot => '服务器上还没有快照';
+
+  @override
+  String get restoreSourceTitle => '从哪里恢复';
+
+  @override
+  String get restoreSourceFile => '文件';
+
+  @override
+  String get restoreSourceFileSub => '选一个有思备份';
+
+  @override
+  String get restoreSourceICloud => 'iCloud Drive';
+
+  @override
+  String restoreSourceICloudRecent(String time) {
+    return '最近一份 $time';
+  }
+
+  @override
+  String get restoreSourceICloudPick => '选一个 iCloud 里的备份';
+
+  @override
+  String get restoreConfirmTitle => '恢复这一份？';
+
+  @override
+  String get restoreDefaultLabel => '有思备份';
+
+  @override
+  String get restoreServerSnapshotLabel => '服务器快照';
+
+  @override
+  String get restoreConfirmWarn => '本机现在的数据会被它替换。替换之前，会先自动另存一份。';
+
+  @override
+  String get restoreHoldAction => '按住恢复';
+
+  @override
+  String get restoreInProgress => '正在恢复…';
+
+  @override
+  String get restoreDoneTitle => '已恢复';
+
+  @override
+  String restoreDoneSafety(String name) {
+    return '原来的数据另存为「$name」';
+  }
+
+  @override
+  String get restoreDoneOk => '好';
+
+  @override
+  String get serverFieldUrl => '地址';
+
+  @override
+  String get serverFieldApiKey => 'API 密钥';
+
+  @override
+  String get serverFieldOptional => '可以不填';
+
+  @override
+  String get serverFieldApiKeyHint => '留空就不发送';
+
+  @override
+  String get serverTestBtn => '测试连接';
+
+  @override
+  String serverTestAvailable(int count) {
+    return '可用 · $count 条记录';
+  }
+
+  @override
+  String get serverTestFailed => '连不上';
+
+  @override
+  String get serverCopyDiagnostics => '复制诊断';
+
+  @override
+  String get serverCopied => '已复制';
+
+  @override
+  String get serverClearBtn => '清空';
+
+  @override
+  String get serverShowKeyTooltip => '显示密钥';
+
+  @override
+  String get serverHideKeyTooltip => '隐藏密钥';
+
+  @override
+  String get skillsTitle => '有思技能';
+
+  @override
+  String get skillsLead => '有思负责记，你的 AI 负责想。';
+
+  @override
+  String get skillsSec1Sub => '能做什么';
+
+  @override
+  String get skillsSec2Sub => '怎么用';
+
+  @override
+  String get skillsCap1Title => '制定计划';
+
+  @override
+  String get skillsCap1Desc => '把目标、时间和器械，变成一份能直接导入的训练计划。';
+
+  @override
+  String get skillsCap2Title => '调整计划';
+
+  @override
+  String get skillsCap2Desc => '改现有的计划，练过的记录一条不动。';
+
+  @override
+  String get skillsCap3Title => '扩展动作库';
+
+  @override
+  String get skillsCap3Desc => '计划里用到、库里没有的动作，顺手补上。';
+
+  @override
+  String get skillsCap4Title => '分析训练记录';
+
+  @override
+  String get skillsCap4Desc => '读你导出的记录，力量组和跑步、拉伸分开算。';
+
+  @override
+  String get skillsCap5Title => '排下一个周期';
+
+  @override
+  String get skillsCap5Desc => '照着你实际练过的样子，安排接下来几周。';
+
+  @override
+  String get skillsFineNote => '它只往 inbox/ 里放文件，导入前会先自己检查一遍。导不导入，由你在有思里决定。';
+
+  @override
+  String get skillsStep1Title => '安装';
+
+  @override
+  String get skillsStep1DescPrefix => '把 YoursVault 里的 ';
+
+  @override
+  String get skillsStep1DescSuffix => ' 放进你 AI 工具的技能目录。只需一次。';
+
+  @override
+  String get skillsStep1Action => '复制链接';
+
+  @override
+  String get skillsStep1Status => '链接已复制';
+
+  @override
+  String get skillsStep2Title => '导出';
+
+  @override
+  String get skillsStep2Desc => '把训练数据导出到 Vault。';
+
+  @override
+  String get skillsStep2Action => '导出';
+
+  @override
+  String skillsStep2Status(String when) {
+    return '$when 导出';
+  }
+
+  @override
+  String get skillsStep3Title => '告诉 AI';
+
+  @override
+  String get skillsStep3Desc => '把这句话发给它，后半句可以改。';
+
+  @override
+  String get skillsStep3Action => '复制';
+
+  @override
+  String get skillsStep3Status => '已复制';
+
+  @override
+  String get skillsStep4Title => '导入';
+
+  @override
+  String get skillsStep4Desc => 'AI 把文件放进 inbox/，回到有思导入。';
+
+  @override
+  String get skillsStep4Action => '导入';
+
+  @override
+  String get skillsPromptPrefix => '用 ';
+
+  @override
+  String get skillsPromptMiddle => ' 处理我的 Yours Vault。';
+
+  @override
+  String get skillsPromptEnd => '。';
+
+  @override
+  String get skillsPresetCycle => '排周期';
+
+  @override
+  String get skillsPresetLib => '补动作';
+
+  @override
+  String get skillsPresetBench => '看卧推';
+
+  @override
+  String get skillsPresetCycleText => '根据我最近 8 周的记录，安排下一个 4 周周期，每周练 4 天';
+
+  @override
+  String get skillsPresetLibText => '把我健身房能做的动作补进动作库：史密斯机、龙门架、哑铃到 30 kg';
+
+  @override
+  String get skillsPresetBenchText => '看看我近三个月的杠铃卧推是不是停滞了，下个月怎么调';
+
+  @override
+  String get skillsJustNow => '刚刚';
+
+  @override
+  String get aboutBrandTitle => '有思 Yours';
 }

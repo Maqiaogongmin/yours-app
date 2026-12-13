@@ -1,15 +1,19 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:yours/redesign/data/custom_exercise_models.dart';
+import 'package:flutter/services.dart';
 import 'package:yours/redesign/data/app_database.dart';
+import 'package:yours/redesign/data/custom_exercise_models.dart';
 import 'package:yours/redesign/data/local_training_database.dart';
 import 'package:yours/redesign/data/local_training_models.dart';
 import 'package:yours/redesign/data/local_training_repository.dart';
+import 'package:yours/redesign/data/redesign_data_refresh.dart';
+import 'package:yours/redesign/data/workout_mood.dart';
+import 'package:yours/redesign/design_system/yours_design_system.dart';
 import 'package:yours/redesign/localization/built_in_exercise_localizations.dart';
 import 'package:yours/redesign/localization/localization.dart';
 import 'package:yours/redesign/localization/localized_error.dart';
-import 'package:yours/redesign/design_system/yours_design_system.dart';
 import 'package:yours/redesign/pages/plan/exercise_picker_page.dart';
 import 'package:yours/redesign/pages/plan/local_gym_session_controller.dart';
 import 'package:yours/redesign/shareability/yours_workout_share_poster_page.dart';
@@ -21,6 +25,11 @@ part 'local_gym_mode_page/session_header_cards.dart';
 part 'local_gym_mode_page/session_log_card.dart';
 part 'local_gym_mode_page/session_completion_cards.dart';
 part 'local_gym_mode_page/session_fields.dart';
+part 'local_gym_mode_page/session_actions.dart';
+part 'local_gym_mode_page/session_sheets.dart';
+part 'local_gym_mode_page/scrubber_section.dart';
+part 'local_gym_mode_page/deck_stage.dart';
+part 'local_gym_mode_page/bottom_bar.dart';
 part 'local_gym_mode_page/input_bindings.dart';
 part 'local_gym_mode_page/page_chrome.dart';
 
@@ -34,16 +43,48 @@ class LocalGymModePage extends StatefulWidget {
   State<LocalGymModePage> createState() => _LocalGymModePageState();
 }
 
-class _LocalGymModePageState extends State<LocalGymModePage> with WidgetsBindingObserver {
+class _LocalGymModePageState extends State<LocalGymModePage>
+    with TickerProviderStateMixin, WidgetsBindingObserver {
   final LocalGymSessionController _session = LocalGymSessionController.instance;
 
   final _inputs = _LocalGymInputBindings();
   final _sessionNoteCtrl = TextEditingController();
+  late final DeckPosition _deck;
+  late final ValueNotifier<int> _visualNearest;
+
   String? _startError;
+  WorkoutMood? _sessionMood;
+  int _lastHandledCompletedEventId = 0;
+  int? _sheenFlat;
+  int _sheenTriggerId = 0;
+  int _readyPulseTriggerId = 0;
+  bool _wasRestOvertime = false;
+
+  bool _isDraggingCard = false;
+  double _dragStartPos = 0;
+  double _rawDragPos = 0;
+
+  Timer? _advanceTimer;
+  Timer? _sheenClearTimer;
+  Timer? _overtimeHapticTimer;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _lastHandledCompletedEventId = _session.lastCompletedEventId;
+    _wasRestOvertime = _session.isRestOvertime;
+
+    final initialFlat = _session.hasActions
+        ? (_session.isResting
+            ? (_session.restTargetFlat ?? _session.flatIndex)
+            : _session.flatIndex)
+        : 0;
+    _deck = DeckPosition(vsync: this, initial: initialFlat.toDouble())
+      ..count = math.max(1, _session.flatSets.length);
+    _visualNearest = ValueNotifier<int>(initialFlat);
+    _deck.anim.addListener(_syncVisualNearest);
+
     _session.addListener(_onSessionChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
@@ -52,12 +93,43 @@ class _LocalGymModePageState extends State<LocalGymModePage> with WidgetsBinding
     });
   }
 
+  void _syncVisualNearest() {
+    final nearest = _session.flatSets.isEmpty ? 0 : _deck.nearest;
+    if (_visualNearest.value != nearest) {
+      _visualNearest.value = nearest;
+    }
+  }
+
+  void _setSessionMood(WorkoutMood? mood) {
+    setState(() => _sessionMood = mood);
+  }
+
+  void _refreshUi() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
   Future<void> _startSession() async {
     try {
       await _session.startOrResume(widget.plan, widget.day);
-      if (mounted) {
-        _syncInputsForPosition(force: true);
+      if (!mounted) {
+        return;
       }
+      _sessionMood = null;
+      _lastHandledCompletedEventId = _session.lastCompletedEventId;
+      _wasRestOvertime = _session.isRestOvertime;
+      _deck.count = math.max(1, _session.flatSets.length);
+      final target = _session.isResting
+          ? (_session.restTargetFlat ?? _session.flatIndex)
+          : _session.flatIndex;
+      if (_session.hasActions && target != _session.flatIndex) {
+        _session.jumpToFlat(target);
+      }
+      _deck.jumpTo(target.toDouble());
+      _syncVisualNearest();
+      _syncInputsForPosition(force: true);
+      setState(() {});
     } on Object catch (error) {
       if (!mounted) {
         return;
@@ -67,157 +139,28 @@ class _LocalGymModePageState extends State<LocalGymModePage> with WidgetsBinding
   }
 
   void _onSessionChanged() {
-    if (mounted) {
-      _syncInputsForPosition();
-      setState(() {});
+    if (!mounted) {
+      return;
     }
+    _deck.count = math.max(1, _session.flatSets.length);
+    _syncInputsForPosition();
+    _handleCompletionEvent();
+    _handleRestOvertimeTransition();
+
+    if (_advanceTimer?.isActive != true &&
+        !_isDraggingCard &&
+        !_session.isFinished &&
+        _session.hasActions &&
+        _deck.isSettled &&
+        _deck.nearest != _session.flatIndex) {
+      _deck.jumpTo(_session.flatIndex.toDouble());
+    }
+    _syncVisualNearest();
+    setState(() {});
   }
 
   void _syncInputsForPosition({bool force = false}) {
     _inputs.syncForPosition(_session, force: force);
-  }
-
-  Future<void> _saveSet() async {
-    await _inputs.persist(_session);
-    await _session.saveSet(
-      weight: _inputs.standardWeight,
-      reps: _inputs.standardReps,
-      restSeconds: _inputs.standardRestSeconds,
-    );
-  }
-
-  Future<void> _saveFreeRecord() async {
-    await _inputs.persist(_session);
-    await _session.completeFreeRecord(
-      weight: _inputs.freeWeight,
-      durationSeconds: _inputs.freeDurationSeconds,
-      restSeconds: _inputs.freeRestSeconds,
-    );
-  }
-
-  Future<void> _finishSession({bool openPoster = false}) async {
-    final shareDate = DateTime.now();
-    final messenger = ScaffoldMessenger.of(context);
-    await _session.finishSessionLocal(note: _sessionNoteCtrl.text.trim());
-    if (!mounted) {
-      return;
-    }
-    messenger.showSnackBar(
-      SnackBar(content: Text(context.l10n.workoutSavedLocal), behavior: SnackBarBehavior.floating),
-    );
-    unawaited(_showFinishBackupMessageWhenReady(messenger));
-    if (openPoster) {
-      final repository = LocalTrainingRepository(locator<LocalTrainingDatabase>());
-      await openWorkoutSharePoster(
-        context: context,
-        repository: repository,
-        date: shareDate,
-      );
-      if (!mounted) {
-        return;
-      }
-    }
-    if (mounted) {
-      Navigator.pop(context);
-    }
-  }
-
-  Future<void> _confirmEarlyFinishSession() async {
-    final hasCompletedSets = _session.hasCompletedSets;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(context.l10n.workoutEndTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              hasCompletedSets ? context.l10n.workoutEndIncomplete : context.l10n.workoutEndEmpty,
-            ),
-            if (hasCompletedSets) ...[
-              const SizedBox(height: 14),
-              TextField(
-                controller: _sessionNoteCtrl,
-                minLines: 2,
-                maxLines: 4,
-                textInputAction: TextInputAction.newline,
-                decoration: InputDecoration(
-                  labelText: context.l10n.workoutPostNote,
-                  hintText: context.l10n.workoutPostNoteHint,
-                  border: OutlineInputBorder(),
-                ),
-              ),
-            ],
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(context.l10n.commonCancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(
-              context.l10n.workoutEnd,
-              style: context
-                  .yoursText(YoursTextRole.body)
-                  .copyWith(color: kRed, fontWeight: FontWeight.w800),
-            ),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) {
-      return;
-    }
-    final messenger = ScaffoldMessenger.of(context);
-    await _inputs.persist(_session);
-    await _session.finishSessionLocal(
-      note: _sessionNoteCtrl.text.trim(),
-    );
-    if (!mounted) {
-      return;
-    }
-    messenger.showSnackBar(
-      SnackBar(content: Text(context.l10n.workoutSavedLocal), behavior: SnackBarBehavior.floating),
-    );
-    unawaited(_showFinishBackupMessageWhenReady(messenger));
-    Navigator.pop(context);
-  }
-
-  Future<void> _showFinishBackupMessageWhenReady(ScaffoldMessengerState messenger) async {
-    final l10n = context.l10n;
-    final result = await _session.createFinishBackup();
-    final message = result.backupCreated
-        ? l10n.workoutSavedBackup(result.backupFileName ?? '')
-        : l10n.workoutSavedBackupFailed(
-            result.backupError == null ? l10n.commonUnknownError : '${result.backupError}',
-          );
-    messenger.showSnackBar(
-      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
-    );
-  }
-
-  Future<bool> _undoCurrentSet() async {
-    final undo = await _session.undoCurrentSet();
-    if (undo == null || !mounted) {
-      return false;
-    }
-    _inputs.restore(undo);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(context.l10n.workoutSetUndone)),
-    );
-    return true;
-  }
-
-  void _previewPreviousSet() {
-    final moved = _session.previewPreviousSet();
-    if (!moved && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.workoutFirstSet)),
-      );
-    }
   }
 
   Future<void> _exitWorkoutPage() async {
@@ -225,15 +168,6 @@ class _LocalGymModePageState extends State<LocalGymModePage> with WidgetsBinding
       return;
     }
     await Navigator.maybePop(context);
-  }
-
-  void _goToNextSetPreview() {
-    final moved = _session.previewNextSet();
-    if (!moved && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.workoutLastSet)),
-      );
-    }
   }
 
   Future<void> _dismissKeyboardAndPersist() async {
@@ -254,105 +188,123 @@ class _LocalGymModePageState extends State<LocalGymModePage> with WidgetsBinding
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _session.removeListener(_onSessionChanged);
+    _deck.anim.removeListener(_syncVisualNearest);
+    _advanceTimer?.cancel();
+    _sheenClearTimer?.cancel();
+    _overtimeHapticTimer?.cancel();
+    _visualNearest.dispose();
+    _deck.dispose();
     _inputs.dispose();
     _sessionNoteCtrl.dispose();
     super.dispose();
   }
 
+  Color _statusColorFor(BuildContext context, GymSetStatus status) {
+    final palette = context.yoursPalette;
+    return switch (status) {
+      GymSetStatus.done => palette.success,
+      GymSetStatus.expected => palette.accent,
+      GymSetStatus.pending => palette.subtle,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final palette = context.yoursPalette;
-    if (_startError != null) {
+    if (_startError != null || !_session.hasActions) {
+      final body = _startError != null
+          ? _LocalGymEmptyState(
+              message: context.l10n.workoutTimerStartFailed(
+                _startError ?? context.l10n.commonUnknownError,
+              ),
+            )
+          : Padding(
+              padding: const EdgeInsets.all(kGutter),
+              child: _LocalGymEmptyState(message: context.l10n.workoutNoActions),
+            );
       return Scaffold(
         backgroundColor: palette.bg,
-        appBar: _localGymAppBar(
+        appBar: _localGymFallbackAppBar(
           context,
           context.l10n.workoutTimer,
           session: _session,
           onBack: _exitWorkoutPage,
           onEnd: _confirmEarlyFinishSession,
         ),
-        body: _LocalGymEmptyState(
-          message: context.l10n.workoutTimerStartFailed(
-            _startError ?? context.l10n.commonUnknownError,
-          ),
-        ),
-      );
-    }
-    if (!_session.hasActions) {
-      return Scaffold(
-        backgroundColor: palette.bg,
-        appBar: _localGymAppBar(
-          context,
-          context.l10n.workoutTimer,
-          session: _session,
-          onBack: _exitWorkoutPage,
-          onEnd: _confirmEarlyFinishSession,
-        ),
-        body: Padding(
-          padding: const EdgeInsets.all(kGutter),
-          child: _LocalGymEmptyState(message: context.l10n.workoutNoActions),
-        ),
+        body: body,
       );
     }
 
+    final sets = _session.flatSets;
+    final total = sets.length;
+    final size = MediaQuery.sizeOf(context);
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 100;
+    final isTabletLandscape = size.shortestSide >= 700 && size.width > size.height;
+    final planTitle = _session.day?.name.trim().isNotEmpty == true
+        ? _session.day!.name
+        : (_session.plan?.name ?? widget.plan.name);
+
     return Scaffold(
       backgroundColor: palette.bg,
-      appBar: _localGymAppBar(
-        context,
-        _session.isFinished ? context.l10n.workoutSummary : context.l10n.workoutTimer,
-        session: _session,
-        onBack: _exitWorkoutPage,
-        onEnd: _confirmEarlyFinishSession,
-      ),
+      resizeToAvoidBottomInset: true,
       body: GestureDetector(
         behavior: HitTestBehavior.translucent,
         onTap: () => unawaited(_dismissKeyboardAndPersist()),
-        onHorizontalDragEnd: (details) async {
-          await _dismissKeyboardAndPersist();
-          final velocity = details.primaryVelocity ?? 0;
-          if (velocity > 450) {
-            _previewPreviousSet();
-          } else if (velocity < -450) {
-            _goToNextSetPreview();
-          }
-        },
-        child: ListView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: const EdgeInsets.fromLTRB(kGutter, 16, kGutter, 28),
+        child: Stack(
           children: [
-            _LocalGymHeaderCard(
-              session: _session,
-              fallbackPlanName: widget.plan.name,
-              elapsedText: _formatLocalGymDuration(_session.elapsed),
-            ),
-            const SizedBox(height: 14),
-            if (_session.isFinished)
-              _LocalGymSummaryCard(
-                session: _session,
-                sessionNoteCtrl: _sessionNoteCtrl,
-                onUndoCurrentSet: _undoCurrentSet,
-                onFinishSession: _finishSession,
-              )
-            else if (_session.isResting)
-              _LocalGymRestCard(session: _session, onUndoCurrentSet: _undoCurrentSet)
-            else
-              _LocalGymLogCard(
-                session: _session,
-                weightCtrl: _inputs.weightCtrl,
-                repsCtrl: _inputs.repsCtrl,
-                restCtrl: _inputs.restCtrl,
-                freeWeightCtrl: _inputs.freeWeightCtrl,
-                freeDurationCtrl: _inputs.freeDurationCtrl,
-                freeRestCtrl: _inputs.freeRestCtrl,
-                actionNoteCtrl: _inputs.actionNoteCtrl,
-                onReplaceCurrentExercise: _replaceCurrentExercise,
-                onSaveSet: _saveSet,
-                onSaveFreeRecord: _saveFreeRecord,
-                onUndoCurrentSet: _undoCurrentSet,
-                onInputChanged: () => unawaited(_inputs.persist(_session)),
-                onNoteChanged: () => unawaited(_inputs.persist(_session, markNoteEdited: true)),
+              Positioned.fill(
+                child: ValueListenableBuilder<int>(
+                  valueListenable: _visualNearest,
+                  builder: (context, nearestVal, _) {
+                    final nearest = total == 0 ? 0 : nearestVal.clamp(0, total - 1);
+                    final nearestRef = total == 0 ? const GymSetRef(0, 1) : sets[nearest];
+                    final nearestStatus =
+                        total == 0 ? GymSetStatus.expected : _session.statusOf(nearest);
+                    final statusColor = _session.isFinished
+                        ? palette.success
+                        : _statusColorFor(context, nearestStatus);
+                    return YoursGlassBackdrop(
+                      setNumber: _session.isFinished ? total : nearestRef.setIndex,
+                      statusColor: statusColor,
+                      positionListenable: _deck.anim,
+                      positionValue: () => _deck.value,
+                      nearestIndex: nearest,
+                    );
+                  },
+                ),
               ),
+              SafeArea(
+                child: Column(
+                  children: [
+                    ValueListenableBuilder<int>(
+                      valueListenable: _visualNearest,
+                      builder: (context, nearestVal, _) {
+                        final nearest = total == 0 ? 0 : nearestVal.clamp(0, total - 1);
+                        return _LocalGymTopBar(
+                          session: _session,
+                          title: _session.isFinished ? context.l10n.workoutSummary : planTitle,
+                          activeIndex: nearest,
+                          onBack: _exitWorkoutPage,
+                          onTapRestPill: () {
+                            final target = _session.restTargetFlat;
+                            if (target != null) {
+                              unawaited(_settleDeckTo(target));
+                            }
+                          },
+                          onEnd: _confirmEarlyFinishSession,
+                        );
+                      },
+                    ),
+                    _buildActiveArea(
+                      context: context,
+                      sets: sets,
+                      total: total,
+                      keyboardOpen: keyboardOpen,
+                      isTabletLandscape: isTabletLandscape,
+                    ),
+                ],
+              ),
+            ),
           ],
         ),
       ),

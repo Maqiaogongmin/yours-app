@@ -109,6 +109,7 @@ mixin _WorkoutQueryMixin {
               ? session.daySyncIdSnapshot.trim()
               : directDay?.syncId ?? '',
           note: session.note,
+          mood: WorkoutMood.fromKey(session.mood),
           logs: _toWorkoutLogEditModelsWithDisplayIndexes(logs),
         ),
       );

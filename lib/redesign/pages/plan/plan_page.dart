@@ -42,6 +42,7 @@ class _PlanPageState extends State<PlanPage> {
   static final _logger = Logger('PlanPage');
   late final LocalTrainingRepository _repository;
   late final Future<void> _initFuture;
+  late Stream<List<AppPlan>> _plansStream;
   bool _showArchived = false;
 
   @override
@@ -49,6 +50,7 @@ class _PlanPageState extends State<PlanPage> {
     super.initState();
     _repository = widget.repository ?? LocalTrainingRepository(locator<LocalTrainingDatabase>());
     _initFuture = _initializeDatabase();
+    _plansStream = _repository.watchPlans(archived: _showArchived);
   }
 
   Future<void> _initializeDatabase() async {
@@ -171,7 +173,6 @@ class _PlanPageState extends State<PlanPage> {
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.yoursPalette;
     return FutureBuilder<void>(
       future: _initFuture,
       builder: (context, initSnapshot) {
@@ -187,19 +188,21 @@ class _PlanPageState extends State<PlanPage> {
         }
 
         return StreamBuilder<List<AppPlan>>(
-          stream: _repository.watchPlans(archived: _showArchived),
+          stream: _plansStream,
           builder: (context, snapshot) {
             final plans = snapshot.data ?? [];
             return SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 28),
+              padding: EdgeInsets.fromLTRB(
+                kGutter,
+                12,
+                kGutter,
+                YoursFloatingTabBar.contentBottomPadding(context),
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   YoursPageHeader(
                     title: context.l10n.planTitle,
-                    subtitle: plans.isEmpty
-                        ? context.l10n.planNone
-                        : context.l10n.planCount(plans.length),
                     trailing: TextButton(
                       key: const ValueKey('plan-create'),
                       onPressed: _createPlan,
@@ -218,7 +221,15 @@ class _PlanPageState extends State<PlanPage> {
                         (true, context.l10n.planArchived),
                       ],
                       selected: _showArchived,
-                      onChanged: (value) => setState(() => _showArchived = value),
+                      onChanged: (value) {
+                        if (value == _showArchived) {
+                          return;
+                        }
+                        setState(() {
+                          _showArchived = value;
+                          _plansStream = _repository.watchPlans(archived: value);
+                        });
+                      },
                     ),
                   ),
 
@@ -233,21 +244,15 @@ class _PlanPageState extends State<PlanPage> {
                       onAction: _showArchived ? null : _createPlan,
                     )
                   else
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: Text(
-                        context.l10n.planSwipeHint,
-                        style: context
-                            .yoursText(YoursTextRole.body)
-                            .copyWith(
-                              fontSize: 13,
-                              color: palette.muted,
-                            ),
-                      ),
-                    ),
-                  if (plans.isNotEmpty)
                     ...List.generate(plans.length, (i) {
                       final p = plans[i];
+                      final scheduledDays = p.days.values
+                          .where((day) => day.actions.isNotEmpty)
+                          .length;
+                      final summary = context.l10n.planSummary(p.totalWeeks, p.daysPerWeek);
+                      final subtitle = scheduledDays > 0
+                          ? context.l10n.planScheduledDays(summary, scheduledDays)
+                          : summary;
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 12),
                         child: _SwipeActionsWrapper(
@@ -259,29 +264,45 @@ class _PlanPageState extends State<PlanPage> {
                             child: YoursListActionCard(
                               key: ValueKey('plan-card-${p.id ?? i}'),
                               title: p.name,
-                              subtitle: context.l10n.planSummary(p.totalWeeks, p.daysPerWeek),
+                              subtitle: subtitle,
                               detail: null,
                               minHeight: 110,
                               shadow: true,
                               trailing: PopupMenuButton<String>(
                                 key: ValueKey('plan-menu-${p.id ?? i}'),
-                                tooltip: _showArchived
-                                    ? context.l10n.planRestoreActive
-                                    : context.l10n.planArchive,
                                 onSelected: (value) {
-                                  if (value == 'archive') {
-                                    _setPlanArchived(p, true);
-                                  } else if (value == 'restore') {
-                                    _setPlanArchived(p, false);
+                                  switch (value) {
+                                    case 'edit':
+                                      _editPlan(p);
+                                    case 'archive':
+                                      _setPlanArchived(p, true);
+                                    case 'restore':
+                                      _setPlanArchived(p, false);
+                                    case 'delete':
+                                      _deletePlan(p);
                                   }
                                 },
                                 itemBuilder: (context) => [
+                                  PopupMenuItem(
+                                    value: 'edit',
+                                    child: Text(context.l10n.commonEdit),
+                                  ),
                                   PopupMenuItem(
                                     value: _showArchived ? 'restore' : 'archive',
                                     child: Text(
                                       _showArchived
                                           ? context.l10n.planRestoreActive
                                           : context.l10n.planArchive,
+                                    ),
+                                  ),
+                                  PopupMenuItem(
+                                    value: 'delete',
+                                    child: Text(
+                                      context.l10n.commonDelete,
+                                      style: context.yoursText(
+                                        YoursTextRole.body,
+                                        tone: YoursTone.danger,
+                                      ),
                                     ),
                                   ),
                                 ],

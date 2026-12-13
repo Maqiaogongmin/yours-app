@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yours/l10n/app_localizations.dart';
 import 'package:yours/redesign/data/app_database.dart';
 import 'package:yours/redesign/data/app_update_service.dart';
@@ -13,6 +14,8 @@ import 'package:yours/redesign/data/custom_exercise_repository.dart';
 import 'package:yours/redesign/data/local_training_database.dart';
 import 'package:yours/redesign/data/local_training_models.dart';
 import 'package:yours/redesign/data/local_training_repository.dart';
+import 'package:yours/redesign/data/workout_mood.dart';
+import 'package:yours/redesign/design_system/yours_design_system.dart';
 import 'package:yours/redesign/pages/exercises/exercise_library_page.dart';
 import 'package:yours/redesign/pages/home/home_page.dart';
 import 'package:yours/redesign/pages/plan/local_gym_mode_page.dart';
@@ -26,6 +29,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
     await locator.reset();
   });
 
@@ -40,13 +44,15 @@ void main() {
     addTearDown(db.close);
     locator.registerSingleton<LocalTrainingDatabase>(db);
     final repository = _NoSeedTrainingRepository(db);
-    final recordDate = DateTime(DateTime.now().year, DateTime.now().month, 10, 8);
-    final emptyDate = DateTime(DateTime.now().year, DateTime.now().month, 11);
+    final now = DateTime.now();
+    final targetMonth = now.day >= 3 ? DateTime(now.year, now.month) : DateTime(now.year, now.month - 1);
+    final recordDate = DateTime(targetMonth.year, targetMonth.month, 1, 8);
+    final emptyDate = DateTime(targetMonth.year, targetMonth.month, 2);
     final plan = LocalTrainingPlanModel(name: '页面验收计划', totalWeeks: 1, daysPerWeek: 1);
     plan.days['1-1'] = LocalTrainingDayModel(
       week: 1,
       day: 1,
-      name: 'D1',
+      name: '推日 A',
       actions: [LocalTrainingActionModel(name: '深蹲')],
     );
     await repository.savePlan(plan);
@@ -74,33 +80,33 @@ void main() {
     await tester.pumpWidget(_testApp(HomePage(repository: repository)));
     await tester.pumpAndSettle();
 
+    if (targetMonth.month != now.month || targetMonth.year != now.year) {
+      await tester.drag(find.byType(PageView), const Offset(320, 0));
+      await tester.pumpAndSettle();
+    }
+
     await tester.tap(
       find.byKey(ValueKey('home-day-${recordDate.year}-${recordDate.month}-${recordDate.day}')),
     );
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('home-record-card')), findsOneWidget);
+    expect(find.text('推日 A'), findsOneWidget);
     expect(find.text(longNote), findsOneWidget);
-    expect(find.byIcon(Icons.ios_share_outlined), findsOneWidget);
-    final volumeTop = tester.getTopLeft(find.text('总训练量 kg')).dy;
-    final setTop = tester.getTopLeft(find.text('有效组')).dy;
-    final minuteTop = tester.getTopLeft(find.text('分钟')).dy;
-    expect((volumeTop - setTop).abs(), lessThan(2));
-    expect((volumeTop - minuteTop).abs(), lessThan(2));
-    final statusRect = tester.getRect(find.text('已记录'));
-    final shareRect = tester.getRect(find.widgetWithIcon(IconButton, Icons.ios_share_outlined));
-    expect(statusRect.right, lessThan(shareRect.left));
-    final shareButton = tester.widget<IconButton>(
-      find.widgetWithIcon(IconButton, Icons.ios_share_outlined),
-    );
-    expect(shareButton.style?.backgroundColor?.resolve({}), Colors.transparent);
-    expect(shareButton.style?.foregroundColor?.resolve({}), isNot(Colors.red));
+    expect(find.byIcon(Icons.ios_share_outlined), findsNothing);
+    expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
+    expect(find.byType(YoursMoodField), findsNothing);
+    expect(find.byKey(const ValueKey('home-hero-numeral')), findsOneWidget);
+    expect(find.text('kg'), findsOneWidget);
+    expect(find.text('组'), findsOneWidget);
+    expect(find.text('分钟'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     await tester.tap(
       find.byKey(ValueKey('home-day-${emptyDate.year}-${emptyDate.month}-${emptyDate.day}')),
     );
-    await tester.pump();
-    expect(find.text('当天还没有训练记录'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('休息'), findsOneWidget);
+    expect(find.byIcon(Icons.ios_share_outlined), findsNothing);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
@@ -111,12 +117,13 @@ void main() {
     addTearDown(db.close);
     locator.registerSingleton<LocalTrainingDatabase>(db);
     final repository = _NoSeedTrainingRepository(db);
-    final recordDate = DateTime(DateTime.now().year, DateTime.now().month, 12, 8);
+    final now = DateTime.now();
+    final recordDate = DateTime(now.year, now.month, 1, 8);
     final plan = LocalTrainingPlanModel(name: '自由记录计划', totalWeeks: 1, daysPerWeek: 1);
     plan.days['1-1'] = LocalTrainingDayModel(
       week: 1,
       day: 1,
-      name: 'D1',
+      name: '有氧',
       actions: [LocalTrainingActionModel(name: '快走', recordMode: localRecordModeFree)],
     );
     await repository.savePlan(plan);
@@ -146,11 +153,14 @@ void main() {
     await tester.tap(
       find.byKey(ValueKey('home-day-${recordDate.year}-${recordDate.month}-${recordDate.day}')),
     );
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('home-record-card')), findsOneWidget);
-    expect(find.text('自由项目'), findsOneWidget);
-    expect(find.text('有效组'), findsNothing);
+    expect(find.text('有氧'), findsOneWidget);
+    expect(find.text('项'), findsOneWidget);
+    expect(find.text('分钟'), findsOneWidget);
+    expect(find.text('组'), findsNothing);
+    expect(find.text('kg'), findsNothing);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
@@ -161,7 +171,8 @@ void main() {
     addTearDown(db.close);
     locator.registerSingleton<LocalTrainingDatabase>(db);
     final repository = _NoSeedTrainingRepository(db);
-    final recordDate = DateTime(DateTime.now().year, DateTime.now().month, 13, 8);
+    final now = DateTime.now();
+    final recordDate = DateTime(now.year, now.month, 1, 8);
     final plan = LocalTrainingPlanModel(name: '历史未完成标记', totalWeeks: 1, daysPerWeek: 1);
     plan.days['1-1'] = LocalTrainingDayModel(
       week: 1,
@@ -195,16 +206,165 @@ void main() {
     await tester.tap(
       find.byKey(ValueKey('home-day-${recordDate.year}-${recordDate.month}-${recordDate.day}')),
     );
-    await tester.pump();
+    await tester.pumpAndSettle();
 
-    expect(find.text('已记录'), findsOneWidget);
     expect(find.text('状态不佳，收工。'), findsOneWidget);
-    expect(find.text('未完成'), findsNothing);
     expect(find.text('未完成训练计划'), findsNothing);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
   });
+
+  testWidgets('home renders mood field, hides empty note, and jumps back to today', (
+    tester,
+  ) async {
+    final db = LocalTrainingDatabase.inMemory(NativeDatabase.memory());
+    addTearDown(db.close);
+    locator.registerSingleton<LocalTrainingDatabase>(db);
+    final repository = _NoSeedTrainingRepository(db);
+    final now = DateTime.now();
+    final targetMonth = now.day >= 2 ? DateTime(now.year, now.month) : DateTime(now.year, now.month - 1);
+    final moodDate = DateTime(targetMonth.year, targetMonth.month, 1, 8);
+    final plan = LocalTrainingPlanModel(name: '感受卡片测试计划', totalWeeks: 1, daysPerWeek: 1);
+    plan.days['1-1'] = LocalTrainingDayModel(
+      week: 1,
+      day: 1,
+      name: '拉日 A',
+      actions: [LocalTrainingActionModel(name: '深蹲')],
+    );
+    await repository.savePlan(plan);
+    final savedPlan = (await repository.getPlans()).single;
+    final day = savedPlan.days.values.single;
+    final sessionId = await repository.startSession(savedPlan, day);
+    await repository.addLog(
+      sessionId: sessionId,
+      routineId: savedPlan.id!,
+      dayId: day.id,
+      exerciseName: '深蹲',
+      setIndex: 1,
+      weight: 90,
+      reps: 5,
+      durationSeconds: 0,
+    );
+    await repository.updateWorkoutSession(
+      sessionId: sessionId,
+      startedAt: moodDate,
+      endedAt: moodDate.add(const Duration(minutes: 30)),
+      note: '',
+      mood: WorkoutMood.great,
+    );
+
+    await tester.pumpWidget(_testApp(HomePage(repository: repository)));
+    await tester.pumpAndSettle();
+
+    AnimatedOpacity todayChipOpacity() => tester.widget<AnimatedOpacity>(
+      find.ancestor(
+        of: find.byKey(const ValueKey('home-jump-today')),
+        matching: find.byType(AnimatedOpacity),
+      ),
+    );
+    expect(todayChipOpacity().opacity, 0.0);
+
+    if (targetMonth.month != now.month || targetMonth.year != now.year) {
+      await tester.drag(find.byType(PageView), const Offset(320, 0));
+      await tester.pumpAndSettle();
+    }
+
+    await tester.tap(
+      find.byKey(ValueKey('home-day-${moodDate.year}-${moodDate.month}-${moodDate.day}')),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.byType(YoursMoodField), findsOneWidget);
+    expect(find.byIcon(Icons.ios_share_outlined), findsNothing);
+    expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
+    expect(find.textContaining('${moodDate.month}月${moodDate.day}日'), findsOneWidget);
+    expect(find.text('拉日 A'), findsOneWidget);
+    expect(todayChipOpacity().opacity, 1.0);
+
+    await tester.tap(find.byKey(const ValueKey('home-jump-today')));
+    await tester.pumpAndSettle();
+    expect(todayChipOpacity().opacity, 0.0);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
+
+  testWidgets('workout record detail page saves selected mood', (tester) async {
+    final db = LocalTrainingDatabase.inMemory(NativeDatabase.memory());
+    addTearDown(db.close);
+    locator.registerSingleton<LocalTrainingDatabase>(db);
+    final repository = _NoSeedTrainingRepository(db);
+    final date = DateTime(2026, 6, 5, 9);
+    final plan = LocalTrainingPlanModel(name: '详情感受测试', totalWeeks: 1, daysPerWeek: 1);
+    plan.days['1-1'] = LocalTrainingDayModel(
+      week: 1,
+      day: 1,
+      name: '推日',
+      actions: [LocalTrainingActionModel(name: '卧推')],
+    );
+    await repository.savePlan(plan);
+    final savedPlan = (await repository.getPlans()).single;
+    final day = savedPlan.days.values.single;
+    final sessionId = await repository.startSession(savedPlan, day);
+    await repository.addLog(
+      sessionId: sessionId,
+      routineId: savedPlan.id!,
+      dayId: day.id,
+      exerciseName: '卧推',
+      setIndex: 1,
+      weight: 60,
+      reps: 8,
+      durationSeconds: 0,
+    );
+    await repository.updateWorkoutSession(
+      sessionId: sessionId,
+      startedAt: date,
+      endedAt: date.add(const Duration(minutes: 40)),
+      note: '详情测试',
+    );
+
+    await tester.pumpWidget(
+      _testApp(WorkoutRecordDetailPage(date: date, repository: repository)),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('mood-picker-tired')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('保存'));
+    await tester.pumpAndSettle();
+
+    final saved = (await repository.getWorkoutSessionsForDate(date)).single;
+    expect(saved.mood, WorkoutMood.tired);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'HomeWeatherController survives pause/resume transitions at full tier',
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    (tester) async {
+      await tester.pumpWidget(
+        _testApp(
+          Builder(
+            builder: (context) => const SizedBox(width: 390, height: 844),
+          ),
+        ),
+      );
+      final controller = HomeWeatherController(vsync: const TestVSync());
+      controller.setViewportSize(const Size(390, 844));
+      controller.setMood(WorkoutMood.great);
+      expect(controller.isRunning, isTrue);
+
+      controller.syncEnvironment(homeTabSelected: false);
+      expect(controller.isRunning, isFalse);
+
+      controller.syncEnvironment(homeTabSelected: true);
+      expect(controller.isRunning, isTrue);
+      controller.dispose();
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('plan page preserves filters, cards, menus, and swipe actions', (tester) async {
     final db = LocalTrainingDatabase.inMemory(NativeDatabase.memory());
@@ -236,7 +396,7 @@ void main() {
     expect(find.text('编辑'), findsWidgets);
     expect(find.text('删除'), findsWidgets);
 
-    await tester.tap(find.text('已归档'));
+    await tester.tap(find.bySemanticsLabel('已归档'));
     await tester.pumpAndSettle();
     expect(find.text('已归档计划'), findsOneWidget);
     await tester.tap(find.byKey(ValueKey('plan-menu-$archivedId')));
@@ -245,11 +405,13 @@ void main() {
     Navigator.of(tester.element(find.text('恢复使用'))).pop();
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('使用中'));
+    await tester.tap(find.bySemanticsLabel('使用中'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(ValueKey('plan-menu-$activeId')));
     await tester.pumpAndSettle();
+    expect(find.text('编辑'), findsWidgets);
     expect(find.text('归档'), findsOneWidget);
+    expect(find.text('删除'), findsWidgets);
     Navigator.of(tester.element(find.text('归档'))).pop();
     await tester.pumpAndSettle();
     await tester.pumpWidget(const SizedBox.shrink());
@@ -259,7 +421,113 @@ void main() {
   testWidgets('local gym mode starts and renders active workout inputs', (tester) async {
     final db = LocalTrainingDatabase.inMemory(NativeDatabase.memory());
     locator.registerSingleton<LocalTrainingDatabase>(db);
-    addTearDown(() async {
+    try {
+      final repository = _NoSeedTrainingRepository(db);
+      final plan = LocalTrainingPlanModel(name: '训练中页面验收计划', totalWeeks: 1, daysPerWeek: 1);
+      plan.days['1-1'] = LocalTrainingDayModel(
+        week: 1,
+        day: 1,
+        name: 'D1',
+        actions: [
+          LocalTrainingActionModel(
+            name: '深蹲',
+            targetSets: 3,
+            targetReps: 8,
+            targetWeight: 80,
+            targetRestSeconds: 90,
+            note: '计划动作备注',
+          ),
+        ],
+      );
+      await repository.savePlan(plan);
+      final savedPlan = (await repository.getPlans()).single;
+      final day = savedPlan.days.values.single;
+      await LocalGymSessionController.instance.startOrResume(savedPlan, day);
+
+      await tester.pumpWidget(_testApp(LocalGymModePage(plan: savedPlan, day: day)));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('D1'), findsOneWidget);
+      expect(find.text('杠铃深蹲'), findsWidgets);
+      expect(find.byKey(const ValueKey('gym-primary-button')), findsOneWidget);
+
+      TextField fieldByKey(String key) => tester.widget<TextField>(find.byKey(ValueKey(key)));
+      expect(fieldByKey('gym-weight-input').controller?.text, '80');
+      expect(fieldByKey('gym-reps-input').controller?.text, '8');
+      expect(find.text('计划动作备注'), findsWidgets);
+
+      await tester.enterText(find.byKey(const ValueKey('gym-weight-input')), '82.5');
+      await tester.enterText(find.byKey(const ValueKey('gym-reps-input')), '7');
+
+      await tester.tap(find.byKey(const ValueKey('gym-card-menu')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(find.text('调整组间休息'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      final restInputFinder = find.byWidgetPredicate(
+        (widget) => widget is TextField && widget.decoration?.labelText == '休息时间 s',
+      );
+      expect(tester.widget<TextField>(restInputFinder).controller?.text, '90');
+      await tester.enterText(restInputFinder, '0');
+      await tester.tap(find.text('完成'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      await tester.tap(find.byKey(const ValueKey('gym-primary-button')));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 250)),
+      );
+      await tester.pump();
+
+      final callbackError = tester.takeException();
+      final savedLogs = await db.select(db.localWorkoutLogs).get();
+      final drafts = await db.select(db.localWorkoutSetDrafts).get();
+      expect(callbackError, isNull, reason: '保存按钮回调抛出了异常。');
+      expect(
+        savedLogs,
+        hasLength(1),
+        reason:
+            '保存按钮没有写入训练记录；isActive=${LocalGymSessionController.instance.isActive}, '
+            'isSaving=${LocalGymSessionController.instance.isSaving}, '
+            'isFinished=${LocalGymSessionController.instance.isFinished}, drafts=${drafts.length}',
+      );
+      final savedLog = savedLogs.single;
+      expect(savedLog.actualWeight, 82.5);
+      expect(savedLog.actualReps, 7);
+      expect(savedLog.restSeconds, 0);
+      expect(savedLog.note, isEmpty);
+      expect(savedLog.noteEdited, isFalse);
+      expect(savedLog.hasActualValues, isTrue);
+
+      await tester.pump(const Duration(milliseconds: 820));
+      for (var i = 0; i < 16; i++) {
+        await tester.pump(const Duration(milliseconds: 80));
+      }
+
+      await tester.tap(find.byKey(const ValueKey('gym-note-trigger')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      final noteInputFinder = find.byWidgetPredicate(
+        (widget) => widget is TextField && widget.decoration?.labelText == '备注',
+      );
+      expect(tester.widget<TextField>(noteInputFinder).controller?.text, '计划动作备注');
+      await tester.enterText(noteInputFinder, '计划动作备注；第二组呼吸调整后舒服多了');
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 120)),
+      );
+      await tester.tap(find.text('完成'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      final editedDraft = (await db.select(db.localWorkoutSetDrafts).get()).single;
+      expect(editedDraft.setIndex, 2);
+      expect(editedDraft.noteText, '计划动作备注；第二组呼吸调整后舒服多了');
+      expect(editedDraft.noteEdited, isTrue);
+    } finally {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
       if (LocalGymSessionController.instance.isActive) {
         await LocalGymSessionController.instance.finishSessionLocal(
           note: 'widget smoke cleanup',
@@ -268,101 +536,7 @@ void main() {
       }
       await locator.reset();
       await db.close();
-    });
-
-    final repository = _NoSeedTrainingRepository(db);
-    final plan = LocalTrainingPlanModel(name: '训练中页面验收计划', totalWeeks: 1, daysPerWeek: 1);
-    plan.days['1-1'] = LocalTrainingDayModel(
-      week: 1,
-      day: 1,
-      name: 'D1',
-      actions: [
-        LocalTrainingActionModel(
-          name: '深蹲',
-          targetSets: 3,
-          targetReps: 8,
-          targetWeight: 80,
-          targetRestSeconds: 90,
-          note: '计划动作备注',
-        ),
-      ],
-    );
-    await repository.savePlan(plan);
-    final savedPlan = (await repository.getPlans()).single;
-    final day = savedPlan.days.values.single;
-    await LocalGymSessionController.instance.startOrResume(savedPlan, day);
-
-    await tester.pumpWidget(_testApp(LocalGymModePage(plan: savedPlan, day: day)));
-    await tester.pump();
-    await tester.pump();
-
-    expect(find.text('训练计时'), findsWidgets);
-    expect(find.byType(TextField), findsWidgets);
-    expect(find.text('保存本组并继续'), findsOneWidget);
-    Finder inputFinder(String label) => find.byWidgetPredicate(
-      (widget) => widget is TextField && widget.decoration?.labelText == label,
-    );
-    TextField inputWithLabel(String label) => tester.widget<TextField>(inputFinder(label));
-    expect(inputWithLabel('重量 kg').controller?.text, '80');
-    expect(inputWithLabel('次数').controller?.text, '8');
-    expect(inputWithLabel('休息时间 s').controller?.text, '90');
-    expect(find.text('动作备注'), findsNothing);
-    expect(find.text('即兴备注'), findsNothing);
-    expect(inputWithLabel('备注').controller?.text, '计划动作备注');
-
-    await tester.enterText(inputFinder('重量 kg'), '82.5');
-    await tester.enterText(inputFinder('次数'), '7');
-    await tester.enterText(inputFinder('休息时间 s'), '0');
-    final saveButton = find.widgetWithText(TextButton, '保存本组并继续');
-    await tester.ensureVisible(saveButton);
-    await tester.pumpAndSettle();
-    tester.widget<TextButton>(saveButton).onPressed!.call();
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 250)),
-    );
-    await tester.pump();
-
-    final callbackError = tester.takeException();
-    final savedLogs = await db.select(db.localWorkoutLogs).get();
-    final drafts = await db.select(db.localWorkoutSetDrafts).get();
-    expect(
-      callbackError,
-      isNull,
-      reason: '保存按钮回调抛出了异常。',
-    );
-    expect(
-      savedLogs,
-      hasLength(1),
-      reason:
-          '保存按钮没有写入训练记录；isActive=${LocalGymSessionController.instance.isActive}, '
-          'isSaving=${LocalGymSessionController.instance.isSaving}, '
-          'isFinished=${LocalGymSessionController.instance.isFinished}, drafts=${drafts.length}',
-    );
-    final savedLog = savedLogs.single;
-    expect(savedLog.actualWeight, 82.5);
-    expect(savedLog.actualReps, 7);
-    expect(savedLog.restSeconds, 0);
-    expect(savedLog.note, isEmpty);
-    expect(savedLog.noteEdited, isFalse);
-    expect(savedLog.hasActualValues, isTrue);
-
-    await tester.pump();
-    expect(inputWithLabel('备注').controller?.text, '计划动作备注');
-    await tester.enterText(inputFinder('备注'), '计划动作备注；第二组呼吸调整后舒服多了');
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 100)),
-    );
-    final editedDraft = (await db.select(db.localWorkoutSetDrafts).get()).single;
-    expect(editedDraft.setIndex, 2);
-    expect(editedDraft.noteText, '计划动作备注；第二组呼吸调整后舒服多了');
-    expect(editedDraft.noteEdited, isTrue);
-
-    await LocalGymSessionController.instance.finishSessionLocal(
-      note: 'widget smoke cleanup',
-      markIncomplete: true,
-    );
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump();
+    }
   });
 
   testWidgets('local gym free record duration defaults to zero when no explicit duration', (
@@ -370,116 +544,102 @@ void main() {
   ) async {
     final db = LocalTrainingDatabase.inMemory(NativeDatabase.memory());
     locator.registerSingleton<LocalTrainingDatabase>(db);
-    addTearDown(() async {
+    try {
+      final repository = _NoSeedTrainingRepository(db);
+      final plan = LocalTrainingPlanModel(name: '平板支撑输入框测试', totalWeeks: 1, daysPerWeek: 1);
+      plan.days['1-1'] = LocalTrainingDayModel(
+        week: 1,
+        day: 1,
+        name: '腿A',
+        actions: [
+          LocalTrainingActionModel(
+            name: 'built_in:plank',
+            targetSets: 3,
+            targetReps: 45,
+            recordMode: localRecordModeFree,
+            note: '平板支撑｜45-60 秒',
+          ),
+          LocalTrainingActionModel(name: '深蹲', targetSets: 1, targetReps: 8),
+        ],
+      );
+      await repository.savePlan(plan);
+      final savedPlan = (await repository.getPlans()).single;
+      final day = savedPlan.days.values.single;
+      await LocalGymSessionController.instance.startOrResume(savedPlan, day);
+
+      await tester.pumpWidget(_testApp(LocalGymModePage(plan: savedPlan, day: day)));
+      await tester.pump();
+      await tester.pump();
+
+      TextField durationField() =>
+          tester.widget<TextField>(find.byKey(const ValueKey('gym-duration-input')));
+
+      expect(durationField().controller?.text, '');
+      LocalGymSessionController.instance.previewNextSet();
+      await tester.pump();
+      LocalGymSessionController.instance.previewPreviousSet();
+      await tester.pump();
+      expect(durationField().controller?.text, '');
+      expect(tester.takeException(), isNull);
+    } finally {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
       if (LocalGymSessionController.instance.isActive) {
         await LocalGymSessionController.instance.finishSessionLocal(note: 'free duration cleanup');
       }
       await locator.reset();
       await db.close();
-    });
-
-    final repository = _NoSeedTrainingRepository(db);
-    final plan = LocalTrainingPlanModel(name: '平板支撑输入框测试', totalWeeks: 1, daysPerWeek: 1);
-    plan.days['1-1'] = LocalTrainingDayModel(
-      week: 1,
-      day: 1,
-      name: '腿A',
-      actions: [
-        LocalTrainingActionModel(
-          name: 'built_in:plank',
-          targetSets: 3,
-          targetReps: 45,
-          recordMode: localRecordModeFree,
-          note: '平板支撑｜45-60 秒',
-        ),
-        LocalTrainingActionModel(name: '深蹲', targetSets: 1, targetReps: 8),
-      ],
-    );
-    await repository.savePlan(plan);
-    final savedPlan = (await repository.getPlans()).single;
-    final day = savedPlan.days.values.single;
-    await LocalGymSessionController.instance.startOrResume(savedPlan, day);
-
-    await tester.pumpWidget(_testApp(LocalGymModePage(plan: savedPlan, day: day)));
-    await tester.pump();
-    await tester.pump();
-
-    TextField durationField() => tester.widget<TextField>(
-      find.byWidgetPredicate(
-        (widget) => widget is TextField && widget.decoration?.labelText == '持续时间 s',
-      ),
-    );
-
-    expect(durationField().controller?.text, '');
-    LocalGymSessionController.instance.previewNextSet();
-    await tester.pump();
-    LocalGymSessionController.instance.previewPreviousSet();
-    await tester.pump();
-    expect(durationField().controller?.text, '');
-    expect(tester.takeException(), isNull);
-
-    await LocalGymSessionController.instance.finishSessionLocal(note: 'free duration cleanup');
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump();
+    }
   });
 
   testWidgets('local gym free record inputs default to explicit plan targets', (tester) async {
     final db = LocalTrainingDatabase.inMemory(NativeDatabase.memory());
     locator.registerSingleton<LocalTrainingDatabase>(db);
-    addTearDown(() async {
+    try {
+      final repository = _NoSeedTrainingRepository(db);
+      final plan = LocalTrainingPlanModel(name: '自由记录默认值测试', totalWeeks: 1, daysPerWeek: 1);
+      plan.days['1-1'] = LocalTrainingDayModel(
+        week: 1,
+        day: 1,
+        name: 'D1',
+        actions: [
+          LocalTrainingActionModel(
+            name: '跑步',
+            targetSets: 1,
+            targetWeight: 5,
+            targetRestSeconds: 60,
+            targetDurationSeconds: 900,
+            recordMode: localRecordModeFree,
+            note: '计划备注',
+          ),
+        ],
+      );
+      await repository.savePlan(plan);
+      final savedPlan = (await repository.getPlans()).single;
+      final day = savedPlan.days.values.single;
+      await LocalGymSessionController.instance.startOrResume(savedPlan, day);
+
+      await tester.pumpWidget(_testApp(LocalGymModePage(plan: savedPlan, day: day)));
+      await tester.pump();
+      await tester.pump();
+
+      TextField fieldByKey(String key) => tester.widget<TextField>(find.byKey(ValueKey(key)));
+      expect(fieldByKey('gym-weight-input').controller?.text, '5');
+      expect(fieldByKey('gym-duration-input').controller?.text, '900');
+      expect(find.text('计划备注'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    } finally {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
       if (LocalGymSessionController.instance.isActive) {
         await LocalGymSessionController.instance.finishSessionLocal(note: 'free targets cleanup');
       }
       await locator.reset();
       await db.close();
-    });
-
-    final repository = _NoSeedTrainingRepository(db);
-    final plan = LocalTrainingPlanModel(name: '自由记录默认值测试', totalWeeks: 1, daysPerWeek: 1);
-    plan.days['1-1'] = LocalTrainingDayModel(
-      week: 1,
-      day: 1,
-      name: 'D1',
-      actions: [
-        LocalTrainingActionModel(
-          name: '跑步',
-          targetSets: 1,
-          targetWeight: 5,
-          targetRestSeconds: 60,
-          targetDurationSeconds: 900,
-          recordMode: localRecordModeFree,
-          note: '计划备注',
-        ),
-      ],
-    );
-    await repository.savePlan(plan);
-    final savedPlan = (await repository.getPlans()).single;
-    final day = savedPlan.days.values.single;
-    await LocalGymSessionController.instance.startOrResume(savedPlan, day);
-
-    await tester.pumpWidget(_testApp(LocalGymModePage(plan: savedPlan, day: day)));
-    await tester.pump();
-    await tester.pump();
-
-    TextField inputWithLabel(String label) => tester.widget<TextField>(
-      find.byWidgetPredicate(
-        (widget) => widget is TextField && widget.decoration?.labelText == label,
-      ),
-    );
-    expect(inputWithLabel('重量 kg').controller?.text, '5');
-    expect(inputWithLabel('持续时间 s').controller?.text, '900');
-    expect(inputWithLabel('休息时间 s').controller?.text, '60');
-    expect(find.text('动作备注'), findsNothing);
-    expect(find.text('即兴备注'), findsNothing);
-    expect(inputWithLabel('备注').controller?.text, '计划备注');
-    expect(tester.takeException(), isNull);
-
-    await LocalGymSessionController.instance.finishSessionLocal(note: 'free targets cleanup');
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump();
+    }
   });
 
-  testWidgets('exercise library preserves search, filters, empty state, and sheets', (
+  testWidgets('exercise library preserves accordion parts, search quick-create, and sheets', (
     tester,
   ) async {
     final db = CustomExerciseDatabase.inMemory(NativeDatabase.memory());
@@ -507,8 +667,10 @@ void main() {
     await tester.pumpWidget(_testApp(ExerciseLibraryPage(repository: repository)));
     await tester.pumpAndSettle();
 
-    expect(find.text('超长名称杠铃深蹲 Long Barbell Squat Exercise'), findsOneWidget);
     expect(find.byKey(const ValueKey('exercise-add')), findsOneWidget);
+    expect(find.byKey(const ValueKey('exercise-part-脚・下半身トレーニング')), findsOneWidget);
+    expect(find.byKey(const ValueKey('exercise-part-胸部')), findsOneWidget);
+    expect(find.text('超长名称杠铃深蹲 Long Barbell Squat Exercise'), findsNothing);
     expect(tester.takeException(), isNull);
 
     final searchField = find.descendant(
@@ -516,59 +678,47 @@ void main() {
       matching: find.byType(TextField),
     );
     await tester.enterText(searchField, '不存在的动作');
-    await tester.pump();
-    expect(find.byKey(const ValueKey('exercise-empty-state')), findsOneWidget);
-    expect(find.textContaining('没有找到匹配动作'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('exercise-quick-create')), findsOneWidget);
+    expect(find.text('新建「不存在的动作」'), findsOneWidget);
 
     await tester.enterText(searchField, '');
-    await tester.pump();
-    await tester.drag(
-      find.descendant(
-        of: find.byKey(const ValueKey('exercise-filter')),
-        matching: find.byType(ListView),
-      ),
-      const Offset(-240, 0),
-    );
-    await tester.pump();
-    await tester.tap(
-      find.descendant(
-        of: find.byKey(const ValueKey('exercise-filter')),
-        matching: find.text('脚・下半身トレーニング'),
-      ),
-    );
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('exercise-part-脚・下半身トレーニング')));
+    await tester.pumpAndSettle();
+    expect(find.text('超长名称杠铃深蹲 Long Barbell Squat Exercise'), findsOneWidget);
     expect(find.text('俯卧撑'), findsNothing);
 
     await tester.tap(find.text('超长名称杠铃深蹲 Long Barbell Squat Exercise'));
     await tester.pumpAndSettle();
     expect(find.text('编辑'), findsOneWidget);
     expect(find.text('删除'), findsOneWidget);
-    Navigator.of(tester.element(find.text('编辑'))).pop();
+    await tester.tap(find.text('编辑'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('exercise-editor-save')), findsOneWidget);
+    Navigator.of(tester.element(find.byKey(const ValueKey('exercise-editor-save')))).pop();
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const ValueKey('exercise-add')));
     await tester.pumpAndSettle();
-    expect(find.text('保存到本地动作库'), findsOneWidget);
+    expect(find.text('保存'), findsOneWidget);
   });
 
-  testWidgets('settings entries keep navigation and about callback', (tester) async {
-    var aboutOpened = false;
+  testWidgets('settings entries keep inline appearance and language navigation', (tester) async {
     await tester.pumpWidget(
-      _testApp(SettingsPage(onAbout: () => aboutOpened = true)),
+      _testApp(const SettingsPage()),
     );
 
     expect(find.byKey(const ValueKey('settings-appearance')), findsOneWidget);
     expect(find.byKey(const ValueKey('settings-language')), findsOneWidget);
-    expect(find.byKey(const ValueKey('settings-about')), findsOneWidget);
+    expect(find.byKey(const ValueKey('settings-about')), findsNothing);
+    expect(find.text('浅色'), findsOneWidget);
+    expect(find.text('深色'), findsOneWidget);
+    expect(find.text('系统'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('settings-appearance')));
+    await tester.tap(find.byKey(const ValueKey('settings-language')));
     await tester.pumpAndSettle();
     expect(find.text('跟随系统'), findsOneWidget);
-    Navigator.of(tester.element(find.text('跟随系统'))).pop();
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const ValueKey('settings-about')));
-    expect(aboutOpened, isTrue);
   });
 
   testWidgets('profile entry cards render and settings navigation remains available', (
@@ -582,10 +732,15 @@ void main() {
     });
 
     await tester.pumpWidget(_testApp(const ProfilePage()));
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.pumpAndSettle();
 
-    expect(find.byKey(const ValueKey('profile-account-card')), findsOneWidget);
+    expect(find.byKey(const ValueKey('profile-account-card')), findsNothing);
+    expect(find.byKey(const ValueKey('profile-companion-card')), findsOneWidget);
+    expect(find.byKey(const ValueKey('profile-volume-card')), findsOneWidget);
     expect(find.byKey(const ValueKey('profile-data-entry')), findsOneWidget);
+    expect(find.byKey(const ValueKey('profile-skills-entry')), findsOneWidget);
+    expect(find.byKey(const ValueKey('profile-about-entry')), findsOneWidget);
     expect(find.byKey(const ValueKey('profile-settings-entry')), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('profile-settings-entry')));
@@ -603,25 +758,25 @@ void main() {
     });
 
     await tester.pumpWidget(_testApp(const ProfilePage()));
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const ValueKey('profile-data-entry')));
     await tester.pumpAndSettle();
     expect(find.text('数据管理'), findsWidgets);
     expect(find.text('服务器同步'), findsOneWidget);
-    expect(find.text('设置'), findsWidgets);
-    expect(find.text('立即同步'), findsOneWidget);
+    expect(find.text('未设置'), findsOneWidget);
+    expect(find.text('立即同步'), findsNothing);
     expect(tester.takeException(), isNull);
 
     Navigator.of(tester.element(find.text('数据管理').last)).pop();
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('profile-settings-entry')));
+    await tester.tap(find.byKey(const ValueKey('profile-about-entry')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('settings-about')));
-    await tester.pumpAndSettle();
-    expect(find.text('关于有思（Yours）'), findsWidgets);
+    expect(find.text('有思 Yours'), findsOneWidget);
     expect(find.text('官网'), findsOneWidget);
-    expect(find.text('GitHub 仓库'), findsOneWidget);
+    expect(find.text('yours-app.uk'), findsOneWidget);
+    expect(find.text('GitHub'), findsOneWidget);
   });
 
   testWidgets('server settings sheet closes after editing fields without framework errors', (
@@ -643,21 +798,14 @@ void main() {
     });
 
     await tester.pumpWidget(_testApp(const ProfilePage()));
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const ValueKey('profile-data-entry')));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('服务器同步'),
-      80,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await tester.scrollUntilVisible(
-      find.text('设置').last,
-      80,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await tester.tap(find.text('设置').last);
+    await tester.ensureVisible(find.byKey(const ValueKey('data-server-entry')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('data-server-entry')));
     await tester.pump(const Duration(milliseconds: 300));
 
     final fields = find.byType(TextField);
@@ -671,7 +819,7 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('服务器备份设置'), findsNothing);
+    expect(find.byKey(const ValueKey('server-url-field')), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -716,16 +864,19 @@ void main() {
       _testApp(
         YoursDataManagementPage(
           snapshotListenable: snapshot,
-          onExportVault: () => vaultCompleter.future,
-          onImportVaultInbox: () async {},
           onCreateBackup: () => exportCompleter.future,
           onExportBackupToICloud: () async {},
-          onRestoreBackupFromICloud: () async {},
-          onRestoreBackup: () async {},
-          onEditServer: () async {},
-          onCheckServer: () async {},
+          onPickBackupFile: () async => null,
+          onPickICloudBackup: () async => null,
+          onRestoreBackupFile: (file, {bool fromICloud = false}) async =>
+              throw UnimplementedError(),
+          onRestoreLatestServerBackup: () async => throw UnimplementedError(),
+          onExportVault: () => vaultCompleter.future,
+          onImportVaultInbox: () async {},
+          onTestServerConnection: (draft) async => throw UnimplementedError(),
+          onCopyServerDiagnostics: (draft) async {},
+          onSaveServerSettings: (result) async {},
           onSyncServer: () async => syncCalls++,
-          onCopyServerDiagnostics: () async {},
         ),
         textScale: 1.4,
       ),
@@ -733,42 +884,40 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('数据管理'), findsOneWidget);
-    expect(find.text('上次导出：06-19 21:36'), findsOneWidget);
-    expect(find.text('上次备份：06-19 21:37'), findsOneWidget);
-    expect(find.text('备份文件包含训练数据，请妥善保存，不要公开分享。'), findsOneWidget);
-    expect(find.text('最近快照：06-19 21:38'), findsOneWidget);
-    expect(find.textContaining('事件 12 条'), findsNothing);
-    expect(find.textContaining('游标'), findsNothing);
-    expect(find.text('3 条'), findsOneWidget);
-    await tester.ensureVisible(find.text('导出 Vault'));
+    expect(find.text('06-19 21:37'), findsOneWidget);
+    expect(find.text('06-19 21:36 导出'), findsOneWidget);
+    expect(find.text('备份文件没有加密，别公开分享。'), findsOneWidget);
+    expect(find.text('最近快照 06-19 21:38'), findsOneWidget);
+    expect(find.text('本地数据安全'), findsNothing);
+    expect(find.text('条待同步'), findsOneWidget);
+
+    await tester.ensureVisible(find.byKey(const ValueKey('data-vault-export')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('导出 Vault'));
+    await tester.tap(find.byKey(const ValueKey('data-vault-export')));
     await tester.pump();
-    expect(find.text('正在导出 Vault'), findsOneWidget);
-    expect(find.text('处理中...'), findsOneWidget);
-    expect(find.text('创建并导出'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
     vaultCompleter.complete();
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('立即同步'));
+    await tester.ensureVisible(find.byKey(const ValueKey('data-server-sync')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('立即同步'));
+    await tester.tap(find.byKey(const ValueKey('data-server-sync')));
     await tester.pump();
     expect(syncCalls, 1);
 
-    await tester.ensureVisible(find.text('创建并导出'));
+    await tester.ensureVisible(find.byKey(const ValueKey('data-backup-create')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('创建并导出'));
+    await tester.tap(find.byKey(const ValueKey('data-backup-create')));
     await tester.pump();
-    expect(find.text('处理中...'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
     exportCompleter.complete();
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('data management page disables server actions when unconfigured', (tester) async {
+  testWidgets('data management page collapses server card when unconfigured', (tester) async {
     tester.view.physicalSize = const Size(320, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -777,7 +926,6 @@ void main() {
     final snapshot = ValueNotifier<YoursDataManagementSnapshot>(
       const YoursDataManagementSnapshot(
         serverConfigured: false,
-        serverStatusError: YoursDataManagementError.text('timeout'),
         pendingSyncCount: 0,
       ),
     );
@@ -788,27 +936,28 @@ void main() {
       _testApp(
         YoursDataManagementPage(
           snapshotListenable: snapshot,
-          onExportVault: () async {},
-          onImportVaultInbox: () async {},
           onCreateBackup: () async {},
           onExportBackupToICloud: () async {},
-          onRestoreBackupFromICloud: () async {},
-          onRestoreBackup: () async {},
-          onEditServer: () async {},
-          onCheckServer: () async {},
+          onPickBackupFile: () async => null,
+          onPickICloudBackup: () async => null,
+          onRestoreBackupFile: (file, {bool fromICloud = false}) async =>
+              throw UnimplementedError(),
+          onRestoreLatestServerBackup: () async => throw UnimplementedError(),
+          onExportVault: () async {},
+          onImportVaultInbox: () async {},
+          onTestServerConnection: (draft) async => throw UnimplementedError(),
+          onCopyServerDiagnostics: (draft) async {},
+          onSaveServerSettings: (result) async {},
           onSyncServer: () async => syncCalls++,
-          onCopyServerDiagnostics: () async {},
         ),
         textScale: 1.4,
       ),
     );
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('连接失败'), findsOneWidget);
-    await tester.ensureVisible(find.text('立即同步'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('立即同步'));
-    await tester.pump();
+    expect(find.byKey(const ValueKey('data-server-entry')), findsOneWidget);
+    expect(find.text('未设置'), findsOneWidget);
+    expect(find.text('立即同步'), findsNothing);
     expect(syncCalls, 0);
     expect(tester.takeException(), isNull);
   });
@@ -883,7 +1032,7 @@ void main() {
 
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('自由记录'));
+    await tester.tap(find.bySemanticsLabel('自由记录'));
     await tester.pumpAndSettle();
     await tester.enterText(
       find.byKey(const ValueKey('plan-day-1-1-action-0-free-weight')),
@@ -946,10 +1095,16 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
-      expect(find.text('关于有思（Yours）'), findsOneWidget);
+      if (state.isChecking) {
+        await tester.pump();
+      } else {
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('有思 Yours'), findsOneWidget);
       expect(find.text('官网'), findsOneWidget);
-      expect(find.text('GitHub 仓库'), findsOneWidget);
+      expect(find.text('yours-app.uk'), findsOneWidget);
+      expect(find.text('GitHub'), findsOneWidget);
+      expect(find.text('yours-app'), findsOneWidget);
       expect(find.text('检查更新'), findsOneWidget);
       expect(tester.takeException(), isNull);
     }
@@ -966,7 +1121,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('检查 Android APK 新版本'), findsOneWidget);
+    expect(find.text('Android'), findsOneWidget);
     await tester.ensureVisible(find.text('检查更新'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('检查更新'));
@@ -984,8 +1139,8 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
-    expect(find.text('正在检查...'), findsOneWidget);
+    await tester.pump();
+    expect(find.text('检查中'), findsOneWidget);
 
     await tester.pumpWidget(
       _testApp(
@@ -999,7 +1154,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('当前已是最新版本'), findsOneWidget);
+    expect(find.text('已是最新'), findsOneWidget);
 
     await tester.pumpWidget(
       _testApp(
@@ -1013,7 +1168,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('发现新版本 1.1.0，去官网下载'), findsOneWidget);
+    expect(find.text('有新版本 1.1.0'), findsOneWidget);
 
     await tester.pumpWidget(
       _testApp(
@@ -1027,7 +1182,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('暂时无法检查更新'), findsOneWidget);
+    expect(find.text('检查失败'), findsOneWidget);
   });
 
   testWidgets('entry pages fit 280 width at 1.4 text scale', (tester) async {
@@ -1058,7 +1213,7 @@ void main() {
     for (final page in <Widget>[
       PlanPage(repository: planRepository),
       ExerciseLibraryPage(repository: exerciseRepository),
-      SettingsPage(onAbout: () {}),
+      const SettingsPage(),
     ]) {
       await tester.pumpWidget(_testApp(page, textScale: 1.4));
       await tester.pumpAndSettle();
@@ -1219,11 +1374,17 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('exercise-add')));
     await tester.pumpAndSettle();
 
-    final fields = find.byType(TextField);
-    await tester.enterText(fields.at(0), '非常长的自定义动作名称 Long custom exercise name');
-    await tester.enterText(fields.at(1), '胸・Push category with long label');
-    await tester.enterText(fields.at(2), '器械名称很长的分类');
-    expect(find.text('保存到本地动作库'), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const ValueKey('exercise-editor-name')),
+      '非常长的自定义动作名称 Long custom exercise name',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('exercise-editor-description')),
+      '长说明文本用于验证窄屏下深色底部面板布局正常',
+    );
+    await tester.ensureVisible(find.byKey(const ValueKey('exercise-editor-save')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('exercise-editor-save')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -1237,21 +1398,32 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('exercise-add')));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('保存到本地动作库'));
+    await tester.ensureVisible(find.byKey(const ValueKey('exercise-editor-save')));
+    await tester.tap(find.byKey(const ValueKey('exercise-editor-save')));
     await tester.pumpAndSettle();
-    expect(find.text('保存到本地动作库'), findsOneWidget);
+    expect(find.byKey(const ValueKey('exercise-editor-save')), findsOneWidget);
 
-    final fields = find.byType(TextField);
-    await tester.enterText(fields.at(1), '自定义划船');
-    await tester.enterText(fields.at(2), '背部');
-    await tester.enterText(fields.at(3), '哑铃');
-    await tester.enterText(fields.at(4), '动作说明');
-    await tester.tap(find.text('保存到本地动作库'));
+    await tester.enterText(find.byKey(const ValueKey('exercise-editor-name')), '自定义划船');
+    await tester.pump();
+    await tester.ensureVisible(find.text('背'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('背'));
+    await tester.pump();
+    await tester.ensureVisible(find.text('哑铃'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('哑铃'));
+    await tester.pump();
+    await tester.enterText(find.byKey(const ValueKey('exercise-editor-description')), '动作说明');
+    await tester.pump();
+    await tester.ensureVisible(find.byKey(const ValueKey('exercise-editor-save')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('exercise-editor-save')));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 1500));
 
     final saved = await repository.listExercises();
     expect(saved.single.chineseName, '自定义划船');
-    expect(saved.single.bodyPart, '背部');
+    expect(saved.single.bodyPart, '背');
     expect(saved.single.equipment, '哑铃');
     expect(saved.single.description, '动作说明');
     expect(tester.takeException(), isNull);
@@ -1273,18 +1445,35 @@ void main() {
 
     await tester.pumpWidget(_testApp(ExerciseLibraryPage(repository: repository)));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('exercise-part-旧分类')));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('旧动作'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('编辑'));
     await tester.pumpAndSettle();
 
-    final fields = find.byType(TextField);
-    await tester.enterText(fields.at(1), '新动作');
-    await tester.enterText(fields.at(2), '新分类');
-    await tester.enterText(fields.at(3), '新器械');
-    await tester.enterText(fields.at(4), '新说明');
-    await tester.tap(find.text('保存到本地动作库'));
+    await tester.enterText(find.byKey(const ValueKey('exercise-editor-name')), '新动作');
+    final partChips = find.byKey(const ValueKey('exercise-editor-part-chips'));
+    await tester.ensureVisible(partChips);
+    await tester.tap(find.descendant(of: partChips, matching: find.text('＋')));
     await tester.pumpAndSettle();
+    await tester.enterText(find.descendant(of: partChips, matching: find.byType(TextField)), '新分类');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+
+    final eqChips = find.byKey(const ValueKey('exercise-editor-equipment-chips'));
+    await tester.ensureVisible(eqChips);
+    await tester.tap(find.descendant(of: eqChips, matching: find.text('＋')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.descendant(of: eqChips, matching: find.byType(TextField)), '新器械');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const ValueKey('exercise-editor-description')), '新说明');
+    await tester.ensureVisible(find.byKey(const ValueKey('exercise-editor-save')));
+    await tester.tap(find.byKey(const ValueKey('exercise-editor-save')));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 1500));
 
     final saved = await repository.listExercises();
     expect(saved.single.chineseName, '新动作');
@@ -1313,6 +1502,8 @@ void main() {
 
     await tester.pumpWidget(_testApp(ExerciseLibraryPage(repository: repository)));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('exercise-part-核心')));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('平板支撑').first);
     await tester.pumpAndSettle();
     expect(find.text('编辑'), findsOneWidget);
@@ -1320,11 +1511,14 @@ void main() {
 
     await tester.tap(find.text('编辑'));
     await tester.pumpAndSettle();
-    expect(find.text('编辑动作'), findsOneWidget);
-    final fields = find.byType(TextField);
-    expect(tester.widget<TextField>(fields.at(1)).controller?.text, '平板支撑');
-    await tester.tap(find.text('保存到本地动作库'));
+    expect(
+      tester.widget<TextField>(find.byKey(const ValueKey('exercise-editor-name'))).controller?.text,
+      '平板支撑',
+    );
+    await tester.ensureVisible(find.byKey(const ValueKey('exercise-editor-save')));
+    await tester.tap(find.byKey(const ValueKey('exercise-editor-save')));
     await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 1500));
 
     var saved = await repository.listExercises();
     expect(saved, hasLength(1));
@@ -1336,9 +1530,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('编辑'));
     await tester.pumpAndSettle();
-    await tester.enterText(fields.at(1), '核心支撑');
-    await tester.tap(find.text('保存到本地动作库'));
+    await tester.enterText(find.byKey(const ValueKey('exercise-editor-name')), '核心支撑');
+    await tester.ensureVisible(find.byKey(const ValueKey('exercise-editor-save')));
+    await tester.tap(find.byKey(const ValueKey('exercise-editor-save')));
     await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 1500));
 
     saved = await repository.listExercises();
     expect(saved, hasLength(1));
@@ -1369,30 +1565,48 @@ void main() {
       _testApp(ExerciseLibraryPage(repository: repository), locale: const Locale('en')),
     );
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('exercise-part-核心')));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Plank').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Edit'));
     await tester.pumpAndSettle();
 
-    final fields = find.byType(TextField);
-    expect(tester.widget<TextField>(fields.at(1)).controller?.text, 'Plank');
-    expect(tester.widget<TextField>(fields.at(2)).controller?.text, 'Core');
-    expect(tester.widget<TextField>(fields.at(3)).controller?.text, 'Bodyweight');
     expect(
-      tester.widget<TextField>(fields.at(4)).controller?.text,
+      tester.widget<TextField>(find.byKey(const ValueKey('exercise-editor-name'))).controller?.text,
+      'Plank',
+    );
+    expect(
+      tester.widget<TextField>(find.byKey(const ValueKey('exercise-editor-description'))).controller?.text,
       'Support yourself on your forearms, keep your body in a straight line, '
       'and brace your core without letting your hips sag.',
     );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('exercise-editor-part-chips')),
+        matching: find.text('Core'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('exercise-editor-equipment-chips')),
+        matching: find.text('Bodyweight'),
+      ),
+      findsOneWidget,
+    );
 
-    await tester.tap(find.text('Save to Local Exercise Library'));
+    await tester.ensureVisible(find.byKey(const ValueKey('exercise-editor-save')));
+    await tester.tap(find.byKey(const ValueKey('exercise-editor-save')));
     await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 1500));
 
     final saved = await repository.listExercises();
     expect(saved, hasLength(1));
     expect(saved.single.remoteId, 458);
     expect(saved.single.chineseName, 'Plank');
-    expect(saved.single.bodyPart, 'Core');
-    expect(saved.single.equipment, 'Bodyweight');
+    expect(saved.single.bodyPart, '核心');
+    expect(saved.single.equipment, '自重');
     expect(saved.single.isCustom, isTrue);
     expect(tester.takeException(), isNull);
   });
@@ -1445,6 +1659,25 @@ void main() {
 
     expect(find.text('Plank'), findsOneWidget);
     expect(find.textContaining('built_in:'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('plan edit renders 2-column day grid on phone width', (tester) async {
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    final plan = LocalTrainingPlanModel(name: '2列测试', totalWeeks: 1, daysPerWeek: 4);
+    await tester.pumpWidget(_testApp(PlanEditPage(plan: plan)));
+    await tester.pumpAndSettle();
+
+    final d1Rect = tester.getRect(find.text('D1').last);
+    final d2Rect = tester.getRect(find.text('D2').last);
+    expect((d1Rect.top - d2Rect.top).abs(), lessThan(8));
+    expect(d2Rect.left, greaterThan(d1Rect.right));
     expect(tester.takeException(), isNull);
   });
 }

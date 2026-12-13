@@ -12,7 +12,7 @@ class YoursPageHeader extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
+        crossAxisAlignment: subtitle == null ? CrossAxisAlignment.center : CrossAxisAlignment.end,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Expanded(
@@ -106,6 +106,9 @@ class YoursPageScaffold extends StatelessWidget {
     this.primaryActionLabel,
     this.onPrimaryAction,
     this.padding,
+    this.isModal = false,
+    this.actions = const [],
+    this.scrollable = true,
   });
 
   final String title;
@@ -114,23 +117,42 @@ class YoursPageScaffold extends StatelessWidget {
   final String? primaryActionLabel;
   final VoidCallback? onPrimaryAction;
   final EdgeInsetsGeometry? padding;
+  final bool isModal;
+  final List<Widget> actions;
+  final bool scrollable;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.yoursPalette;
+    final l10n = MaterialLocalizations.of(context);
+    final trailingWidgets = <Widget>[
+      ...actions,
+      if (primaryActionLabel != null)
+        TextButton(
+          onPressed: onPrimaryAction,
+          child: Text(
+            primaryActionLabel!,
+            style: context.yoursText(YoursTextRole.button, tone: YoursTone.accent),
+          ),
+        ),
+    ];
     return Scaffold(
       backgroundColor: context.yoursSurface(YoursSurfaceRole.page),
       body: SafeArea(
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(10, 8, 10, 4),
+              padding: const EdgeInsets.fromLTRB(10, 8, 10, 6),
               child: Row(
                 children: [
                   IconButton(
-                    tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                    tooltip: isModal ? l10n.closeButtonTooltip : l10n.backButtonTooltip,
                     onPressed: onClose ?? () => Navigator.maybePop(context),
-                    icon: Icon(Icons.close_rounded, color: palette.fg),
+                    icon: Icon(
+                      isModal ? Icons.close_rounded : Icons.chevron_left_rounded,
+                      color: palette.fg,
+                      size: isModal ? 24 : 28,
+                    ),
                   ),
                   Expanded(
                     child: Text(
@@ -141,25 +163,20 @@ class YoursPageScaffold extends StatelessWidget {
                       style: context.yoursText(YoursTextRole.cardTitle),
                     ),
                   ),
-                  if (primaryActionLabel == null)
+                  if (trailingWidgets.isEmpty)
                     const SizedBox(width: 48)
                   else
-                    TextButton(
-                      onPressed: onPrimaryAction,
-                      child: Text(
-                        primaryActionLabel!,
-                        style: context.yoursText(YoursTextRole.button, tone: YoursTone.accent),
-                      ),
-                    ),
+                    Row(mainAxisSize: MainAxisSize.min, children: trailingWidgets),
                 ],
               ),
             ),
-            Divider(height: 1, color: palette.border),
             Expanded(
-              child: ListView(
-                padding: padding ?? context.yoursPadding(YoursSpacingRole.pageInset),
-                children: [child],
-              ),
+              child: scrollable
+                  ? ListView(
+                      padding: padding ?? context.yoursPadding(YoursSpacingRole.pageInset),
+                      children: [child],
+                    )
+                  : child,
             ),
           ],
         ),
@@ -174,11 +191,15 @@ class YoursSheetShell extends StatelessWidget {
     required this.title,
     required this.child,
     this.trailing,
+    this.showCloseButton = true,
+    this.onClose,
   });
 
   final String title;
   final Widget child;
   final Widget? trailing;
+  final bool showCloseButton;
+  final VoidCallback? onClose;
 
   @override
   Widget build(BuildContext context) {
@@ -186,6 +207,15 @@ class YoursSheetShell extends StatelessWidget {
     final viewInsets = MediaQuery.viewInsetsOf(context);
     final maxHeight = MediaQuery.sizeOf(context).height - viewInsets.bottom - 24;
     final sheetMaxHeight = maxHeight < 240 ? 240.0 : maxHeight;
+    final resolvedTrailing = trailing ??
+        (showCloseButton
+            ? IconButton(
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                onPressed: onClose ?? () => Navigator.maybePop(context),
+                visualDensity: VisualDensity.compact,
+                icon: Icon(Icons.close_rounded, color: palette.muted),
+              )
+            : null);
     return AnimatedPadding(
       duration: const Duration(milliseconds: 180),
       curve: Curves.easeOutCubic,
@@ -196,7 +226,7 @@ class YoursSheetShell extends StatelessWidget {
         child: Container(
           margin: const EdgeInsets.all(12),
           constraints: BoxConstraints(maxHeight: sheetMaxHeight),
-          padding: const EdgeInsets.only(left: 18, right: 18, top: 14, bottom: 18),
+          padding: const EdgeInsets.only(left: 18, right: 18, top: 10, bottom: 18),
           decoration: BoxDecoration(
             color: context.yoursSurface(YoursSurfaceRole.elevated),
             borderRadius: BorderRadius.circular(context.yoursRadius(YoursRadiusRole.sheet)),
@@ -208,6 +238,17 @@ class YoursSheetShell extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Center(
+                  child: Container(
+                    width: 36,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: palette.border,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
                 Row(
                   children: [
                     Expanded(
@@ -218,7 +259,7 @@ class YoursSheetShell extends StatelessWidget {
                         style: context.yoursText(YoursTextRole.pageTitle).copyWith(fontSize: 22),
                       ),
                     ),
-                    ?trailing,
+                    ?resolvedTrailing,
                   ],
                 ),
                 const SizedBox(height: 14),

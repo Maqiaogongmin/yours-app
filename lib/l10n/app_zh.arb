@@ -4,7 +4,7 @@
   "tabHome": "首页",
   "tabPlan": "训练计划",
   "tabExercises": "动作库",
-  "tabProfile": "用户",
+  "tabProfile": "我的",
   "commonCancel": "取消",
   "commonDelete": "删除",
   "commonEdit": "编辑",
@@ -278,6 +278,52 @@
   "homeDefaultIncompleteRecordName": "未完成训练",
   "homeDefaultSavedNote": "当天训练已保存到本地数据库。",
   "homeIncompleteWorkoutMarker": "未完成训练计划",
+  "moodGreat": "状态好",
+  "moodGood": "正好",
+  "moodMeh": "一般",
+  "moodTired": "累",
+  "moodSore": "不舒服",
+  "homeToday": "今天",
+  "homeRest": "休息",
+  "homeInProgress": "进行中",
+  "homeMetricSetsUnit": "组",
+  "homeMetricItemsUnit": "项",
+  "homeMetricMinutesUnit": "分钟",
+  "homeDateMonthWeekday": "{month}月 周{weekday}",
+  "@homeDateMonthWeekday": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "homeDateMonthDayWeekday": "{month}月{day}日 周{weekday}",
+  "@homeDateMonthDayWeekday": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "homeMoodSemantics": "感受：{mood}",
+  "@homeMoodSemantics": {
+    "placeholders": {
+      "mood": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTrainedSemantics": "已训练",
+  "homeSelectedSemantics": "已选中",
   "homeRecordUpdated": "训练记录已更新",
   "homeSaveFailed": "保存失败：{error}",
   "@homeSaveFailed": {
@@ -387,14 +433,6 @@
       }
     }
   },
-  "sharePosterBackground": "背景",
-  "sharePosterComponents": "组件",
-  "sharePosterUsePhoto": "使用照片",
-  "sharePosterPhotoSelected": "照片背景",
-  "sharePosterPresetDeepPurple": "深紫黑",
-  "sharePosterPresetWarmPaper": "暖米",
-  "sharePosterPresetEmber": "Ember",
-  "sharePosterPresetForest": "Forest",
   "sharePosterWorkoutName": "训练名称",
   "sharePosterDate": "日期",
   "sharePosterDuration": "总用时",
@@ -402,10 +440,72 @@
   "sharePosterSetCount": "总组数",
   "sharePosterTotalVolume": "总容量",
   "sharePosterNote": "训练备注",
-  "sharePosterBrand": "Yours 标识",
+  "sharePosterBrand": "有思标识",
+  "sharePosterBrandPill": "有思",
+  "sharePosterExercisesUnit": "动作",
+  "sharePosterPickPhoto": "选择照片",
+  "sharePosterChangePhoto": "换一张",
+  "sharePosterSaveShort": "保存",
+  "sharePosterDateLabel": "{year}年{month}月{day}日 周{weekday}",
+  "@sharePosterDateLabel": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "sharePosterMoveTopLeft": "移到左上",
+  "sharePosterMoveTopRight": "移到右上",
+  "sharePosterMoveBottomLeft": "移到左下",
+  "sharePosterMoveBottomRight": "移到右下",
+  "sharePosterMoodHero": "心情",
+  "sharePosterStats": "数据",
+  "sharePosterFreeRecord": "自由",
+  "sharePosterBackSemantics": "关闭分享海报",
+  "sharePosterSaveSemantics": "保存到照片",
+  "sharePosterSavedSemantics": "已保存到照片",
+  "sharePosterSaveNeedPhoto": "请先选择背景照片",
+  "sharePosterPosterIndex": "{label}海报（{index}/{total}）",
+  "@sharePosterPosterIndex": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sharePosterKindDate": "日历",
+  "sharePosterKindMood": "心情",
+  "sharePosterKindPhoto": "照片",
+  "sharePosterHideElement": "从海报中隐藏",
+  "sharePosterRestoreElement": "放回{label}",
+  "@sharePosterRestoreElement": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "sharePosterPrevPoster": "上一张海报",
+  "sharePosterNextPoster": "下一张海报",
   "exerciseLibrary": "动作库",
-  "profileTitle": "用户",
+  "profileTitle": "我的",
   "dataManagement": "数据管理",
+  "dataManagementDescription": "备份、Vault 与服务器同步",
   "profileProcessingData": "正在处理数据...",
   "profileAboutLinks": "官网、GitHub 仓库",
   "profileAboutLinksUpdate": "官网、GitHub 仓库、检查更新",
@@ -449,19 +549,15 @@
       }
     }
   },
-  "profileProcessing": "处理中...",
   "profileCreateExport": "创建并导出",
   "profileCreateBackup": "创建备份",
   "profileRestoreFromFile": "从文件恢复",
   "profileExportBackup": "导出备份",
   "profileRestoreFromICloud": "从 iCloud 恢复",
   "profileCopyDiagnostics": "复制诊断",
-  "profileLocalDataSafety": "本地数据安全",
-  "profileProcessingDataShort": "正在处理数据",
   "profileExportingVault": "正在导出 Vault",
   "profileNotCreated": "未创建",
   "profileAvailable": "已有",
-  "profileManualExport": "手动导出",
   "profileFile": "文件",
   "profileReading": "读取中",
   "profilePendingCount": "{count} 条",
@@ -500,7 +596,6 @@
   "profileICloudContainerUnavailable": "当前设备没有可用的 iCloud 数据目录。请检查 iCloud Drive 与 App ID 配置。",
   "profileICloudUnsupported": "当前平台不支持 iCloud Drive。",
   "profileICloudUnknown": "iCloud Drive 状态未知。",
-  "profileLocalFirstRecord": "本地优先训练记录",
   "profileToggleDark": "切换到夜间模式",
   "profileToggleLight": "切换到白天模式",
   "profileServer": "服务器",
@@ -535,8 +630,8 @@
   "exerciseNoMatch": "没有找到匹配动作。可以尝试切换分类或清空搜索。",
   "exerciseLocalSubtitle": "本地精选动作 · 离线可用",
   "exerciseName": "名称",
-  "exerciseCategoryOne": "分类 1",
-  "exerciseCategoryTwo": "分类 2",
+  "exerciseCategoryOne": "目标肌群",
+  "exerciseCategoryTwo": "所需器械",
   "exerciseDescription": "介绍",
   "exerciseSaveLocal": "保存到本地动作库",
   "exerciseNotFilled": "未填写",
@@ -895,13 +990,10 @@
   "settingsTitle": "设置",
   "settingsDescription": "外观、语言与关于有思",
   "appearanceTitle": "外观",
-  "appearanceDescription": "主题与显示方式",
   "themeTitle": "主题",
-  "themeSystem": "跟随系统",
   "themeLight": "浅色",
   "themeDark": "深色",
   "languageDescription": "选择有思使用的语言",
-  "aboutDescription": "官网、版本与更新",
   "settingsCurrentValue": "当前：{value}",
   "@settingsCurrentValue": {
     "placeholders": {
@@ -996,5 +1088,346 @@
   "privacyConsentAgree": "同意并继续",
   "privacyConsentDecline": "不同意并退出",
   "privacyInitializationFailed": "应用初始化失败，请重试。",
-  "commonRetry": "重试"
+  "commonRetry": "重试",
+  "workoutStatusDone": "已完成",
+  "workoutStatusCurrent": "该做这组",
+  "workoutStatusUpcoming": "还没轮到",
+  "workoutActionProgress": "动作 {current}/{total}",
+  "@workoutActionProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutRestShort": "组间 {time}",
+  "@workoutRestShort": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutRestPlanned": "组间休息 · 计划 {time}",
+  "@workoutRestPlanned": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutRestReadyHint": "休息中 · 准备好了也可以直接开始",
+  "workoutRestOvertime": "该练了 +{time}",
+  "@workoutRestOvertime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutRestSkipShort": "跳过",
+  "workoutLessRest15": "少休息 15 秒",
+  "workoutMoreRest15": "多休息 15 秒",
+  "workoutRestSkipped": "已跳过休息",
+  "workoutRestDoneToast": "休息结束，该做下一组了",
+  "workoutRestBubble": "休息 {time}",
+  "@workoutRestBubble": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutRestBubbleOver": "该练了",
+  "workoutCompleteSetAction": "完成第 {set} 组",
+  "@workoutCompleteSetAction": {
+    "placeholders": {
+      "set": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutUpdateSetAction": "更新第 {set} 组",
+  "@workoutUpdateSetAction": {
+    "placeholders": {
+      "set": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutSetUpdated": "第 {set} 组已更新",
+  "@workoutSetUpdated": {
+    "placeholders": {
+      "set": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutSkipAheadAction": "先跳过前面，完成这组",
+  "workoutSkipAheadConfirm": "再点一次，确认跳过",
+  "workoutSkipAheadWarning": "{exercise} 第 {set} 组还没做 · 点这里回去",
+  "@workoutSkipAheadWarning": {
+    "placeholders": {
+      "exercise": {
+        "type": "String"
+      },
+      "set": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutBackToExpected": "回到该做的：{exercise} 第 {set} 组",
+  "@workoutBackToExpected": {
+    "placeholders": {
+      "exercise": {
+        "type": "String"
+      },
+      "set": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutSetOfTotal": "/ {total} 组",
+  "@workoutSetOfTotal": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutScrubberTip": "{exercise} · 第 {set} 组",
+  "@workoutScrubberTip": {
+    "placeholders": {
+      "exercise": {
+        "type": "String"
+      },
+      "set": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutScrubberSemantic": "组别进度滑块",
+  "workoutEditRest": "调整组间休息",
+  "workoutEditNote": "编辑备注",
+  "workoutAddNote": "添加备注",
+  "workoutUnitReps": "次",
+  "profileCompanionPrefix": "有思陪你记录了",
+  "profileDaysUnit": "天",
+  "profileSinceDate": "从 {date} 开始",
+  "@profileSinceDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "profileVolumeTitle": "训练量",
+  "profileRangeDay": "日",
+  "profileRangeWeek": "周",
+  "profileRangeMonth": "月",
+  "profileRangeYear": "年",
+  "navMainTabsLabel": "主导航",
+  "profileVolumeRangeLabel": "时间范围",
+  "profileSkillsTitle": "有思技能",
+  "profileBackedUpAt": "{time} 已备份",
+  "@profileBackedUpAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAppearanceSystem": "系统",
+  "aboutVersionLine": "版本 {version} · 开源 · 本地优先",
+  "@aboutVersionLine": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutOpenSourceLocal": "开源 · 本地优先",
+  "aboutWebsiteTitle": "官网",
+  "aboutGithubTitle": "GitHub",
+  "aboutUpdateChecking": "检查中",
+  "aboutUpdateLatest": "已是最新",
+  "aboutUpdateNewVersion": "有新版本 {version}",
+  "@aboutUpdateNewVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutUpdateFailed": "检查失败",
+  "aboutLinkOpenFailed": "打不开",
+  "exerciseSearchOrCreateHint": "搜索或新建",
+  "exerciseCreateInline": "新建「{name}」",
+  "@exerciseCreateInline": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exerciseUncategorized": "未分类",
+  "exerciseHoldToDelete": "按住删除",
+  "exerciseDeleteDialogTitle": "删除动作",
+  "exerciseDeleteDialogMessage": "确定要删除「{name}」吗？",
+  "@exerciseDeleteDialogMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exerciseBodyPartHint": "部位",
+  "exerciseEquipmentHint": "器械",
+  "exerciseOptionalLabel": "可选",
+  "exerciseDescriptionPlaceholder": "简短说明，比如动作要点",
+  "exerciseNamePlaceholder": "动作名称",
+  "exerciseAddCustomChip": "其他",
+  "dataLastBackupLabel": "上次备份",
+  "dataNoBackupYet": "还没有备份",
+  "dataBackupAndShare": "备份并分享",
+  "dataCreateBackupOnly": "创建备份",
+  "dataSaveToICloud": "存到 iCloud",
+  "dataICloudAt": "iCloud · {time}",
+  "@dataICloudAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dataICloudSignedOut": "iCloud 未登录",
+  "dataICloudUnavailable": "iCloud 不可用",
+  "dataBackupPlaintextNote": "备份文件没有加密，别公开分享。",
+  "dataBackupAndroidPlaintextNote": "备份文件没有加密，别公开分享。可在 Documents/有思/backups 中查看。",
+  "dataRestoreFromBackup": "从备份恢复",
+  "dataVaultExportedAt": "{time} 导出",
+  "@dataVaultExportedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dataVaultNotExported": "尚未导出",
+  "dataVaultExportBtn": "导出",
+  "dataVaultImportBtn": "导入 inbox",
+  "dataServerUnconfigured": "未设置",
+  "dataServerPendingCount": "条待同步",
+  "dataServerAllSynced": "全部已同步",
+  "dataServerSyncNow": "立即同步",
+  "dataServerSettingsTooltip": "服务器设置",
+  "dataServerLatestSnapshot": "最近快照 {time}",
+  "@dataServerLatestSnapshot": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dataServerNoSnapshot": "服务器上还没有快照",
+  "restoreSourceTitle": "从哪里恢复",
+  "restoreSourceFile": "文件",
+  "restoreSourceFileSub": "选一个有思备份",
+  "restoreSourceICloud": "iCloud Drive",
+  "restoreSourceICloudRecent": "最近一份 {time}",
+  "@restoreSourceICloudRecent": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreSourceICloudPick": "选一个 iCloud 里的备份",
+  "restoreConfirmTitle": "恢复这一份？",
+  "restoreDefaultLabel": "有思备份",
+  "restoreServerSnapshotLabel": "服务器快照",
+  "restoreConfirmWarn": "本机现在的数据会被它替换。替换之前，会先自动另存一份。",
+  "restoreHoldAction": "按住恢复",
+  "restoreInProgress": "正在恢复…",
+  "restoreDoneTitle": "已恢复",
+  "restoreDoneSafety": "原来的数据另存为「{name}」",
+  "@restoreDoneSafety": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreDoneOk": "好",
+  "serverFieldUrl": "地址",
+  "serverFieldApiKey": "API 密钥",
+  "serverFieldOptional": "可以不填",
+  "serverFieldApiKeyHint": "留空就不发送",
+  "serverTestBtn": "测试连接",
+  "serverTestAvailable": "可用 · {count} 条记录",
+  "@serverTestAvailable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "serverTestFailed": "连不上",
+  "serverCopyDiagnostics": "复制诊断",
+  "serverCopied": "已复制",
+  "serverClearBtn": "清空",
+  "serverShowKeyTooltip": "显示密钥",
+  "serverHideKeyTooltip": "隐藏密钥",
+  "skillsTitle": "有思技能",
+  "skillsLead": "有思负责记，你的 AI 负责想。",
+  "skillsSec1Sub": "能做什么",
+  "skillsSec2Sub": "怎么用",
+  "skillsCap1Title": "制定计划",
+  "skillsCap1Desc": "把目标、时间和器械，变成一份能直接导入的训练计划。",
+  "skillsCap2Title": "调整计划",
+  "skillsCap2Desc": "改现有的计划，练过的记录一条不动。",
+  "skillsCap3Title": "扩展动作库",
+  "skillsCap3Desc": "计划里用到、库里没有的动作，顺手补上。",
+  "skillsCap4Title": "分析训练记录",
+  "skillsCap4Desc": "读你导出的记录，力量组和跑步、拉伸分开算。",
+  "skillsCap5Title": "排下一个周期",
+  "skillsCap5Desc": "照着你实际练过的样子，安排接下来几周。",
+  "skillsFineNote": "它只往 inbox/ 里放文件，导入前会先自己检查一遍。导不导入，由你在有思里决定。",
+  "skillsStep1Title": "安装",
+  "skillsStep1DescPrefix": "把 YoursVault 里的 ",
+  "skillsStep1DescSuffix": " 放进你 AI 工具的技能目录。只需一次。",
+  "skillsStep1Action": "复制链接",
+  "skillsStep1Status": "链接已复制",
+  "skillsStep2Title": "导出",
+  "skillsStep2Desc": "把训练数据导出到 Vault。",
+  "skillsStep2Action": "导出",
+  "skillsStep2Status": "{when} 导出",
+  "@skillsStep2Status": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "skillsStep3Title": "告诉 AI",
+  "skillsStep3Desc": "把这句话发给它，后半句可以改。",
+  "skillsStep3Action": "复制",
+  "skillsStep3Status": "已复制",
+  "skillsStep4Title": "导入",
+  "skillsStep4Desc": "AI 把文件放进 inbox/，回到有思导入。",
+  "skillsStep4Action": "导入",
+  "skillsPromptPrefix": "用 ",
+  "skillsPromptMiddle": " 处理我的 Yours Vault。",
+  "skillsPromptEnd": "。",
+  "skillsPresetCycle": "排周期",
+  "skillsPresetLib": "补动作",
+  "skillsPresetBench": "看卧推",
+  "skillsPresetCycleText": "根据我最近 8 周的记录，安排下一个 4 周周期，每周练 4 天",
+  "skillsPresetLibText": "把我健身房能做的动作补进动作库：史密斯机、龙门架、哑铃到 30 kg",
+  "skillsPresetBenchText": "看看我近三个月的杠铃卧推是不是停滞了，下个月怎么调",
+  "skillsJustNow": "刚刚",
+  "aboutBrandTitle": "有思 Yours"
 }

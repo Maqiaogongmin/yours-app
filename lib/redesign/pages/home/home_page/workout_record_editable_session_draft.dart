@@ -14,6 +14,7 @@ class _EditableSessionDraft {
   late final TextEditingController durationMinuteController;
   late final TextEditingController durationSecondController;
   late final TextEditingController actionNoteController;
+  WorkoutMood? mood;
   String exerciseName = '';
   String? recordModeOrNull;
 
@@ -47,6 +48,7 @@ class _EditableSessionDraft {
       durationSecondController,
     );
     actionNoteController = TextEditingController();
+    mood = session.mood;
   }
 
   DateTime? get tryStartedAt => _parseTimeParts(

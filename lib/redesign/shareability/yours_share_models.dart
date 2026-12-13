@@ -1,62 +1,126 @@
-import 'dart:io';
+import 'dart:math' as math;
+import 'dart:ui' show Offset, Size;
 
 import 'package:flutter/foundation.dart';
 import 'package:yours/redesign/data/local_training_models.dart';
+import 'package:yours/redesign/data/workout_mood.dart';
 
-enum YoursSharePosterPreset { deepPurple, warmPaper, ember, forest }
+const double kPosterWidth = 340;
+const double kPosterHeight = 544;
+
+enum PosterKind { date, mood, photo }
+
+/// Removable poster elements, ordered identically to the restore tray.
+enum PosterElement {
+  brand,
+  date,
+  name,
+  volume,
+  sets,
+  exercises,
+  freeRecords,
+  duration,
+  note,
+}
+
+class PosterLayout {
+  PosterLayout({
+    Set<PosterElement>? hidden,
+    this.anchor = const Offset(14, 14),
+    this.cardSize = Size.zero,
+  })  : hidden = hidden ?? <PosterElement>{},
+        revision = ValueNotifier<int>(0);
+
+  static const double minGap = 10;
+
+  final Set<PosterElement> hidden;
+  Offset anchor;
+  Size cardSize;
+  final ValueNotifier<int> revision;
+
+  bool isVisible(PosterElement element) => !hidden.contains(element);
+
+  bool isCardEmpty(YoursWorkoutShareData data) {
+    final hasDate = isVisible(PosterElement.date);
+    final hasName =
+        isVisible(PosterElement.name) && data.displayTitle.isNotEmpty;
+    final hasStats = data.statElements.any(isVisible);
+    final hasNote =
+        isVisible(PosterElement.note) && data.note.trim().isNotEmpty;
+    return !hasDate && !hasName && !hasStats && !hasNote;
+  }
+
+  void hide(PosterElement element) {
+    if (hidden.add(element)) {
+      revision.value++;
+    }
+  }
+
+  void restore(PosterElement element) {
+    if (hidden.remove(element)) {
+      revision.value++;
+    }
+  }
+
+  /// Clamps [raw] (`dx` = left, `dy` = bottom inside `kPosterWidth` x `kPosterHeight`).
+  static Offset clampAnchor(Offset raw, Size cardSize, {double gap = minGap}) {
+    final maxX = math.max(gap, kPosterWidth - cardSize.width - gap);
+    final maxBottom = math.max(gap, kPosterHeight - cardSize.height - gap);
+    return Offset(
+      raw.dx.clamp(gap, maxX),
+      raw.dy.clamp(gap, maxBottom),
+    );
+  }
+
+  Offset resolvedTopLeft(Size cardSize) {
+    final clamped = clampAnchor(anchor, cardSize);
+    return Offset(clamped.dx, kPosterHeight - clamped.dy - cardSize.height);
+  }
+
+  void updateAnchor(Offset next, Size size) {
+    cardSize = size;
+    anchor = clampAnchor(next, size);
+    revision.value++;
+  }
+
+  void dispose() {
+    revision.dispose();
+  }
+}
 
 @immutable
-class YoursSharePosterOptions {
-  const YoursSharePosterOptions({
-    this.preset = YoursSharePosterPreset.deepPurple,
-    this.photoPath,
-    this.showWorkoutName = true,
-    this.showDate = true,
-    this.showDuration = true,
-    this.showExerciseCount = true,
-    this.showSetCount = true,
-    this.showVolume = true,
-    this.showNote = true,
-    this.showBrand = true,
+class StackSlot {
+  const StackSlot({
+    required this.dx,
+    required this.dy,
+    required this.rotDeg,
+    required this.opacity,
   });
 
-  final YoursSharePosterPreset preset;
-  final String? photoPath;
-  final bool showWorkoutName;
-  final bool showDate;
-  final bool showDuration;
-  final bool showExerciseCount;
-  final bool showSetCount;
-  final bool showVolume;
-  final bool showNote;
-  final bool showBrand;
+  final double dx;
+  final double dy;
+  final double rotDeg;
+  final double opacity;
 
-  bool get hasPhotoBackground => photoPath != null && photoPath!.trim().isNotEmpty;
+  static const _k = <double>[-2.0, -1.0, 0.0, 1.0, 2.0];
+  static const _dx = <double>[-112.0, -56.0, 0.0, 56.0, 112.0];
+  static const _dy = <double>[16.0, 12.0, 0.0, 12.0, 16.0];
+  static const _rotDeg = <double>[-10.0, -6.0, 0.0, 6.0, 10.0];
+  static const _opacity = <double>[0.0, 1.0, 1.0, 1.0, 0.0];
 
-  YoursSharePosterOptions copyWith({
-    YoursSharePosterPreset? preset,
-    String? photoPath,
-    bool clearPhotoPath = false,
-    bool? showWorkoutName,
-    bool? showDate,
-    bool? showDuration,
-    bool? showExerciseCount,
-    bool? showSetCount,
-    bool? showVolume,
-    bool? showNote,
-    bool? showBrand,
-  }) {
-    return YoursSharePosterOptions(
-      preset: preset ?? this.preset,
-      photoPath: clearPhotoPath ? null : photoPath ?? this.photoPath,
-      showWorkoutName: showWorkoutName ?? this.showWorkoutName,
-      showDate: showDate ?? this.showDate,
-      showDuration: showDuration ?? this.showDuration,
-      showExerciseCount: showExerciseCount ?? this.showExerciseCount,
-      showSetCount: showSetCount ?? this.showSetCount,
-      showVolume: showVolume ?? this.showVolume,
-      showNote: showNote ?? this.showNote,
-      showBrand: showBrand ?? this.showBrand,
+  /// Piecewise linear Travel-Log fan slot for `k = index - pos`.
+  static StackSlot at(double k) {
+    final clamped = k.clamp(-2.0, 2.0);
+    final i = clamped >= 1.0
+        ? 3
+        : (clamped >= 0.0 ? 2 : (clamped >= -1.0 ? 1 : 0));
+    final t = clamped - _k[i];
+    double lerp(List<double> v) => v[i] + (v[i + 1] - v[i]) * t;
+    return StackSlot(
+      dx: lerp(_dx),
+      dy: lerp(_dy),
+      rotDeg: lerp(_rotDeg),
+      opacity: lerp(_opacity),
     );
   }
 }
@@ -71,9 +135,11 @@ class YoursWorkoutShareData {
     required this.duration,
     required this.exerciseCount,
     required this.setCount,
+    this.freeRecordCount = 0,
     required this.totalVolume,
     required this.note,
     this.incomplete = false,
+    this.mood,
   });
 
   final String workoutName;
@@ -83,9 +149,37 @@ class YoursWorkoutShareData {
   final Duration duration;
   final int exerciseCount;
   final int setCount;
+  final int freeRecordCount;
   final num totalVolume;
   final String note;
   final bool incomplete;
+  final WorkoutMood? mood;
+
+  List<PosterKind> get posterKinds => <PosterKind>[
+        PosterKind.date,
+        if (mood != null) PosterKind.mood,
+        PosterKind.photo,
+      ];
+
+  int get initialFrontIndex => mood != null ? 1 : 0;
+
+  List<PosterElement> get statElements {
+    final freeOnly = setCount == 0 && freeRecordCount > 0;
+    return <PosterElement>[
+      if (!freeOnly) ...<PosterElement>[
+        PosterElement.volume,
+        PosterElement.sets,
+        if (exerciseCount > 0) PosterElement.exercises,
+      ],
+      if (freeRecordCount > 0) PosterElement.freeRecords,
+      PosterElement.duration,
+    ];
+  }
+
+  String get displayTitle {
+    final primary = workoutName.trim();
+    return primary.isNotEmpty ? primary : recordLabel.trim();
+  }
 
   factory YoursWorkoutShareData.fromRecord({
     required LocalTrainingDailyRecord record,
@@ -95,6 +189,9 @@ class YoursWorkoutShareData {
     final exercises = <String>{};
     for (final session in sessions) {
       for (final log in session.logs) {
+        if (normalizeLocalRecordMode(log.recordMode) == localRecordModeFree) {
+          continue;
+        }
         final name = log.exerciseName.trim();
         if (name.isNotEmpty) {
           exercises.add(name);
@@ -102,23 +199,36 @@ class YoursWorkoutShareData {
       }
     }
     final recordName = record.name.trim();
-    final recordLabel = fallbackName.trim().isEmpty ? recordName : fallbackName.trim();
-    final dayName = _sessionDayNames(sessions).join(' + ');
+    final labelCandidate = fallbackName.trim().isEmpty ? recordName : fallbackName.trim();
+    final sessionNames = _sessionDayNames(sessions);
+    final dayName = sessionNames.isNotEmpty
+        ? sessionNames.join(' + ')
+        : record.dayNames.map((e) => e.trim()).where((e) => e.isNotEmpty).join(' + ');
     final workoutSubtitle = _sessionContextLabel(sessions);
-    final note = _sessionNotes(sessions);
     return YoursWorkoutShareData(
       workoutName: dayName,
       workoutSubtitle: workoutSubtitle,
-      recordLabel: recordLabel.isEmpty ? recordName : recordLabel,
+      recordLabel: labelCandidate.isEmpty ? recordName : labelCandidate,
       date: record.date,
       duration: record.duration,
       exerciseCount: exercises.length,
       setCount: record.setCount,
+      freeRecordCount: record.freeRecordCount,
       totalVolume: record.totalVolume,
-      note: note.isEmpty ? record.note : note,
+      note: record.userNote.trim(),
       incomplete: record.incomplete,
+      mood: record.mood ?? _firstSessionMood(sessions),
     );
   }
+}
+
+WorkoutMood? _firstSessionMood(List<LocalWorkoutSessionEditModel> sessions) {
+  for (final session in sessions) {
+    if (session.mood != null) {
+      return session.mood;
+    }
+  }
+  return null;
 }
 
 List<String> _sessionDayNames(List<LocalWorkoutSessionEditModel> sessions) {
@@ -154,7 +264,7 @@ String _sessionContextLabel(List<LocalWorkoutSessionEditModel> sessions) {
   for (final routineName in routineOrder) {
     final positions = positionsByRoutine[routineName] ?? const <String>[];
     final positionLabel = positions.join(' + ');
-    final label = [
+    final label = <String>[
       if (routineName.isNotEmpty) routineName,
       if (positionLabel.isNotEmpty) positionLabel,
     ].join(' · ');
@@ -172,24 +282,4 @@ String _dayPositionLabel(LocalWorkoutSessionEditModel session) {
     return '';
   }
   return 'W$week D$day';
-}
-
-String _sessionNotes(List<LocalWorkoutSessionEditModel> sessions) {
-  final notes = <String>[];
-  for (final session in sessions) {
-    final note = session.note.trim();
-    if (note.isNotEmpty && !notes.contains(note)) {
-      notes.add(note);
-    }
-  }
-  return notes.join('\n');
-}
-
-@visibleForTesting
-File? yoursPosterPhotoFile(YoursSharePosterOptions options) {
-  final path = options.photoPath;
-  if (path == null || path.trim().isEmpty) {
-    return null;
-  }
-  return File(path);
 }

@@ -278,6 +278,52 @@
   "homeDefaultIncompleteRecordName": "未完了のトレーニング",
   "homeDefaultSavedNote": "このワークアウトはローカル データベースに保存されています。",
   "homeIncompleteWorkoutMarker": "未完了のトレーニングプラン",
+  "moodGreat": "最高",
+  "moodGood": "ちょうどいい",
+  "moodMeh": "まあまあ",
+  "moodTired": "疲れた",
+  "moodSore": "不調",
+  "homeToday": "今日",
+  "homeRest": "休息",
+  "homeInProgress": "トレーニング中",
+  "homeMetricSetsUnit": "セット",
+  "homeMetricItemsUnit": "件",
+  "homeMetricMinutesUnit": "分",
+  "homeDateMonthWeekday": "{month}月 ({weekday})",
+  "@homeDateMonthWeekday": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "homeDateMonthDayWeekday": "{month}月{day}日 ({weekday})",
+  "@homeDateMonthDayWeekday": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "homeMoodSemantics": "調子：{mood}",
+  "@homeMoodSemantics": {
+    "placeholders": {
+      "mood": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTrainedSemantics": "記録あり",
+  "homeSelectedSemantics": "選択中",
   "homeRecordUpdated": "トレーニング記録を更新しました",
   "homeSaveFailed": "保存できませんでした: {error}",
   "@homeSaveFailed": {
@@ -387,14 +433,6 @@
       }
     }
   },
-  "sharePosterBackground": "背景",
-  "sharePosterComponents": "コンポーネント",
-  "sharePosterUsePhoto": "写真を使う",
-  "sharePosterPhotoSelected": "写真背景",
-  "sharePosterPresetDeepPurple": "ディープパープル",
-  "sharePosterPresetWarmPaper": "ウォームペーパー",
-  "sharePosterPresetEmber": "Ember",
-  "sharePosterPresetForest": "Forest",
   "sharePosterWorkoutName": "トレーニング名",
   "sharePosterDate": "日付",
   "sharePosterDuration": "合計時間",
@@ -403,9 +441,71 @@
   "sharePosterTotalVolume": "総ボリューム",
   "sharePosterNote": "トレーニングメモ",
   "sharePosterBrand": "Yours 表示",
+  "sharePosterBrandPill": "Yours",
+  "sharePosterExercisesUnit": "種目",
+  "sharePosterPickPhoto": "写真を選択",
+  "sharePosterChangePhoto": "変更",
+  "sharePosterSaveShort": "保存",
+  "sharePosterDateLabel": "{year}年{month}月{day}日 ({weekday})",
+  "@sharePosterDateLabel": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "sharePosterMoveTopLeft": "左上に移動",
+  "sharePosterMoveTopRight": "右上に移動",
+  "sharePosterMoveBottomLeft": "左下に移動",
+  "sharePosterMoveBottomRight": "右下に移動",
+  "sharePosterMoodHero": "気分",
+  "sharePosterStats": "データ",
+  "sharePosterFreeRecord": "フリー",
+  "sharePosterBackSemantics": "共有ポスターを閉じる",
+  "sharePosterSaveSemantics": "写真に保存",
+  "sharePosterSavedSemantics": "写真に保存済み",
+  "sharePosterSaveNeedPhoto": "先に写真を選択してください",
+  "sharePosterPosterIndex": "{label}ポスター（{index}/{total}）",
+  "@sharePosterPosterIndex": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sharePosterKindDate": "カレンダー",
+  "sharePosterKindMood": "気分",
+  "sharePosterKindPhoto": "写真",
+  "sharePosterHideElement": "要素を非表示",
+  "sharePosterRestoreElement": "{label}を戻す",
+  "@sharePosterRestoreElement": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "sharePosterPrevPoster": "前のポスター",
+  "sharePosterNextPoster": "次のポスター",
   "exerciseLibrary": "エクササイズ",
   "profileTitle": "プロフィール",
   "dataManagement": "データ管理",
+  "dataManagementDescription": "バックアップ・Vault・サーバー同期",
   "profileProcessingData": "データを処理中...",
   "profileAboutLinks": "Web サイトと GitHub リポジトリ",
   "profileAboutLinksUpdate": "Web サイト、GitHub リポジトリ、およびアップデート",
@@ -449,19 +549,15 @@
       }
     }
   },
-  "profileProcessing": "処理...",
   "profileCreateExport": "作成してエクスポート",
   "profileCreateBackup": "バックアップを作成",
   "profileRestoreFromFile": "ファイルから復元",
   "profileExportBackup": "バックアップのエクスポート",
   "profileRestoreFromICloud": "iCloudから復元",
   "profileCopyDiagnostics": "診断情報をコピー",
-  "profileLocalDataSafety": "ローカルデータの安全性",
-  "profileProcessingDataShort": "データの処理",
   "profileExportingVault": "Vault をエクスポート中",
   "profileNotCreated": "作成されていません",
   "profileAvailable": "利用可能",
-  "profileManualExport": "手動エクスポート",
   "profileFile": "ファイル",
   "profileReading": "読み込み中",
   "profilePendingCount": "{count}",
@@ -500,7 +596,6 @@
   "profileICloudContainerUnavailable": "使用可能な iCloud データ ディレクトリがありません。 iCloud DriveとApp IDの設定を確認してください。",
   "profileICloudUnsupported": "iCloud Drive はこのプラットフォームではサポートされていません。",
   "profileICloudUnknown": "iCloudドライブのステータスが不明です。",
-  "profileLocalFirstRecord": "ローカルファーストのトレーニング記録",
   "profileToggleDark": "ダークモードに切り替える",
   "profileToggleLight": "ライトモードに切り替える",
   "profileServer": "サーバ",
@@ -535,8 +630,8 @@
   "exerciseNoMatch": "一致するエクササイズがありません。カテゴリを変更するか検索をクリアしてください。",
   "exerciseLocalSubtitle": "ローカルで厳選・オフラインで利用可能",
   "exerciseName": "名前",
-  "exerciseCategoryOne": "カテゴリー1",
-  "exerciseCategoryTwo": "カテゴリー2",
+  "exerciseCategoryOne": "対象部位",
+  "exerciseCategoryTwo": "使用器具",
   "exerciseDescription": "説明",
   "exerciseSaveLocal": "ローカルエクササイズライブラリに保存",
   "exerciseNotFilled": "未入力",
@@ -895,13 +990,10 @@
   "settingsTitle": "設定",
   "settingsDescription": "外観、言語、Yoursについて",
   "appearanceTitle": "外観",
-  "appearanceDescription": "テーマとディスプレイ",
   "themeTitle": "テーマ",
-  "themeSystem": "システム",
   "themeLight": "ライト",
   "themeDark": "ダーク",
   "languageDescription": "Yoursで使用する言語を選択",
-  "aboutDescription": "Web サイト、バージョン、アップデート",
   "settingsCurrentValue": "現在: {value}",
   "@settingsCurrentValue": {
     "placeholders": {
@@ -996,5 +1088,346 @@
   "privacyConsentAgree": "同意して続ける",
   "privacyConsentDecline": "同意せず終了",
   "privacyInitializationFailed": "アプリを初期化できませんでした。もう一度お試しください。",
-  "commonRetry": "再試行"
+  "commonRetry": "再試行",
+  "workoutStatusDone": "完了",
+  "workoutStatusCurrent": "次のセット",
+  "workoutStatusUpcoming": "あとで",
+  "workoutActionProgress": "種目 {current}/{total}",
+  "@workoutActionProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutRestShort": "休憩 {time}",
+  "@workoutRestShort": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutRestPlanned": "休憩 · 予定 {time}",
+  "@workoutRestPlanned": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutRestReadyHint": "休憩中・いつでも開始できます",
+  "workoutRestOvertime": "再開 +{time}",
+  "@workoutRestOvertime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutRestSkipShort": "スキップ",
+  "workoutLessRest15": "休憩を15秒短縮",
+  "workoutMoreRest15": "休憩を15秒延長",
+  "workoutRestSkipped": "休憩をスキップしました",
+  "workoutRestDoneToast": "休憩終了・次のセットへ",
+  "workoutRestBubble": "休憩 {time}",
+  "@workoutRestBubble": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutRestBubbleOver": "再開",
+  "workoutCompleteSetAction": "第{set}セット完了",
+  "@workoutCompleteSetAction": {
+    "placeholders": {
+      "set": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutUpdateSetAction": "第{set}セットを更新",
+  "@workoutUpdateSetAction": {
+    "placeholders": {
+      "set": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutSetUpdated": "第{set}セットを更新しました",
+  "@workoutSetUpdated": {
+    "placeholders": {
+      "set": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutSkipAheadAction": "前を飛ばして完了",
+  "workoutSkipAheadConfirm": "もう一度タップして確定",
+  "workoutSkipAheadWarning": "{exercise} 第{set}セット未完了・戻る",
+  "@workoutSkipAheadWarning": {
+    "placeholders": {
+      "exercise": {
+        "type": "String"
+      },
+      "set": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutBackToExpected": "次の組へ戻る：{exercise} 第{set}セット",
+  "@workoutBackToExpected": {
+    "placeholders": {
+      "exercise": {
+        "type": "String"
+      },
+      "set": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutSetOfTotal": "/ {total} セット",
+  "@workoutSetOfTotal": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutScrubberTip": "{exercise} · 第{set}セット",
+  "@workoutScrubberTip": {
+    "placeholders": {
+      "exercise": {
+        "type": "String"
+      },
+      "set": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutScrubberSemantic": "セット進捗スライダー",
+  "workoutEditRest": "休憩時間を変更",
+  "workoutEditNote": "メモを編集",
+  "workoutAddNote": "メモを追加",
+  "workoutUnitReps": "回",
+  "profileCompanionPrefix": "Yoursと記録した日数",
+  "profileDaysUnit": "日",
+  "profileSinceDate": "{date} から",
+  "@profileSinceDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "profileVolumeTitle": "トレーニング量",
+  "profileRangeDay": "日",
+  "profileRangeWeek": "週",
+  "profileRangeMonth": "月",
+  "profileRangeYear": "年",
+  "navMainTabsLabel": "メインナビゲーション",
+  "profileVolumeRangeLabel": "期間",
+  "profileSkillsTitle": "Yours スキル",
+  "profileBackedUpAt": "{time} バックアップ済",
+  "@profileBackedUpAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAppearanceSystem": "システム",
+  "aboutVersionLine": "v{version} · オープンソース · ローカル優先",
+  "@aboutVersionLine": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutOpenSourceLocal": "オープンソース · ローカル優先",
+  "aboutWebsiteTitle": "公式サイト",
+  "aboutGithubTitle": "GitHub",
+  "aboutUpdateChecking": "確認中",
+  "aboutUpdateLatest": "最新です",
+  "aboutUpdateNewVersion": "新バージョン {version}",
+  "@aboutUpdateNewVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutUpdateFailed": "確認に失敗",
+  "aboutLinkOpenFailed": "開けません",
+  "exerciseSearchOrCreateHint": "検索または作成",
+  "exerciseCreateInline": "「{name}」を作成",
+  "@exerciseCreateInline": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exerciseUncategorized": "未分類",
+  "exerciseHoldToDelete": "長押しで削除",
+  "exerciseDeleteDialogTitle": "種目を削除",
+  "exerciseDeleteDialogMessage": "「{name}」を削除しますか？",
+  "@exerciseDeleteDialogMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exerciseBodyPartHint": "部位",
+  "exerciseEquipmentHint": "器具",
+  "exerciseOptionalLabel": "任意",
+  "exerciseDescriptionPlaceholder": "フォームの要点など簡単なメモ",
+  "exerciseNamePlaceholder": "種目名",
+  "exerciseAddCustomChip": "その他",
+  "dataLastBackupLabel": "前回のバックアップ",
+  "dataNoBackupYet": "バックアップはまだありません",
+  "dataBackupAndShare": "バックアップして共有",
+  "dataCreateBackupOnly": "バックアップを作成",
+  "dataSaveToICloud": "iCloud に保存",
+  "dataICloudAt": "iCloud · {time}",
+  "@dataICloudAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dataICloudSignedOut": "iCloud 未サインイン",
+  "dataICloudUnavailable": "iCloud 利用不可",
+  "dataBackupPlaintextNote": "バックアップは暗号化されていません。公開しないでください。",
+  "dataBackupAndroidPlaintextNote": "バックアップは暗号化されていません。公開しないでください。Documents/Yours/backups に保存されます。",
+  "dataRestoreFromBackup": "バックアップから復元",
+  "dataVaultExportedAt": "{time} エクスポート済",
+  "@dataVaultExportedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dataVaultNotExported": "未エクスポート",
+  "dataVaultExportBtn": "エクスポート",
+  "dataVaultImportBtn": "inbox を取り込む",
+  "dataServerUnconfigured": "未設定",
+  "dataServerPendingCount": "件の未同期",
+  "dataServerAllSynced": "すべて同期済み",
+  "dataServerSyncNow": "今すぐ同期",
+  "dataServerSettingsTooltip": "サーバー設定",
+  "dataServerLatestSnapshot": "最新スナップショット {time}",
+  "@dataServerLatestSnapshot": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dataServerNoSnapshot": "サーバーにまだスナップショットがありません",
+  "restoreSourceTitle": "復元元",
+  "restoreSourceFile": "ファイル",
+  "restoreSourceFileSub": "Yours バックアップを選択",
+  "restoreSourceICloud": "iCloud Drive",
+  "restoreSourceICloudRecent": "最新 {time}",
+  "@restoreSourceICloudRecent": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreSourceICloudPick": "iCloud 内のバックアップを選択",
+  "restoreConfirmTitle": "このバックアップを復元しますか？",
+  "restoreDefaultLabel": "Yours バックアップ",
+  "restoreServerSnapshotLabel": "サーバースナップショット",
+  "restoreConfirmWarn": "この端末のデータが置き換わります。置き換え前に自動で現在のコピーを保存します。",
+  "restoreHoldAction": "長押しで復元",
+  "restoreInProgress": "復元中…",
+  "restoreDoneTitle": "復元しました",
+  "restoreDoneSafety": "元のデータは「{name}」として保存しました",
+  "@restoreDoneSafety": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreDoneOk": "完了",
+  "serverFieldUrl": "アドレス",
+  "serverFieldApiKey": "API キー",
+  "serverFieldOptional": "任意",
+  "serverFieldApiKeyHint": "空欄なら送信しません",
+  "serverTestBtn": "接続テスト",
+  "serverTestAvailable": "利用可能 · {count} 件",
+  "@serverTestAvailable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "serverTestFailed": "接続できません",
+  "serverCopyDiagnostics": "診断をコピー",
+  "serverCopied": "コピー済",
+  "serverClearBtn": "クリア",
+  "serverShowKeyTooltip": "キーを表示",
+  "serverHideKeyTooltip": "キーを隠す",
+  "skillsTitle": "Yours スキル",
+  "skillsLead": "Yours は記録し、あなたの AI が考える。",
+  "skillsSec1Sub": "できること",
+  "skillsSec2Sub": "使い方",
+  "skillsCap1Title": "計画を作成",
+  "skillsCap1Desc": "目標・時間・器具からそのまま取り込める計画を作成。",
+  "skillsCap2Title": "計画を調整",
+  "skillsCap2Desc": "既存の計画を変更しても、過去の記録はそのまま。",
+  "skillsCap3Title": "種目ライブラリ拡張",
+  "skillsCap3Desc": "計画で使われる未登録の種目もまとめて追加。",
+  "skillsCap4Title": "記録を分析",
+  "skillsCap4Desc": "書き出した記録を読み、筋トレと有酸素・ストレッチを分けて分析。",
+  "skillsCap5Title": "次の周期を設計",
+  "skillsCap5Desc": "実際にこなした記録をもとに今後数週間を設計。",
+  "skillsFineNote": "inbox/ にファイルを置くだけで事前に自己チェックします。取り込むかどうかは Yours 内であなたが決められます。",
+  "skillsStep1Title": "インストール",
+  "skillsStep1DescPrefix": "YoursVault 内の ",
+  "skillsStep1DescSuffix": " を AI ツールのスキルフォルダに配置します（初回のみ）。",
+  "skillsStep1Action": "リンクをコピー",
+  "skillsStep1Status": "リンクをコピー済",
+  "skillsStep2Title": "書き出し",
+  "skillsStep2Desc": "トレーニングデータを Vault に書き出す。",
+  "skillsStep2Action": "書き出す",
+  "skillsStep2Status": "{when} 書き出し済",
+  "@skillsStep2Status": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "skillsStep3Title": "AI に頼む",
+  "skillsStep3Desc": "この一文を送り、後半は自由に書き換えられます。",
+  "skillsStep3Action": "コピー",
+  "skillsStep3Status": "コピー済",
+  "skillsStep4Title": "取り込み",
+  "skillsStep4Desc": "AI が inbox/ にファイルを置いたら、ここで取り込みます。",
+  "skillsStep4Action": "取り込む",
+  "skillsPromptPrefix": "",
+  "skillsPromptMiddle": " で私の Yours Vault を処理して。",
+  "skillsPromptEnd": "。",
+  "skillsPresetCycle": "周期設計",
+  "skillsPresetLib": "種目追加",
+  "skillsPresetBench": "ベンチ分析",
+  "skillsPresetCycleText": "直近8週間の記録をもとに、週4日の次の4週間サイクルを組んで",
+  "skillsPresetLibText": "ジムで使える種目をライブラリに追加して：スミスマシン、ケーブル、ダンベル30kgまで",
+  "skillsPresetBenchText": "過去3ヶ月のバーベルベンチプレスが停滞していないか見て、来月の調整案を出して",
+  "skillsJustNow": "たった今",
+  "aboutBrandTitle": "Yours"
 }

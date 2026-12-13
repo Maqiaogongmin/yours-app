@@ -2552,6 +2552,16 @@ class $LocalWorkoutSessionsTable extends LocalWorkoutSessions
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _moodMeta = const VerificationMeta('mood');
+  @override
+  late final GeneratedColumn<String> mood = GeneratedColumn<String>(
+    'mood',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   static const VerificationMeta _syncStatusMeta = const VerificationMeta(
     'syncStatus',
   );
@@ -2593,6 +2603,7 @@ class $LocalWorkoutSessionsTable extends LocalWorkoutSessions
     startedAt,
     endedAt,
     note,
+    mood,
     syncStatus,
     updatedAt,
   ];
@@ -2729,6 +2740,12 @@ class $LocalWorkoutSessionsTable extends LocalWorkoutSessions
         note.isAcceptableOrUnknown(data['note']!, _noteMeta),
       );
     }
+    if (data.containsKey('mood')) {
+      context.handle(
+        _moodMeta,
+        mood.isAcceptableOrUnknown(data['mood']!, _moodMeta),
+      );
+    }
     if (data.containsKey('sync_status')) {
       context.handle(
         _syncStatusMeta,
@@ -2816,6 +2833,10 @@ class $LocalWorkoutSessionsTable extends LocalWorkoutSessions
         DriftSqlType.string,
         data['${effectivePrefix}note'],
       )!,
+      mood: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mood'],
+      )!,
       syncStatus: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}sync_status'],
@@ -2851,6 +2872,7 @@ class LocalWorkoutSession extends DataClass
   final DateTime startedAt;
   final DateTime? endedAt;
   final String note;
+  final String mood;
   final String syncStatus;
   final DateTime updatedAt;
   const LocalWorkoutSession({
@@ -2870,6 +2892,7 @@ class LocalWorkoutSession extends DataClass
     required this.startedAt,
     this.endedAt,
     required this.note,
+    required this.mood,
     required this.syncStatus,
     required this.updatedAt,
   });
@@ -2902,6 +2925,7 @@ class LocalWorkoutSession extends DataClass
       map['ended_at'] = Variable<DateTime>(endedAt);
     }
     map['note'] = Variable<String>(note);
+    map['mood'] = Variable<String>(mood);
     map['sync_status'] = Variable<String>(syncStatus);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
@@ -2935,6 +2959,7 @@ class LocalWorkoutSession extends DataClass
           ? const Value.absent()
           : Value(endedAt),
       note: Value(note),
+      mood: Value(mood),
       syncStatus: Value(syncStatus),
       updatedAt: Value(updatedAt),
     );
@@ -2968,6 +2993,7 @@ class LocalWorkoutSession extends DataClass
       startedAt: serializer.fromJson<DateTime>(json['startedAt']),
       endedAt: serializer.fromJson<DateTime?>(json['endedAt']),
       note: serializer.fromJson<String>(json['note']),
+      mood: serializer.fromJson<String>(json['mood']),
       syncStatus: serializer.fromJson<String>(json['syncStatus']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -2992,6 +3018,7 @@ class LocalWorkoutSession extends DataClass
       'startedAt': serializer.toJson<DateTime>(startedAt),
       'endedAt': serializer.toJson<DateTime?>(endedAt),
       'note': serializer.toJson<String>(note),
+      'mood': serializer.toJson<String>(mood),
       'syncStatus': serializer.toJson<String>(syncStatus),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -3014,6 +3041,7 @@ class LocalWorkoutSession extends DataClass
     DateTime? startedAt,
     Value<DateTime?> endedAt = const Value.absent(),
     String? note,
+    String? mood,
     String? syncStatus,
     DateTime? updatedAt,
   }) => LocalWorkoutSession(
@@ -3037,6 +3065,7 @@ class LocalWorkoutSession extends DataClass
     startedAt: startedAt ?? this.startedAt,
     endedAt: endedAt.present ? endedAt.value : this.endedAt,
     note: note ?? this.note,
+    mood: mood ?? this.mood,
     syncStatus: syncStatus ?? this.syncStatus,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -3074,6 +3103,7 @@ class LocalWorkoutSession extends DataClass
       startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
       endedAt: data.endedAt.present ? data.endedAt.value : this.endedAt,
       note: data.note.present ? data.note.value : this.note,
+      mood: data.mood.present ? data.mood.value : this.mood,
       syncStatus: data.syncStatus.present
           ? data.syncStatus.value
           : this.syncStatus,
@@ -3100,6 +3130,7 @@ class LocalWorkoutSession extends DataClass
           ..write('startedAt: $startedAt, ')
           ..write('endedAt: $endedAt, ')
           ..write('note: $note, ')
+          ..write('mood: $mood, ')
           ..write('syncStatus: $syncStatus, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -3124,6 +3155,7 @@ class LocalWorkoutSession extends DataClass
     startedAt,
     endedAt,
     note,
+    mood,
     syncStatus,
     updatedAt,
   );
@@ -3147,6 +3179,7 @@ class LocalWorkoutSession extends DataClass
           other.startedAt == this.startedAt &&
           other.endedAt == this.endedAt &&
           other.note == this.note &&
+          other.mood == this.mood &&
           other.syncStatus == this.syncStatus &&
           other.updatedAt == this.updatedAt);
 }
@@ -3169,6 +3202,7 @@ class LocalWorkoutSessionsCompanion
   final Value<DateTime> startedAt;
   final Value<DateTime?> endedAt;
   final Value<String> note;
+  final Value<String> mood;
   final Value<String> syncStatus;
   final Value<DateTime> updatedAt;
   const LocalWorkoutSessionsCompanion({
@@ -3188,6 +3222,7 @@ class LocalWorkoutSessionsCompanion
     this.startedAt = const Value.absent(),
     this.endedAt = const Value.absent(),
     this.note = const Value.absent(),
+    this.mood = const Value.absent(),
     this.syncStatus = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
@@ -3208,6 +3243,7 @@ class LocalWorkoutSessionsCompanion
     required DateTime startedAt,
     this.endedAt = const Value.absent(),
     this.note = const Value.absent(),
+    this.mood = const Value.absent(),
     this.syncStatus = const Value.absent(),
     required DateTime updatedAt,
   }) : routineId = Value(routineId),
@@ -3230,6 +3266,7 @@ class LocalWorkoutSessionsCompanion
     Expression<DateTime>? startedAt,
     Expression<DateTime>? endedAt,
     Expression<String>? note,
+    Expression<String>? mood,
     Expression<String>? syncStatus,
     Expression<DateTime>? updatedAt,
   }) {
@@ -3253,6 +3290,7 @@ class LocalWorkoutSessionsCompanion
       if (startedAt != null) 'started_at': startedAt,
       if (endedAt != null) 'ended_at': endedAt,
       if (note != null) 'note': note,
+      if (mood != null) 'mood': mood,
       if (syncStatus != null) 'sync_status': syncStatus,
       if (updatedAt != null) 'updated_at': updatedAt,
     });
@@ -3275,6 +3313,7 @@ class LocalWorkoutSessionsCompanion
     Value<DateTime>? startedAt,
     Value<DateTime?>? endedAt,
     Value<String>? note,
+    Value<String>? mood,
     Value<String>? syncStatus,
     Value<DateTime>? updatedAt,
   }) {
@@ -3296,6 +3335,7 @@ class LocalWorkoutSessionsCompanion
       startedAt: startedAt ?? this.startedAt,
       endedAt: endedAt ?? this.endedAt,
       note: note ?? this.note,
+      mood: mood ?? this.mood,
       syncStatus: syncStatus ?? this.syncStatus,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -3358,6 +3398,9 @@ class LocalWorkoutSessionsCompanion
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
+    if (mood.present) {
+      map['mood'] = Variable<String>(mood.value);
+    }
     if (syncStatus.present) {
       map['sync_status'] = Variable<String>(syncStatus.value);
     }
@@ -3386,6 +3429,7 @@ class LocalWorkoutSessionsCompanion
           ..write('startedAt: $startedAt, ')
           ..write('endedAt: $endedAt, ')
           ..write('note: $note, ')
+          ..write('mood: $mood, ')
           ..write('syncStatus: $syncStatus, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -8401,6 +8445,7 @@ typedef $$LocalWorkoutSessionsTableCreateCompanionBuilder =
       required DateTime startedAt,
       Value<DateTime?> endedAt,
       Value<String> note,
+      Value<String> mood,
       Value<String> syncStatus,
       required DateTime updatedAt,
     });
@@ -8422,6 +8467,7 @@ typedef $$LocalWorkoutSessionsTableUpdateCompanionBuilder =
       Value<DateTime> startedAt,
       Value<DateTime?> endedAt,
       Value<String> note,
+      Value<String> mood,
       Value<String> syncStatus,
       Value<DateTime> updatedAt,
     });
@@ -8615,6 +8661,11 @@ class $$LocalWorkoutSessionsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get mood => $composableBuilder(
+    column: $table.mood,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get syncStatus => $composableBuilder(
     column: $table.syncStatus,
     builder: (column) => ColumnFilters(column),
@@ -8802,6 +8853,11 @@ class $$LocalWorkoutSessionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get mood => $composableBuilder(
+    column: $table.mood,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get syncStatus => $composableBuilder(
     column: $table.syncStatus,
     builder: (column) => ColumnOrderings(column),
@@ -8925,6 +8981,9 @@ class $$LocalWorkoutSessionsTableAnnotationComposer
 
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get mood =>
+      $composableBuilder(column: $table.mood, builder: (column) => column);
 
   GeneratedColumn<String> get syncStatus => $composableBuilder(
     column: $table.syncStatus,
@@ -9090,6 +9149,7 @@ class $$LocalWorkoutSessionsTableTableManager
                 Value<DateTime> startedAt = const Value.absent(),
                 Value<DateTime?> endedAt = const Value.absent(),
                 Value<String> note = const Value.absent(),
+                Value<String> mood = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => LocalWorkoutSessionsCompanion(
@@ -9109,6 +9169,7 @@ class $$LocalWorkoutSessionsTableTableManager
                 startedAt: startedAt,
                 endedAt: endedAt,
                 note: note,
+                mood: mood,
                 syncStatus: syncStatus,
                 updatedAt: updatedAt,
               ),
@@ -9130,6 +9191,7 @@ class $$LocalWorkoutSessionsTableTableManager
                 required DateTime startedAt,
                 Value<DateTime?> endedAt = const Value.absent(),
                 Value<String> note = const Value.absent(),
+                Value<String> mood = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
                 required DateTime updatedAt,
               }) => LocalWorkoutSessionsCompanion.insert(
@@ -9149,6 +9211,7 @@ class $$LocalWorkoutSessionsTableTableManager
                 startedAt: startedAt,
                 endedAt: endedAt,
                 note: note,
+                mood: mood,
                 syncStatus: syncStatus,
                 updatedAt: updatedAt,
               ),

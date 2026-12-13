@@ -189,9 +189,11 @@ class YoursNotePanel extends StatelessWidget {
       decoration: BoxDecoration(
         color: context.yoursSurface(surfaceRole),
         borderRadius: BorderRadius.circular(context.yoursRadius(YoursRadiusRole.input)),
-        border: surfaceRole == YoursSurfaceRole.panel
-            ? null
-            : Border.all(color: context.yoursPalette.border),
+        border: Border.all(
+          color: surfaceRole == YoursSurfaceRole.panel
+              ? context.yoursPalette.border.withValues(alpha: 0.6)
+              : context.yoursPalette.border,
+        ),
       ),
       child: child,
     );

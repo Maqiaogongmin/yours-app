@@ -1,9 +1,9 @@
 part of '../profile_page.dart';
 
-@visibleForTesting
 class YoursDataManagementSnapshot {
   final String? latestBackupName;
   final DateTime? latestBackupUpdatedAt;
+  final DateTime? latestICloudExportedAt;
   final String? latestVaultPath;
   final DateTime? latestVaultExportedAt;
   final bool serverConfigured;
@@ -12,10 +12,15 @@ class YoursDataManagementSnapshot {
   final ServerSyncStatus? serverSyncStatus;
   final YoursDataManagementError? serverStatusError;
   final int? pendingSyncCount;
+  final DataActionOutcome? backupOutcome;
+  final DataActionOutcome? vaultOutcome;
+  final DataActionOutcome? serverOutcome;
+  final bool busy;
 
   const YoursDataManagementSnapshot({
     this.latestBackupName,
     this.latestBackupUpdatedAt,
+    this.latestICloudExportedAt,
     this.latestVaultPath,
     this.latestVaultExportedAt,
     this.serverConfigured = false,
@@ -24,6 +29,10 @@ class YoursDataManagementSnapshot {
     this.serverSyncStatus,
     this.serverStatusError,
     this.pendingSyncCount,
+    this.backupOutcome,
+    this.vaultOutcome,
+    this.serverOutcome,
+    this.busy = false,
   });
 }
 
@@ -125,182 +134,18 @@ String _dataManagementDateText(DateTime value) {
       '${value.minute.toString().padLeft(2, '0')}';
 }
 
-// ─── Section Header ───────────────────────────────────────────────────────────
+String _dataManagementHmText(DateTime value) {
+  return '${value.hour.toString().padLeft(2, '0')}:'
+      '${value.minute.toString().padLeft(2, '0')}';
+}
 
 class _SectionHeader extends StatelessWidget {
   final String title;
 
-  const _SectionHeader({
-    required this.title,
-  });
+  const _SectionHeader({required this.title});
 
   @override
   Widget build(BuildContext context) {
     return YoursPageHeader(title: title);
-  }
-}
-
-class _SettingsCard extends StatelessWidget {
-  const _SettingsCard({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return YoursListActionCard(
-      key: const ValueKey('profile-settings-entry'),
-      title: context.l10n.settingsTitle,
-      subtitle: context.l10n.settingsDescription,
-      leading: const YoursIconBadge(icon: Icons.settings_outlined),
-      onTap: onTap,
-      minHeight: 84,
-    );
-  }
-}
-
-// ─── Account Card ─────────────────────────────────────────────────────────────
-
-class _AccountCard extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.yoursPalette;
-    return YoursSurfaceCard(
-      key: const ValueKey('profile-account-card'),
-      shadow: true,
-      child: Row(
-        children: [
-          Container(
-            width: 62,
-            height: 62,
-            decoration: BoxDecoration(
-              color: palette.accent,
-              shape: BoxShape.circle,
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              'YS',
-              style: context
-                  .yoursText(YoursTextRole.body)
-                  .copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 22,
-                  ),
-            ),
-          ),
-          const SizedBox(width: 13),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  context.l10n.appName,
-                  style: context.yoursText(YoursTextRole.cardTitle),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  context.l10n.profileLocalFirstRecord,
-                  style: context.yoursText(YoursTextRole.bodyMuted),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DataManagementCard extends StatelessWidget {
-  final ValueNotifier<YoursDataManagementSnapshot> snapshotNotifier;
-  final bool busy;
-  final String? latestBackupName;
-  final DateTime? latestBackupUpdatedAt;
-  final String? latestVaultPath;
-  final DateTime? latestVaultExportedAt;
-  final bool serverConfigured;
-  final ICloudDriveStatus? iCloudStatus;
-  final YoursDataManagementActivity? iCloudActivity;
-  final ServerSyncStatus? serverSyncStatus;
-  final YoursDataManagementError? serverStatusError;
-  final int? pendingSyncCount;
-  final Future<void> Function() onExportVault;
-  final Future<void> Function() onImportVaultInbox;
-  final Future<void> Function() onCreateBackup;
-  final Future<void> Function() onExportBackupToICloud;
-  final Future<void> Function() onRestoreBackupFromICloud;
-  final Future<void> Function() onRestoreBackup;
-  final Future<void> Function() onEditServer;
-  final Future<void> Function() onCheckServer;
-  final Future<void> Function() onSyncServer;
-  final Future<void> Function() onCopyServerDiagnostics;
-
-  const _DataManagementCard({
-    required this.snapshotNotifier,
-    required this.busy,
-    required this.latestBackupName,
-    required this.latestBackupUpdatedAt,
-    required this.latestVaultPath,
-    required this.latestVaultExportedAt,
-    required this.serverConfigured,
-    required this.iCloudStatus,
-    required this.iCloudActivity,
-    required this.serverSyncStatus,
-    required this.serverStatusError,
-    required this.pendingSyncCount,
-    required this.onExportVault,
-    required this.onImportVaultInbox,
-    required this.onCreateBackup,
-    required this.onExportBackupToICloud,
-    required this.onRestoreBackupFromICloud,
-    required this.onRestoreBackup,
-    required this.onEditServer,
-    required this.onCheckServer,
-    required this.onSyncServer,
-    required this.onCopyServerDiagnostics,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return YoursListActionCard(
-      key: const ValueKey('profile-data-entry'),
-      title: context.l10n.dataManagement,
-      subtitle: busy ? context.l10n.profileProcessingData : null,
-      leading: const YoursIconBadge(icon: Icons.inventory_2_outlined),
-      shadow: true,
-      minHeight: 84,
-      busy: busy,
-      onTap: () {
-        snapshotNotifier.value = YoursDataManagementSnapshot(
-          latestBackupName: latestBackupName,
-          latestBackupUpdatedAt: latestBackupUpdatedAt,
-          latestVaultPath: latestVaultPath,
-          latestVaultExportedAt: latestVaultExportedAt,
-          serverConfigured: serverConfigured,
-          iCloudStatus: iCloudStatus,
-          iCloudActivity: iCloudActivity,
-          serverSyncStatus: serverSyncStatus,
-          serverStatusError: serverStatusError,
-          pendingSyncCount: pendingSyncCount,
-        );
-        Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => YoursDataManagementPage(
-              snapshotListenable: snapshotNotifier,
-              onExportVault: onExportVault,
-              onImportVaultInbox: onImportVaultInbox,
-              onCreateBackup: onCreateBackup,
-              onExportBackupToICloud: onExportBackupToICloud,
-              onRestoreBackupFromICloud: onRestoreBackupFromICloud,
-              onRestoreBackup: onRestoreBackup,
-              onEditServer: onEditServer,
-              onCheckServer: onCheckServer,
-              onSyncServer: onSyncServer,
-              onCopyServerDiagnostics: onCopyServerDiagnostics,
-            ),
-          ),
-        );
-      },
-    );
   }
 }

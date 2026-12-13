@@ -1,11 +1,9 @@
 part of '../profile_page.dart';
 
 extension _ProfilePageSettingsActions on _ProfilePageActions {
-  void _showAboutYoursSheet() {
-    showModalBottomSheet<void>(
-      context: state.context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+  void showAboutYoursSheet() {
+    showYoursMorphSheet<void>(
+      state.context,
       builder: (_) => ValueListenableBuilder<AppUpdateState>(
         valueListenable: state._appUpdateService.state,
         builder: (context, updateState, _) => YoursAboutSheet(
@@ -15,6 +13,44 @@ extension _ProfilePageSettingsActions on _ProfilePageActions {
           showUpdateCheck: state._appUpdateService.supportsUpdateCheck,
           updateState: updateState,
           onCheckUpdate: _checkForUpdatesManually,
+          appVersion: state._appVersion,
+        ),
+      ),
+    );
+  }
+
+  void openDataManagement() {
+    state._publishDataManagementSnapshot();
+    Navigator.of(state.context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => YoursDataManagementPage(
+          snapshotListenable: state._dataManagementSnapshot,
+          onCreateBackup: createBackup,
+          onExportBackupToICloud: exportLatestBackupToICloudDrive,
+          onPickBackupFile: pickBackupFile,
+          onPickICloudBackup: pickICloudBackup,
+          onRestoreBackupFile: restoreBackupFile,
+          onRestoreLatestServerBackup: restoreLatestServerBackup,
+          onExportVault: exportYoursVault,
+          onImportVaultInbox: importYoursVaultInbox,
+          onTestServerConnection: testServerConnection,
+          onCopyServerDiagnostics: copyServerDiagnosticsWithSettings,
+          onSaveServerSettings: saveServerSettings,
+          onSyncServer: syncPendingChangesToServer,
+          serverBackupSettings: () => state._serverBackupSettings,
+        ),
+      ),
+    );
+  }
+
+  void openSkills() {
+    state._publishDataManagementSnapshot();
+    Navigator.of(state.context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => YoursSkillsPage(
+          snapshotListenable: state._dataManagementSnapshot,
+          onExportVault: exportYoursVault,
+          onImportVaultInbox: importYoursVaultInbox,
         ),
       ),
     );
@@ -23,20 +59,12 @@ extension _ProfilePageSettingsActions on _ProfilePageActions {
   void openSettings() {
     Navigator.of(state.context).push(
       MaterialPageRoute<void>(
-        builder: (_) => SettingsPage(onAbout: _showAboutYoursSheet),
+        builder: (_) => const SettingsPage(),
       ),
     );
   }
 
   Future<void> _checkForUpdatesManually() async {
-    final result = await state._appUpdateService.checkForUpdates();
-    if (!state.mounted) {
-      return;
-    }
-    if (result.status == AppUpdateStatus.upToDate) {
-      _showMessage(state.context.l10n.profileUpToDate);
-    } else if (result.status == AppUpdateStatus.failed) {
-      _showMessage(state.context.l10n.profileUpdateFailed);
-    }
+    await state._appUpdateService.checkForUpdates();
   }
 }

@@ -1,220 +1,256 @@
 part of '../local_gym_mode_page.dart';
 
-class _LocalGymLogCard extends StatelessWidget {
-  const _LocalGymLogCard({
+class _LocalGymGlassSetCard extends StatelessWidget {
+  const _LocalGymGlassSetCard({
     required this.session,
+    required this.data,
+    required this.editable,
+    required this.isFrontLive,
+    required this.showShadow,
+    this.shadowOpacity = 1.0,
+    this.contentOpacity = 1.0,
+    required this.isRestingHere,
+    required this.sheenTriggerId,
     required this.weightCtrl,
     required this.repsCtrl,
-    required this.restCtrl,
     required this.freeWeightCtrl,
     required this.freeDurationCtrl,
-    required this.freeRestCtrl,
-    required this.actionNoteCtrl,
     required this.onReplaceCurrentExercise,
-    required this.onSaveSet,
-    required this.onSaveFreeRecord,
-    required this.onUndoCurrentSet,
+    required this.onOpenNoteSheet,
+    required this.onOpenCardMenu,
+    required this.onAdjustRest,
+    required this.onSkipRest,
     required this.onInputChanged,
-    required this.onNoteChanged,
   });
 
   final LocalGymSessionController session;
+  final GymSetCardData data;
+  final bool editable;
+  final bool isFrontLive;
+  final bool showShadow;
+  final double shadowOpacity;
+  final double contentOpacity;
+  final bool isRestingHere;
+  final int sheenTriggerId;
   final TextEditingController weightCtrl;
   final TextEditingController repsCtrl;
-  final TextEditingController restCtrl;
   final TextEditingController freeWeightCtrl;
   final TextEditingController freeDurationCtrl;
-  final TextEditingController freeRestCtrl;
-  final TextEditingController actionNoteCtrl;
   final VoidCallback onReplaceCurrentExercise;
-  final VoidCallback onSaveSet;
-  final VoidCallback onSaveFreeRecord;
-  final VoidCallback onUndoCurrentSet;
+  final VoidCallback onOpenNoteSheet;
+  final VoidCallback onOpenCardMenu;
+  final ValueChanged<int> onAdjustRest;
+  final VoidCallback onSkipRest;
   final VoidCallback onInputChanged;
-  final VoidCallback onNoteChanged;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.yoursPalette;
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: palette.surface,
-        border: Border.all(color: palette.border),
-        borderRadius: BorderRadius.circular(kCardRadius),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    final tint = switch (data.status) {
+      GymSetStatus.done => palette.success,
+      GymSetStatus.expected => palette.accent,
+      GymSetStatus.pending => palette.subtle,
+    };
+    final weightController = data.isFreeRecord ? freeWeightCtrl : weightCtrl;
+    final secondaryController = data.isFreeRecord ? freeDurationCtrl : repsCtrl;
+    final secondaryText = data.isFreeRecord ? data.durationText : data.repsText;
+    final noteDisplay = editable
+        ? _liveNotePreview(session)
+        : data.noteText;
+
+    final cardBody = LayoutBuilder(
+      builder: (context, constraints) {
+        return SingleChildScrollView(
+          physics: const ClampingScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
+          child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: constraints.maxHeight > 36 ? constraints.maxHeight - 36 : 0,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: InkWell(
+                                  onTap: editable ? onReplaceCurrentExercise : null,
+                                  borderRadius: BorderRadius.circular(10),
+                                  child: Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      alignment: Alignment.centerLeft,
+                                      child: Text(
+                                        localizedExerciseName(context, data.action.name),
+                                        maxLines: 1,
+                                        style: context.yoursText(YoursTextRole.pageTitle).copyWith(
+                                          fontSize: 28,
+                                          fontWeight: FontWeight.w800,
+                                          color: palette.fg,
+                                          height: 1.12,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              SizedBox(
+                                width: 30,
+                                height: 30,
+                                child: IconButton(
+                                  key: editable ? const ValueKey('gym-card-menu') : null,
+                                  padding: EdgeInsets.zero,
+                                  visualDensity: VisualDensity.compact,
+                                  onPressed: editable ? onOpenCardMenu : null,
+                                  icon: Icon(
+                                    Icons.more_horiz_rounded,
+                                    size: 20,
+                                    color: palette.muted,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.baseline,
+                            textBaseline: TextBaseline.alphabetic,
+                            children: [
+                              Text(
+                                '${data.setIndex}',
+                                textScaler: TextScaler.noScaling,
+                                style: context.yoursTextStyles.workoutNumber.copyWith(
+                                  fontSize: 62,
+                                  height: 1.0,
+                                  color: palette.fg,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                context.l10n.workoutSetOfTotal(data.targetSets),
+                                textScaler: TextScaler.noScaling,
+                                style: context.yoursText(YoursTextRole.time).copyWith(
+                                  fontSize: 18,
+                                  color: palette.muted,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 22),
+                          YoursWorkoutStepperField(
+                            label: context.l10n.workoutWeight,
+                            unit: context.l10n.workoutUnitKg,
+                            editable: editable,
+                            readOnlyText: data.weightText,
+                            step: 2.5,
+                            decimal: true,
+                            controller: editable ? weightController : null,
+                            fieldKey: editable ? const ValueKey('gym-weight-input') : null,
+                            minusKey: editable ? const ValueKey('gym-weight-minus') : null,
+                            plusKey: editable ? const ValueKey('gym-weight-plus') : null,
+                            onChanged: onInputChanged,
+                          ),
+                          const SizedBox(height: 16),
+                          YoursWorkoutStepperField(
+                            label: data.isFreeRecord
+                                ? context.l10n.workoutElapsed
+                                : context.l10n.homeReps,
+                            unit: data.isFreeRecord
+                                ? context.l10n.workoutUnitSeconds
+                                : context.l10n.workoutUnitReps,
+                            editable: editable,
+                            readOnlyText: secondaryText,
+                            step: data.isFreeRecord ? 15 : 1,
+                            decimal: false,
+                            controller: editable ? secondaryController : null,
+                            fieldKey: editable
+                                ? ValueKey(
+                                    data.isFreeRecord ? 'gym-duration-input' : 'gym-reps-input',
+                                  )
+                                : null,
+                            minusKey: editable
+                                ? ValueKey(
+                                    data.isFreeRecord ? 'gym-duration-minus' : 'gym-reps-minus',
+                                  )
+                                : null,
+                            plusKey: editable
+                                ? ValueKey(
+                                    data.isFreeRecord ? 'gym-duration-plus' : 'gym-reps-plus',
+                                  )
+                                : null,
+                            onChanged: onInputChanged,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      YoursWorkoutNoteStrip(
+                        key: editable ? const ValueKey('gym-note-trigger') : null,
+                        noteText: noteDisplay,
+                        emptyLabel: context.l10n.workoutAddNote,
+                        onTap: editable ? onOpenNoteSheet : null,
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          );
+
+    return YoursGlassSurface(
+      radius: 30,
+      tint: tint,
+      live: isFrontLive,
+      showShadow: showShadow,
+      shadowOpacity: shadowOpacity,
+      child: Stack(
+        fit: StackFit.expand,
         children: [
-          Text(
-            context.l10n.workoutCurrentExercise,
-            style: context
-                .yoursText(YoursTextRole.body)
-                .copyWith(fontSize: 13, color: palette.muted, fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 4),
-          _exerciseNameButton(context),
-          const SizedBox(height: 18),
-          if (session.isCurrentFreeRecord)
-            _freeRecordFields(context)
+          if (contentOpacity < 0.999)
+            Opacity(opacity: contentOpacity, child: cardBody)
           else
-            _standardSetFields(context),
-          if (session.canUndoCurrentSet) ...[
-            const SizedBox(height: 10),
-            _undoButton(context),
-          ],
+            cardBody,
+          Positioned.fill(
+            child: YoursWorkoutRestFrostOverlay(
+              active: isRestingHere,
+              isFront: isFrontLive,
+              remainingFraction: () => session.restRemainingFraction,
+              radius: 30,
+            ),
+          ),
+          if (isRestingHere)
+            Positioned(
+              left: 14,
+              right: 14,
+              bottom: 14,
+              child: YoursWorkoutRestControlBar(
+                isFront: isFrontLive,
+                clockTick: session.clockTick,
+                countdownText: () => _formatRestMinutesSeconds(session.restRemainingSeconds),
+                skipLabel: context.l10n.workoutRestSkipShort,
+                minusLabel: context.l10n.workoutLessRest15,
+                plusLabel: context.l10n.workoutMoreRest15,
+                onAdjust: onAdjustRest,
+                onSkip: onSkipRest,
+              ),
+            ),
+          Positioned.fill(
+            child: YoursWorkoutSheenOverlay(
+              triggerId: sheenTriggerId,
+              radius: 30,
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _exerciseNameButton(BuildContext context) {
-    final palette = context.yoursPalette;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(context.yoursRadius(YoursRadiusRole.input)),
-        onTap: onReplaceCurrentExercise,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
-          child: Text(
-            localizedExerciseName(context, session.currentExercise),
-            style: context
-                .yoursText(YoursTextRole.body)
-                .copyWith(fontSize: 26, fontWeight: FontWeight.w800, color: palette.fg),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _freeRecordFields(BuildContext context) {
-    return Column(
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: _LocalGymInput(
-                label: context.l10n.homeWeightKg,
-                controller: freeWeightCtrl,
-                decimal: true,
-                onChanged: (_) => onInputChanged(),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _LocalGymInput(
-                label: context.l10n.workoutDurationSeconds,
-                controller: freeDurationCtrl,
-                onChanged: (_) => onInputChanged(),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        _LocalGymInput(
-          label: context.l10n.workoutRestSeconds,
-          controller: freeRestCtrl,
-          onChanged: (_) => onInputChanged(),
-        ),
-        const SizedBox(height: 12),
-        _LocalGymActionNoteField(
-          controller: actionNoteCtrl,
-          onChanged: (_) => onNoteChanged(),
-        ),
-        const SizedBox(height: 18),
-        _saveButton(context, onSaveFreeRecord),
-      ],
-    );
-  }
-
-  Widget _standardSetFields(BuildContext context) {
-    return Column(
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: _LocalGymInput(
-                label: context.l10n.homeWeightKg,
-                controller: weightCtrl,
-                decimal: true,
-                onChanged: (_) => onInputChanged(),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _LocalGymInput(
-                label: context.l10n.homeReps,
-                controller: repsCtrl,
-                onChanged: (_) => onInputChanged(),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _LocalGymInput(
-                label: context.l10n.workoutRestSeconds,
-                controller: restCtrl,
-                onChanged: (_) => onInputChanged(),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        _LocalGymActionNoteField(
-          controller: actionNoteCtrl,
-          onChanged: (_) => onNoteChanged(),
-        ),
-        const SizedBox(height: 18),
-        _saveButton(context, onSaveSet),
-      ],
-    );
-  }
-
-  Widget _saveButton(BuildContext context, VoidCallback onPressed) {
-    final palette = context.yoursPalette;
-    return SizedBox(
-      width: double.infinity,
-      child: TextButton(
-        onPressed: session.isSaving ? null : onPressed,
-        style: TextButton.styleFrom(
-          backgroundColor: palette.accent,
-          foregroundColor: Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          padding: const EdgeInsets.symmetric(vertical: 15),
-        ),
-        child: Text(
-          session.isSaving ? context.l10n.homeSaving : context.l10n.workoutSaveSet,
-          style: context
-              .yoursText(YoursTextRole.body)
-              .copyWith(fontSize: 16, fontWeight: FontWeight.w800),
-        ),
-      ),
-    );
-  }
-
-  Widget _undoButton(BuildContext context) {
-    final palette = context.yoursPalette;
-    return SizedBox(
-      width: double.infinity,
-      child: TextButton(
-        onPressed: onUndoCurrentSet,
-        style: TextButton.styleFrom(
-          foregroundColor: kRed,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-            side: BorderSide(color: palette.border),
-          ),
-          padding: const EdgeInsets.symmetric(vertical: 14),
-        ),
-        child: Text(
-          session.isCurrentFreeRecord
-              ? context.l10n.workoutUndoFreeRecord
-              : context.l10n.workoutUndoSet,
-          style: context
-              .yoursText(YoursTextRole.body)
-              .copyWith(fontSize: 15, fontWeight: FontWeight.w800),
-        ),
-      ),
-    );
+  String _liveNotePreview(LocalGymSessionController session) {
+    return session.currentSetNote;
   }
 }

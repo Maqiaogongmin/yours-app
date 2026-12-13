@@ -1,472 +1,665 @@
 part of '../profile_page.dart';
 
+enum _DataOperation { backup, icloud, vaultExport, vaultImport, serverSync }
+
 @visibleForTesting
 class YoursDataManagementPage extends StatefulWidget {
-  final ValueListenable<YoursDataManagementSnapshot> snapshotListenable;
-  final Future<void> Function() onExportVault;
-  final Future<void> Function() onImportVaultInbox;
-  final Future<void> Function() onCreateBackup;
-  final Future<void> Function() onExportBackupToICloud;
-  final Future<void> Function() onRestoreBackupFromICloud;
-  final Future<void> Function() onRestoreBackup;
-  final Future<void> Function() onEditServer;
-  final Future<void> Function() onCheckServer;
-  final Future<void> Function() onSyncServer;
-  final Future<void> Function() onCopyServerDiagnostics;
-
   const YoursDataManagementPage({
+    super.key,
     required this.snapshotListenable,
-    required this.onExportVault,
-    required this.onImportVaultInbox,
     required this.onCreateBackup,
     required this.onExportBackupToICloud,
-    required this.onRestoreBackupFromICloud,
-    required this.onRestoreBackup,
-    required this.onEditServer,
-    required this.onCheckServer,
-    required this.onSyncServer,
+    required this.onPickBackupFile,
+    required this.onPickICloudBackup,
+    required this.onRestoreBackupFile,
+    required this.onRestoreLatestServerBackup,
+    required this.onExportVault,
+    required this.onImportVaultInbox,
+    required this.onTestServerConnection,
     required this.onCopyServerDiagnostics,
+    required this.onSaveServerSettings,
+    required this.onSyncServer,
+    this.serverBackupSettings,
   });
 
+  final ValueListenable<YoursDataManagementSnapshot> snapshotListenable;
+  final Future<void> Function() onCreateBackup;
+  final Future<void> Function() onExportBackupToICloud;
+  final Future<File?> Function() onPickBackupFile;
+  final Future<File?> Function() onPickICloudBackup;
+  final Future<RestoreResult> Function(File backup, {bool fromICloud})
+  onRestoreBackupFile;
+  final Future<RestoreResult> Function() onRestoreLatestServerBackup;
+  final Future<void> Function() onExportVault;
+  final Future<void> Function() onImportVaultInbox;
+  final Future<ServerSyncStatus> Function(ServerBackupSettings draft)
+  onTestServerConnection;
+  final Future<void> Function(ServerBackupSettings draft) onCopyServerDiagnostics;
+  final Future<void> Function(ServerSettingsSheetResult result)
+  onSaveServerSettings;
+  final Future<void> Function() onSyncServer;
+  final ServerBackupSettings Function()? serverBackupSettings;
+
   @override
-  State<YoursDataManagementPage> createState() => _YoursDataManagementPageState();
+  State<YoursDataManagementPage> createState() =>
+      _YoursDataManagementPageState();
 }
 
 class _YoursDataManagementPageState extends State<YoursDataManagementPage> {
-  _DataManagementOperation? _runningOperation;
+  _DataOperation? _runningOp;
 
-  bool get _busy => _runningOperation != null;
-
-  bool _isRunning(_DataManagementOperation operation) => _runningOperation == operation;
-
-  Future<void> _run(
-    _DataManagementOperation operation,
-    Future<void> Function() action,
+  Future<void> _runOperation(
+    _DataOperation op,
+    Future<void> Function() task,
   ) async {
-    if (_busy) {
+    if (_runningOp != null) {
       return;
     }
-    setState(() => _runningOperation = operation);
+    setState(() => _runningOp = op);
     try {
-      await action();
+      await task();
     } finally {
       if (mounted) {
-        setState(() => _runningOperation = null);
+        setState(() => _runningOp = null);
       }
     }
   }
 
-  String _actionLabel(
-    BuildContext context,
-    _DataManagementOperation operation,
-    String label,
-  ) {
-    return _isRunning(operation) ? context.l10n.profileProcessing : label;
+  Future<void> _openRestoreSheet(YoursDataManagementSnapshot snapshot) async {
+    if (_runningOp != null || snapshot.busy) {
+      return;
+    }
+    await showYoursMorphSheet<bool>(
+      context,
+      builder: (_) => YoursRestoreSheet(
+        iCloudStatus: snapshot.iCloudStatus,
+        latestBackupUpdatedAt: snapshot.latestBackupUpdatedAt,
+        latestICloudExportedAt: snapshot.latestICloudExportedAt,
+        onPickFile: widget.onPickBackupFile,
+        onPickICloud: widget.onPickICloudBackup,
+        onRestoreFile: widget.onRestoreBackupFile,
+        onRestoreServer: widget.onRestoreLatestServerBackup,
+      ),
+    );
   }
 
-  String? _statusProcessingTitle(BuildContext context) {
-    return switch (_runningOperation) {
-      _DataManagementOperation.vaultExport => context.l10n.profileExportingVault,
-      null => null,
-      _ => context.l10n.profileProcessingDataShort,
-    };
-  }
-
-  String _vaultDetail(BuildContext context, YoursDataManagementSnapshot snapshot) {
-    final exportedAt = snapshot.latestVaultExportedAt;
-    if (exportedAt == null) {
-      return context.l10n.profileVaultNotExported;
+  Future<void> _openServerSettingsSheet() async {
+    if (_runningOp != null) {
+      return;
     }
-    return context.l10n.profileLastVaultExport(_dateText(exportedAt));
-  }
-
-  String _backupDetail(BuildContext context, YoursDataManagementSnapshot snapshot) {
-    final updatedAt = snapshot.latestBackupUpdatedAt;
-    if (updatedAt == null) {
-      return context.l10n.profileBackupNotCreated;
+    final initial =
+        widget.serverBackupSettings?.call() ??
+        const ServerBackupSettings(baseUrl: '', apiToken: '');
+    final result = await showYoursMorphSheet<ServerSettingsSheetResult>(
+      context,
+      builder: (_) => _ServerBackupSettingsSheet(
+        initialSettings: initial,
+        onTestConnection: widget.onTestServerConnection,
+        onCopyDiagnostics: widget.onCopyServerDiagnostics,
+      ),
+    );
+    if (result != null && mounted) {
+      await widget.onSaveServerSettings(result);
     }
-    return context.l10n.profileLastBackup(_dateText(updatedAt));
-  }
-
-  String? _backupNote(BuildContext context) {
-    if (Platform.isAndroid) {
-      return context.l10n.profileBackupAndroidLocation;
-    }
-    return context.l10n.profileBackupPlaintextWarning;
-  }
-
-  String _serverDetail(BuildContext context, YoursDataManagementSnapshot snapshot) {
-    final serverStatusError = snapshot.serverStatusError;
-    if (serverStatusError != null) {
-      return context.l10n.profileServerConnectionFailed(
-        serverStatusError.localizedDetail(context),
-      );
-    }
-    final status = snapshot.serverSyncStatus;
-    if (status != null && status.available) {
-      return status.latestBackupAt == null
-          ? context.l10n.profileNoServerSnapshot
-          : context.l10n.profileRecentSnapshot(_dateText(status.latestBackupAt!));
-    }
-    return snapshot.serverConfigured
-        ? context.l10n.profileServerConfiguredHint
-        : context.l10n.profileServerNotConfigured;
-  }
-
-  String _iCloudDetail(BuildContext context, YoursDataManagementSnapshot snapshot) {
-    final activity = snapshot.iCloudActivity;
-    if (activity != null) {
-      return activity.localizedText(context);
-    }
-    final status = snapshot.iCloudStatus;
-    if (status == null) {
-      return context.l10n.profileCheckingICloud;
-    }
-    return switch (status.state) {
-      'available' =>
-        snapshot.latestBackupUpdatedAt == null
-            ? context.l10n.profileBackupNotCreated
-            : context.l10n.profileRecentBackupExport(_dateText(snapshot.latestBackupUpdatedAt!)),
-      'signedOut' => context.l10n.profileICloudSignedOut,
-      'containerUnavailable' => context.l10n.profileICloudContainerUnavailable,
-      'unsupported' => context.l10n.profileICloudUnsupported,
-      _ => context.l10n.profileICloudUnknown,
-    };
-  }
-
-  String _dateText(DateTime value) {
-    return '${value.month.toString().padLeft(2, '0')}-'
-        '${value.day.toString().padLeft(2, '0')} '
-        '${value.hour.toString().padLeft(2, '0')}:'
-        '${value.minute.toString().padLeft(2, '0')}';
   }
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<YoursDataManagementSnapshot>(
-      valueListenable: widget.snapshotListenable,
-      builder: (context, snapshot, _) {
-        final pendingCount = snapshot.pendingSyncCount;
-        return YoursPageScaffold(
-          title: context.l10n.dataManagement,
-          onClose: () => Navigator.pop(context),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return YoursPageScaffold(
+      title: context.l10n.dataManagement,
+      child: ValueListenableBuilder<YoursDataManagementSnapshot>(
+        valueListenable: widget.snapshotListenable,
+        builder: (context, snapshot, _) {
+          final isAnyBusy = _runningOp != null || snapshot.busy;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _StatusPanel(
-                latestBackupName: snapshot.latestBackupName,
-                pendingSyncCount: pendingCount,
-                serverConfigured: snapshot.serverConfigured,
-                processingTitle: _statusProcessingTitle(context),
+              _BackupCard(
+                snapshot: snapshot,
+                runningOp: _runningOp,
+                anyBusy: isAnyBusy,
+                onCreateBackup: () =>
+                    _runOperation(_DataOperation.backup, widget.onCreateBackup),
+                onExportICloud: () => _runOperation(
+                  _DataOperation.icloud,
+                  widget.onExportBackupToICloud,
+                ),
+                onOpenRestore: () => _openRestoreSheet(snapshot),
               ),
               const SizedBox(height: 14),
-              _DataSection(
-                icon: Icons.folder_open_outlined,
-                title: context.l10n.yoursVaultName,
-                detail: _vaultDetail(context, snapshot),
-                actions: [
-                  YoursManagementAction(
-                    label: _actionLabel(
-                      context,
-                      _DataManagementOperation.vaultExport,
-                      context.l10n.profileExportVault,
-                    ),
-                    icon: Icons.ios_share_outlined,
-                    busy: _isRunning(_DataManagementOperation.vaultExport),
-                    density: YoursComponentDensity.compact,
-                    enabled: !_busy,
-                    onTap: () => _run(_DataManagementOperation.vaultExport, widget.onExportVault),
-                  ),
-                  YoursManagementAction(
-                    label: _actionLabel(
-                      context,
-                      _DataManagementOperation.vaultImport,
-                      context.l10n.profileImportInbox,
-                    ),
-                    icon: Icons.move_to_inbox_outlined,
-                    busy: _isRunning(_DataManagementOperation.vaultImport),
-                    density: YoursComponentDensity.compact,
-                    enabled: !_busy,
-                    onTap: () =>
-                        _run(_DataManagementOperation.vaultImport, widget.onImportVaultInbox),
-                  ),
-                ],
+              _VaultCard(
+                snapshot: snapshot,
+                runningOp: _runningOp,
+                anyBusy: isAnyBusy,
+                onExportVault: () => _runOperation(
+                  _DataOperation.vaultExport,
+                  widget.onExportVault,
+                ),
+                onImportInbox: () => _runOperation(
+                  _DataOperation.vaultImport,
+                  widget.onImportVaultInbox,
+                ),
               ),
               const SizedBox(height: 14),
-              _DataSection(
-                icon: Icons.archive_outlined,
-                title: context.l10n.backupPackage,
-                detail: _backupDetail(context, snapshot),
-                note: _backupNote(context),
-                actions: [
-                  YoursManagementAction(
-                    label: _actionLabel(
-                      context,
-                      _DataManagementOperation.backupCreate,
-                      isHarmonyOS
-                          ? context.l10n.profileCreateBackup
-                          : context.l10n.profileCreateExport,
-                    ),
-                    icon: isHarmonyOS ? Icons.archive_outlined : Icons.ios_share_outlined,
-                    busy: _isRunning(_DataManagementOperation.backupCreate),
-                    density: YoursComponentDensity.compact,
-                    enabled: !_busy,
-                    onTap: () => _run(_DataManagementOperation.backupCreate, widget.onCreateBackup),
-                  ),
-                  YoursManagementAction(
-                    label: _actionLabel(
-                      context,
-                      _DataManagementOperation.backupRestore,
-                      context.l10n.profileRestoreFromFile,
-                    ),
-                    icon: Icons.file_open_outlined,
-                    tone: YoursTone.danger,
-                    busy: _isRunning(_DataManagementOperation.backupRestore),
-                    density: YoursComponentDensity.compact,
-                    enabled: !_busy,
-                    onTap: () =>
-                        _run(_DataManagementOperation.backupRestore, widget.onRestoreBackup),
-                  ),
-                ],
+              _ServerCard(
+                snapshot: snapshot,
+                runningOp: _runningOp,
+                anyBusy: isAnyBusy,
+                onOpenSettings: _openServerSettingsSheet,
+                onSyncServer: () => _runOperation(
+                  _DataOperation.serverSync,
+                  widget.onSyncServer,
+                ),
               ),
-              if (Platform.isIOS) ...[
-                const SizedBox(height: 14),
-                _DataSection(
-                  icon: snapshot.iCloudStatus?.available == true
-                      ? Icons.cloud_done_outlined
-                      : Icons.cloud_off_outlined,
-                  title: context.l10n.icloudDrive,
-                  detail: _iCloudDetail(context, snapshot),
-                  actions: [
-                    YoursManagementAction(
-                      label: _actionLabel(
-                        context,
-                        _DataManagementOperation.iCloudBackupExport,
-                        context.l10n.profileExportBackup,
-                      ),
-                      icon: Icons.cloud_upload_outlined,
-                      busy: _isRunning(_DataManagementOperation.iCloudBackupExport),
-                      density: YoursComponentDensity.compact,
-                      enabled: !_busy && snapshot.iCloudStatus?.available == true,
-                      onTap: () => _run(
-                        _DataManagementOperation.iCloudBackupExport,
-                        widget.onExportBackupToICloud,
-                      ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _BackupCard extends StatefulWidget {
+  const _BackupCard({
+    required this.snapshot,
+    required this.runningOp,
+    required this.anyBusy,
+    required this.onCreateBackup,
+    required this.onExportICloud,
+    required this.onOpenRestore,
+  });
+
+  final YoursDataManagementSnapshot snapshot;
+  final _DataOperation? runningOp;
+  final bool anyBusy;
+  final VoidCallback onCreateBackup;
+  final VoidCallback onExportICloud;
+  final VoidCallback onOpenRestore;
+
+  @override
+  State<_BackupCard> createState() => _BackupCardState();
+}
+
+class _BackupCardState extends State<_BackupCard>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _nudgeController;
+  DataActionOutcome? _localICloudHint;
+  int _hintCounter = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _nudgeController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 360),
+    );
+  }
+
+  @override
+  void dispose() {
+    _nudgeController.dispose();
+    super.dispose();
+  }
+
+  void _triggerICloudNudge(String message) {
+    if (!MediaQuery.disableAnimationsOf(context)) {
+      _nudgeController.forward(from: 0);
+    }
+    setState(() {
+      _localICloudHint = DataActionOutcome(
+        message,
+        tone: YoursOutcomeTone.muted,
+        id: ++_hintCounter,
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.yoursPalette;
+    final l10n = context.l10n;
+    final snap = widget.snapshot;
+    final backupAt = snap.latestBackupUpdatedAt;
+    final showICloud = Platform.isIOS || snap.iCloudStatus != null;
+    final iCloudAvailable = snap.iCloudStatus?.available == true;
+    final shareOnly = !kIsWeb && (isHarmonyOS || (!Platform.isIOS && !Platform.isAndroid));
+
+    final iCloudLabel = !iCloudAvailable
+        ? (snap.iCloudStatus?.state == 'signedOut'
+              ? l10n.dataICloudSignedOut
+              : l10n.dataICloudUnavailable)
+        : (snap.latestICloudExportedAt != null
+              ? l10n.dataICloudAt(
+                  _dataManagementHmText(snap.latestICloudExportedAt!),
+                )
+              : l10n.dataSaveToICloud);
+
+    final effectiveOutcome = snap.backupOutcome ?? _localICloudHint;
+
+    return YoursSurfaceCard(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: palette.accentSoft,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                alignment: Alignment.center,
+                child: Icon(
+                  Icons.inventory_2_outlined,
+                  size: 28,
+                  color: palette.accent,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.dataLastBackupLabel,
+                      style: context.yoursText(YoursTextRole.label),
                     ),
-                    YoursManagementAction(
-                      label: _actionLabel(
-                        context,
-                        _DataManagementOperation.vaultExport,
-                        context.l10n.profileExportVault,
-                      ),
-                      icon: Icons.folder_copy_outlined,
-                      busy: _isRunning(_DataManagementOperation.vaultExport),
-                      density: YoursComponentDensity.compact,
-                      enabled: !_busy && snapshot.iCloudStatus?.available == true,
-                      onTap: () => _run(_DataManagementOperation.vaultExport, widget.onExportVault),
-                    ),
-                    YoursManagementAction(
-                      label: _actionLabel(
-                        context,
-                        _DataManagementOperation.iCloudBackupRestore,
-                        context.l10n.profileRestoreFromICloud,
-                      ),
-                      icon: Icons.file_open_outlined,
-                      tone: YoursTone.danger,
-                      busy: _isRunning(_DataManagementOperation.iCloudBackupRestore),
-                      density: YoursComponentDensity.compact,
-                      enabled: !_busy && snapshot.iCloudStatus?.available == true,
-                      onTap: () => _run(
-                        _DataManagementOperation.iCloudBackupRestore,
-                        widget.onRestoreBackupFromICloud,
-                      ),
+                    const SizedBox(height: 3),
+                    Text(
+                      backupAt != null
+                          ? _dataManagementDateText(backupAt)
+                          : l10n.dataNoBackupYet,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: backupAt != null
+                          ? context.yoursText(YoursTextRole.metric).copyWith(
+                              fontSize: 30,
+                              height: 1.05,
+                            )
+                          : context
+                                .yoursText(YoursTextRole.cardTitle)
+                                .copyWith(fontSize: 20, color: palette.muted),
                     ),
                   ],
                 ),
-              ],
-              const SizedBox(height: 14),
-              _DataSection(
-                icon: snapshot.serverConfigured
-                    ? Icons.cloud_done_outlined
-                    : Icons.cloud_off_outlined,
-                title: context.l10n.serverSync,
-                detail: _serverDetail(context, snapshot),
-                actions: [
-                  YoursManagementAction(
-                    label: _actionLabel(
-                      context,
-                      _DataManagementOperation.serverSettings,
-                      context.l10n.commonSettings,
-                    ),
-                    icon: Icons.tune_outlined,
-                    busy: _isRunning(_DataManagementOperation.serverSettings),
-                    density: YoursComponentDensity.compact,
-                    enabled: !_busy,
-                    onTap: () => _run(_DataManagementOperation.serverSettings, widget.onEditServer),
-                  ),
-                  YoursManagementAction(
-                    label: _actionLabel(
-                      context,
-                      _DataManagementOperation.serverCheck,
-                      context.l10n.commonTest,
-                    ),
-                    icon: Icons.health_and_safety_outlined,
-                    busy: _isRunning(_DataManagementOperation.serverCheck),
-                    density: YoursComponentDensity.compact,
-                    enabled: !_busy && snapshot.serverConfigured,
-                    onTap: () => _run(_DataManagementOperation.serverCheck, widget.onCheckServer),
-                  ),
-                  if (snapshot.serverSyncStatus != null || snapshot.serverStatusError != null)
-                    YoursManagementAction(
-                      label: _actionLabel(
-                        context,
-                        _DataManagementOperation.serverDiagnostics,
-                        context.l10n.profileCopyDiagnostics,
-                      ),
-                      icon: Icons.content_copy_outlined,
-                      busy: _isRunning(_DataManagementOperation.serverDiagnostics),
-                      density: YoursComponentDensity.compact,
-                      enabled: !_busy && snapshot.serverConfigured,
-                      onTap: () => _run(
-                        _DataManagementOperation.serverDiagnostics,
-                        widget.onCopyServerDiagnostics,
-                      ),
-                    ),
-                  YoursManagementAction(
-                    label: _actionLabel(
-                      context,
-                      _DataManagementOperation.serverSync,
-                      context.l10n.commonSyncNow,
-                    ),
-                    icon: Icons.sync_outlined,
-                    busy: _isRunning(_DataManagementOperation.serverSync),
-                    density: YoursComponentDensity.compact,
-                    enabled: !_busy && snapshot.serverConfigured,
-                    onTap: () => _run(_DataManagementOperation.serverSync, widget.onSyncServer),
-                  ),
-                ],
               ),
             ],
           ),
-        );
-      },
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: YoursDataActionButton(
+                  key: const ValueKey('data-backup-create'),
+                  icon: isHarmonyOS ? Icons.archive_outlined : Icons.ios_share_rounded,
+                  label: shareOnly
+                      ? l10n.dataCreateBackupOnly
+                      : l10n.dataBackupAndShare,
+                  running: widget.runningOp == _DataOperation.backup,
+                  dimmed:
+                      widget.anyBusy &&
+                      widget.runningOp != _DataOperation.backup,
+                  onTap: widget.onCreateBackup,
+                ),
+              ),
+              if (showICloud) ...[
+                const SizedBox(width: 10),
+                Expanded(
+                  child: AnimatedBuilder(
+                    animation: _nudgeController,
+                    builder: (context, child) {
+                      final t = _nudgeController.value;
+                      final dx = t == 0
+                          ? 0.0
+                          : ((t < 0.25 || (t >= 0.5 && t < 0.75)) ? -6.0 : 6.0) *
+                                (1 - t);
+                      return Transform.translate(
+                        offset: Offset(dx, 0),
+                        child: child,
+                      );
+                    },
+                    child: YoursDataActionButton(
+                      key: const ValueKey('data-backup-icloud'),
+                      icon: Icons.cloud_upload_outlined,
+                      label: iCloudLabel,
+                      muted: !iCloudAvailable,
+                      running: widget.runningOp == _DataOperation.icloud,
+                      dimmed:
+                          widget.anyBusy &&
+                          widget.runningOp != _DataOperation.icloud,
+                      onTap: iCloudAvailable
+                          ? widget.onExportICloud
+                          : () => _triggerICloudNudge(
+                              snap.iCloudStatus?.message ?? iCloudLabel,
+                            ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            !kIsWeb && Platform.isAndroid
+                ? l10n.dataBackupAndroidPlaintextNote
+                : l10n.dataBackupPlaintextNote,
+            style: context
+                .yoursText(YoursTextRole.bodyMuted)
+                .copyWith(fontSize: 12, color: palette.subtle),
+          ),
+          YoursOutcomeLine(outcome: effectiveOutcome),
+          const SizedBox(height: 14),
+          Divider(height: 1, thickness: 1, color: context.yoursHairlineColor),
+          Material(
+            color: Colors.transparent,
+            child: InkWell(
+              key: const ValueKey('data-restore-entry'),
+              onTap: widget.anyBusy ? null : widget.onOpenRestore,
+              child: AnimatedOpacity(
+                duration: const Duration(milliseconds: 160),
+                opacity: widget.anyBusy ? 0.42 : 1.0,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 14, bottom: 2),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.history_rounded,
+                        size: 19,
+                        color: palette.danger,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          l10n.dataRestoreFromBackup,
+                          style: context
+                              .yoursText(YoursTextRole.body)
+                              .copyWith(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                              ),
+                        ),
+                      ),
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        size: 18,
+                        color: palette.subtle,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
-enum _DataManagementOperation {
-  vaultExport,
-  vaultImport,
-  backupCreate,
-  backupRestore,
-  iCloudBackupExport,
-  iCloudBackupRestore,
-  serverSettings,
-  serverCheck,
-  serverDiagnostics,
-  serverSync,
-}
-
-class _StatusPanel extends StatelessWidget {
-  final String? latestBackupName;
-  final int? pendingSyncCount;
-  final bool serverConfigured;
-  final String? processingTitle;
-
-  const _StatusPanel({
-    required this.latestBackupName,
-    required this.pendingSyncCount,
-    required this.serverConfigured,
-    required this.processingTitle,
+class _VaultCard extends StatelessWidget {
+  const _VaultCard({
+    required this.snapshot,
+    required this.runningOp,
+    required this.anyBusy,
+    required this.onExportVault,
+    required this.onImportInbox,
   });
+
+  final YoursDataManagementSnapshot snapshot;
+  final _DataOperation? runningOp;
+  final bool anyBusy;
+  final VoidCallback onExportVault;
+  final VoidCallback onImportInbox;
 
   @override
   Widget build(BuildContext context) {
-    return YoursAsyncStatusPanel(
-      title: processingTitle ?? context.l10n.profileLocalDataSafety,
-      busy: processingTitle != null,
-      layout: YoursStatusPanelLayout.compactGrid,
-      items: [
-        (
-          context.l10n.backupPackage,
-          latestBackupName == null ? context.l10n.profileNotCreated : context.l10n.profileAvailable,
-          latestBackupName == null ? YoursTone.muted : YoursTone.accent,
-        ),
-        (context.l10n.profileManualExport, context.l10n.profileFile, YoursTone.accent),
-        (
-          context.l10n.commonPendingSync,
-          pendingSyncCount == null
-              ? context.l10n.profileReading
-              : context.l10n.profilePendingCount(pendingSyncCount!),
-          (pendingSyncCount ?? 0) > 0 ? YoursTone.warning : YoursTone.muted,
-        ),
-        (
-          context.l10n.profileServer,
-          serverConfigured ? context.l10n.profileConfigured : context.l10n.profileNotConfigured,
-          serverConfigured ? YoursTone.accent : YoursTone.muted,
-        ),
-      ],
-    );
-  }
-}
+    final palette = context.yoursPalette;
+    final l10n = context.l10n;
+    final exportedAt = snapshot.latestVaultExportedAt;
+    final trailingText = exportedAt != null
+        ? l10n.dataVaultExportedAt(_dataManagementDateText(exportedAt))
+        : l10n.dataVaultNotExported;
 
-class _DataSection extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String detail;
-  final String? note;
-  final List<YoursManagementAction> actions;
-
-  const _DataSection({
-    required this.icon,
-    required this.title,
-    required this.detail,
-    this.note,
-    required this.actions,
-  });
-
-  @override
-  Widget build(BuildContext context) {
     return YoursSurfaceCard(
+      padding: const EdgeInsets.all(16),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              YoursIconBadge(icon: icon),
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: palette.accentSoft,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                alignment: Alignment.center,
+                child: Icon(
+                  Icons.folder_outlined,
+                  size: 20,
+                  color: palette.accent,
+                ),
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  title,
-                  maxLines: 2,
+                  l10n.yoursVaultName,
+                  style: context
+                      .yoursText(YoursTextRole.cardTitle)
+                      .copyWith(fontSize: 16),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  trailingText,
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: context.yoursText(YoursTextRole.cardTitle),
+                  style: context
+                      .yoursText(YoursTextRole.bodyMuted)
+                      .copyWith(fontSize: 13),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          YoursNotePanel(
-            child: Text(
-              detail,
-              style: context.yoursText(YoursTextRole.body).copyWith(fontWeight: FontWeight.w700),
-            ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: YoursDataActionButton(
+                  key: const ValueKey('data-vault-export'),
+                  icon: Icons.upload_rounded,
+                  label: l10n.dataVaultExportBtn,
+                  running: runningOp == _DataOperation.vaultExport,
+                  dimmed:
+                      anyBusy && runningOp != _DataOperation.vaultExport,
+                  onTap: onExportVault,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: YoursDataActionButton(
+                  key: const ValueKey('data-vault-import'),
+                  icon: Icons.move_to_inbox_outlined,
+                  label: l10n.dataVaultImportBtn,
+                  running: runningOp == _DataOperation.vaultImport,
+                  dimmed:
+                      anyBusy && runningOp != _DataOperation.vaultImport,
+                  onTap: onImportInbox,
+                ),
+              ),
+            ],
           ),
-          if (note != null) ...[
-            const SizedBox(height: 8),
+          YoursOutcomeLine(outcome: snapshot.vaultOutcome),
+        ],
+      ),
+    );
+  }
+}
+
+class _ServerCard extends StatelessWidget {
+  const _ServerCard({
+    required this.snapshot,
+    required this.runningOp,
+    required this.anyBusy,
+    required this.onOpenSettings,
+    required this.onSyncServer,
+  });
+
+  final YoursDataManagementSnapshot snapshot;
+  final _DataOperation? runningOp;
+  final bool anyBusy;
+  final VoidCallback onOpenSettings;
+  final VoidCallback onSyncServer;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.yoursPalette;
+    final l10n = context.l10n;
+
+    if (!snapshot.serverConfigured) {
+      return YoursSurfaceCard(
+        key: const ValueKey('data-server-entry'),
+        padding: const EdgeInsets.all(16),
+        onTap: anyBusy ? null : onOpenSettings,
+        child: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: palette.fg.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              alignment: Alignment.center,
+              child: Icon(
+                Icons.cloud_off_rounded,
+                size: 20,
+                color: palette.subtle,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                l10n.serverSync,
+                style: context
+                    .yoursText(YoursTextRole.cardTitle)
+                    .copyWith(fontSize: 16),
+              ),
+            ),
             Text(
-              note!,
+              l10n.dataServerUnconfigured,
               style: context
                   .yoursText(YoursTextRole.bodyMuted)
-                  .copyWith(
-                    color: context.yoursPalette.muted,
-                    height: 1.3,
-                  ),
+                  .copyWith(fontSize: 13),
             ),
+            const SizedBox(width: 6),
+            Icon(Icons.chevron_right_rounded, size: 18, color: palette.subtle),
           ],
+        ),
+      );
+    }
+
+    final pending = snapshot.pendingSyncCount ?? 0;
+    final statusError = snapshot.serverStatusError?.localizedDetail(context);
+    final serverSnapAt = snapshot.serverSyncStatus?.latestBackupAt;
+    final subStatus = statusError ??
+        (serverSnapAt != null
+            ? l10n.dataServerLatestSnapshot(
+                _dataManagementDateText(serverSnapAt),
+              )
+            : l10n.dataServerNoSnapshot);
+
+    return YoursSurfaceCard(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: palette.accentSoft,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                alignment: Alignment.center,
+                child: Icon(
+                  Icons.cloud_done_outlined,
+                  size: 20,
+                  color: palette.accent,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  l10n.serverSync,
+                  style: context
+                      .yoursText(YoursTextRole.cardTitle)
+                      .copyWith(fontSize: 16),
+                ),
+              ),
+              IconButton(
+                key: const ValueKey('data-server-settings'),
+                tooltip: l10n.dataServerSettingsTooltip,
+                onPressed: anyBusy ? null : onOpenSettings,
+                visualDensity: VisualDensity.compact,
+                icon: Icon(Icons.tune_rounded, size: 20, color: palette.muted),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    YoursRollingNumber(
+                      value: pending,
+                      style: context.yoursText(YoursTextRole.metric).copyWith(
+                        fontSize: 30,
+                        height: 1.0,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      pending > 0
+                          ? l10n.dataServerPendingCount
+                          : l10n.dataServerAllSynced,
+                      style: context.yoursText(YoursTextRole.label),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              YoursDataActionButton(
+                key: const ValueKey('data-server-sync'),
+                icon: Icons.sync_rounded,
+                label: l10n.dataServerSyncNow,
+                primary: true,
+                expand: false,
+                running: runningOp == _DataOperation.serverSync,
+                dimmed: anyBusy && runningOp != _DataOperation.serverSync,
+                onTap: onSyncServer,
+              ),
+            ],
+          ),
           const SizedBox(height: 12),
-          YoursActionGroup(children: actions),
+          Text(
+            subStatus,
+            style: context
+                .yoursText(
+                  YoursTextRole.bodyMuted,
+                  tone: statusError != null ? YoursTone.danger : null,
+                )
+                .copyWith(fontSize: 13),
+          ),
+          YoursOutcomeLine(outcome: snapshot.serverOutcome),
         ],
       ),
     );

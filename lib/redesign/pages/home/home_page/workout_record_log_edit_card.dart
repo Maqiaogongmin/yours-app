@@ -11,85 +11,126 @@ class _LogEditCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return YoursSurfaceCard(
-      role: YoursSurfaceRole.panel,
-      padding: const EdgeInsets.all(12),
+    final palette = context.yoursPalette;
+    final isFree = draft.log.recordMode == localRecordModeFree;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: palette.panel,
+        borderRadius: BorderRadius.circular(context.yoursRadius(YoursRadiusRole.input)),
+        border: Border.all(color: palette.border.withValues(alpha: 0.6)),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _formField(context.l10n.homeSets, draft._setCtrl),
-          if (draft.log.recordMode != localRecordModeFree) ...[
-            _formField(context.l10n.homeReps, draft._repsCtrl),
-          ],
-          _formField(
-            context.l10n.workoutWeight,
-            draft._weightCtrl,
-            decimal: true,
-            hintText: context.l10n.workoutUnitKg,
-          ),
-          if (draft.log.recordMode == localRecordModeFree) ...[
-            Padding(
-              padding: EdgeInsets.zero,
-              child: YoursInlineFormRow(
-                label: context.l10n.workoutActivityElapsed,
-                fieldWidthFactor: 0.5,
-                field: YoursInlineFormValueSlot(
-                  alignment: Alignment.center,
-                  minimumWidth: YoursTimeValue.compactThreePartMinimumWidth,
-                  child: _SplitDurationFields(
-                    keyPrefix: 'log-duration-${draft.log.id}',
-                    hourController: draft._durationHourCtrl,
-                    minuteController: draft._durationMinuteCtrl,
-                    secondController: draft._durationSecondCtrl,
-                    onChanged: () => onDurationChanged(draft),
-                  ),
-                ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              _compactNumberField(
+                context,
+                controller: draft._setCtrl,
+                prefixText: '#',
+                width: 48,
               ),
-            ),
-          ],
-          _formField(
-            context.l10n.workoutRest,
-            draft._restCtrl,
-            hintText: context.l10n.workoutUnitSeconds,
+              _compactNumberField(
+                context,
+                controller: draft._weightCtrl,
+                decimal: true,
+                suffixText: context.l10n.workoutUnitKg,
+                hintText: context.l10n.workoutWeight,
+                width: 78,
+              ),
+              if (!isFree) ...[
+                Text('×', style: context.yoursText(YoursTextRole.label)),
+                _compactNumberField(
+                  context,
+                  controller: draft._repsCtrl,
+                  suffixText: context.l10n.planRepSuffix,
+                  hintText: context.l10n.homeReps,
+                  width: 64,
+                ),
+              ] else
+                _SplitDurationFields(
+                  keyPrefix: 'log-duration-${draft.log.id}',
+                  hourController: draft._durationHourCtrl,
+                  minuteController: draft._durationMinuteCtrl,
+                  secondController: draft._durationSecondCtrl,
+                  onChanged: () => onDurationChanged(draft),
+                ),
+              _compactNumberField(
+                context,
+                controller: draft._restCtrl,
+                suffixText: 's',
+                hintText: context.l10n.workoutRest,
+                width: 68,
+              ),
+            ],
           ),
-          _noteField(context),
+          const SizedBox(height: 6),
+          TextField(
+            controller: draft._noteCtrl,
+            minLines: 1,
+            maxLines: 3,
+            style: context.yoursText(YoursTextRole.bodyMuted).copyWith(color: palette.fg),
+            decoration: InputDecoration(
+              hintText: context.l10n.workoutNote,
+              hintStyle: context.yoursText(YoursTextRole.bodyMuted),
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              filled: false,
+              isDense: true,
+              contentPadding: const EdgeInsets.symmetric(vertical: 2),
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _formField(
-    String label,
-    TextEditingController controller, {
+  Widget _compactNumberField(
+    BuildContext context, {
+    required TextEditingController controller,
+    required double width,
     bool decimal = false,
+    String? prefixText,
+    String? suffixText,
     String? hintText,
   }) {
-    return YoursInlineFormField(
-      label: label,
-      controller: controller,
-      keyboardType: TextInputType.numberWithOptions(decimal: decimal),
-      hintText: hintText,
-    );
-  }
-
-  Widget _noteField(BuildContext context) {
     final palette = context.yoursPalette;
-    return YoursNotePanel(
-      surfaceRole: YoursSurfaceRole.card,
+    return SizedBox(
+      width: width,
       child: TextField(
-        controller: draft._noteCtrl,
-        minLines: 1,
-        maxLines: 3,
-        style: context.yoursText(YoursTextRole.bodyMuted).copyWith(color: palette.fg),
+        controller: controller,
+        keyboardType: TextInputType.numberWithOptions(decimal: decimal),
+        textAlign: TextAlign.center,
+        cursorColor: palette.accent,
+        style: context.yoursText(YoursTextRole.body).copyWith(fontWeight: FontWeight.w700),
         decoration: InputDecoration(
-          hintText: context.l10n.workoutNote,
-          hintStyle: context.yoursText(YoursTextRole.bodyMuted),
-          border: InputBorder.none,
-          enabledBorder: InputBorder.none,
-          focusedBorder: InputBorder.none,
-          filled: false,
           isDense: true,
-          contentPadding: EdgeInsets.zero,
+          prefixText: prefixText,
+          prefixStyle: context.yoursText(YoursTextRole.label),
+          suffixText: suffixText,
+          suffixStyle: context.yoursText(YoursTextRole.label),
+          hintText: hintText,
+          hintStyle: context.yoursText(YoursTextRole.bodyMuted),
+          filled: true,
+          fillColor: context.yoursSurface(YoursSurfaceRole.card),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(context.yoursRadius(YoursRadiusRole.compactInput)),
+            borderSide: BorderSide(color: palette.border),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(context.yoursRadius(YoursRadiusRole.compactInput)),
+            borderSide: BorderSide(color: palette.border),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(context.yoursRadius(YoursRadiusRole.compactInput)),
+            borderSide: BorderSide(color: palette.accent),
+          ),
         ),
       ),
     );

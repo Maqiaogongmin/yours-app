@@ -278,6 +278,52 @@
   "homeDefaultIncompleteRecordName": "Incomplete Workout",
   "homeDefaultSavedNote": "This workout has been saved to the local database.",
   "homeIncompleteWorkoutMarker": "Incomplete workout plan",
+  "moodGreat": "Great",
+  "moodGood": "Good",
+  "moodMeh": "Okay",
+  "moodTired": "Tired",
+  "moodSore": "Sore",
+  "homeToday": "Today",
+  "homeRest": "Rest",
+  "homeInProgress": "In progress",
+  "homeMetricSetsUnit": "sets",
+  "homeMetricItemsUnit": "items",
+  "homeMetricMinutesUnit": "min",
+  "homeDateMonthWeekday": "{month} · {weekday}",
+  "@homeDateMonthWeekday": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "homeDateMonthDayWeekday": "{month}/{day} · {weekday}",
+  "@homeDateMonthDayWeekday": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "homeMoodSemantics": "Mood: {mood}",
+  "@homeMoodSemantics": {
+    "placeholders": {
+      "mood": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTrainedSemantics": "Trained",
+  "homeSelectedSemantics": "Selected",
   "homeRecordUpdated": "Workout record updated",
   "homeSaveFailed": "Could not save: {error}",
   "@homeSaveFailed": {
@@ -387,14 +433,6 @@
       }
     }
   },
-  "sharePosterBackground": "Background",
-  "sharePosterComponents": "Components",
-  "sharePosterUsePhoto": "Use Photo",
-  "sharePosterPhotoSelected": "Photo Background",
-  "sharePosterPresetDeepPurple": "Deep Purple",
-  "sharePosterPresetWarmPaper": "Warm Paper",
-  "sharePosterPresetEmber": "Ember",
-  "sharePosterPresetForest": "Forest",
   "sharePosterWorkoutName": "Workout Name",
   "sharePosterDate": "Date",
   "sharePosterDuration": "Duration",
@@ -403,9 +441,71 @@
   "sharePosterTotalVolume": "Volume",
   "sharePosterNote": "Training Note",
   "sharePosterBrand": "Yours Mark",
+  "sharePosterBrandPill": "Yours",
+  "sharePosterExercisesUnit": "ex",
+  "sharePosterPickPhoto": "Choose Photo",
+  "sharePosterChangePhoto": "Change",
+  "sharePosterSaveShort": "Save",
+  "sharePosterDateLabel": "{weekday}, {month}/{day}/{year}",
+  "@sharePosterDateLabel": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "sharePosterMoveTopLeft": "Move to top-left",
+  "sharePosterMoveTopRight": "Move to top-right",
+  "sharePosterMoveBottomLeft": "Move to bottom-left",
+  "sharePosterMoveBottomRight": "Move to bottom-right",
+  "sharePosterMoodHero": "Mood",
+  "sharePosterStats": "Stats",
+  "sharePosterFreeRecord": "Free",
+  "sharePosterBackSemantics": "Close share poster",
+  "sharePosterSaveSemantics": "Save to Photos",
+  "sharePosterSavedSemantics": "Saved to Photos",
+  "sharePosterSaveNeedPhoto": "Choose a photo first",
+  "sharePosterPosterIndex": "{label} poster ({index} of {total})",
+  "@sharePosterPosterIndex": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sharePosterKindDate": "Calendar",
+  "sharePosterKindMood": "Mood",
+  "sharePosterKindPhoto": "Photo",
+  "sharePosterHideElement": "Hide element",
+  "sharePosterRestoreElement": "Restore {label}",
+  "@sharePosterRestoreElement": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "sharePosterPrevPoster": "Previous poster",
+  "sharePosterNextPoster": "Next poster",
   "exerciseLibrary": "Exercise Library",
   "profileTitle": "Profile",
   "dataManagement": "Data Management",
+  "dataManagementDescription": "Backup, Vault, and server sync",
   "profileProcessingData": "Processing data...",
   "profileAboutLinks": "Website and GitHub Repository",
   "profileAboutLinksUpdate": "Website, GitHub Repository, and Updates",
@@ -449,19 +549,15 @@
       }
     }
   },
-  "profileProcessing": "Processing...",
   "profileCreateExport": "Create and Export",
   "profileCreateBackup": "Create Backup",
   "profileRestoreFromFile": "Restore from File",
   "profileExportBackup": "Export Backup",
   "profileRestoreFromICloud": "Restore from iCloud",
   "profileCopyDiagnostics": "Copy Diagnostics",
-  "profileLocalDataSafety": "Local Data Safety",
-  "profileProcessingDataShort": "Processing Data",
   "profileExportingVault": "Exporting Vault",
   "profileNotCreated": "Not created",
   "profileAvailable": "Available",
-  "profileManualExport": "Manual Export",
   "profileFile": "File",
   "profileReading": "Loading",
   "profilePendingCount": "{count}",
@@ -500,7 +596,6 @@
   "profileICloudContainerUnavailable": "No iCloud data directory is available. Check iCloud Drive and the App ID configuration.",
   "profileICloudUnsupported": "iCloud Drive is not supported on this platform.",
   "profileICloudUnknown": "iCloud Drive status is unknown.",
-  "profileLocalFirstRecord": "Local-first workout records",
   "profileToggleDark": "Switch to dark mode",
   "profileToggleLight": "Switch to light mode",
   "profileServer": "Server",
@@ -535,8 +630,8 @@
   "exerciseNoMatch": "No matching exercises. Try another category or clear the search.",
   "exerciseLocalSubtitle": "Curated locally · Available offline",
   "exerciseName": "Name",
-  "exerciseCategoryOne": "Category 1",
-  "exerciseCategoryTwo": "Category 2",
+  "exerciseCategoryOne": "Target Muscle",
+  "exerciseCategoryTwo": "Equipment",
   "exerciseDescription": "Description",
   "exerciseSaveLocal": "Save to Local Exercise Library",
   "exerciseNotFilled": "Not provided",
@@ -895,13 +990,10 @@
   "settingsTitle": "Settings",
   "settingsDescription": "Appearance, language, and About Yours",
   "appearanceTitle": "Appearance",
-  "appearanceDescription": "Theme and display",
   "themeTitle": "Theme",
-  "themeSystem": "System",
   "themeLight": "Light",
   "themeDark": "Dark",
   "languageDescription": "Choose the language used by Yours",
-  "aboutDescription": "Website, version, and updates",
   "settingsCurrentValue": "Current: {value}",
   "@settingsCurrentValue": {
     "placeholders": {
@@ -996,5 +1088,346 @@
   "privacyConsentAgree": "Agree and Continue",
   "privacyConsentDecline": "Decline and Exit",
   "privacyInitializationFailed": "The app could not initialize. Try again.",
-  "commonRetry": "Retry"
+  "commonRetry": "Retry",
+  "workoutStatusDone": "Done",
+  "workoutStatusCurrent": "Up next",
+  "workoutStatusUpcoming": "Later",
+  "workoutActionProgress": "Exercise {current}/{total}",
+  "@workoutActionProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutRestShort": "Rest {time}",
+  "@workoutRestShort": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutRestPlanned": "Rest · {time}",
+  "@workoutRestPlanned": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutRestReadyHint": "Resting · start anytime",
+  "workoutRestOvertime": "Ready +{time}",
+  "@workoutRestOvertime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutRestSkipShort": "Skip",
+  "workoutLessRest15": "15s less rest",
+  "workoutMoreRest15": "15s more rest",
+  "workoutRestSkipped": "Rest skipped",
+  "workoutRestDoneToast": "Rest complete — next set",
+  "workoutRestBubble": "Rest {time}",
+  "@workoutRestBubble": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutRestBubbleOver": "Ready",
+  "workoutCompleteSetAction": "Complete Set {set}",
+  "@workoutCompleteSetAction": {
+    "placeholders": {
+      "set": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutUpdateSetAction": "Update Set {set}",
+  "@workoutUpdateSetAction": {
+    "placeholders": {
+      "set": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutSetUpdated": "Set {set} updated",
+  "@workoutSetUpdated": {
+    "placeholders": {
+      "set": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutSkipAheadAction": "Skip ahead & complete",
+  "workoutSkipAheadConfirm": "Tap again to confirm",
+  "workoutSkipAheadWarning": "{exercise} Set {set} pending · Go back",
+  "@workoutSkipAheadWarning": {
+    "placeholders": {
+      "exercise": {
+        "type": "String"
+      },
+      "set": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutBackToExpected": "Back to {exercise} Set {set}",
+  "@workoutBackToExpected": {
+    "placeholders": {
+      "exercise": {
+        "type": "String"
+      },
+      "set": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutSetOfTotal": "/ {total}",
+  "@workoutSetOfTotal": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutScrubberTip": "{exercise} · Set {set}",
+  "@workoutScrubberTip": {
+    "placeholders": {
+      "exercise": {
+        "type": "String"
+      },
+      "set": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutScrubberSemantic": "Set progress scrubber",
+  "workoutEditRest": "Edit rest time",
+  "workoutEditNote": "Edit note",
+  "workoutAddNote": "Add note",
+  "workoutUnitReps": "reps",
+  "profileCompanionPrefix": "Training with Yours",
+  "profileDaysUnit": "days",
+  "profileSinceDate": "Since {date}",
+  "@profileSinceDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "profileVolumeTitle": "Volume",
+  "profileRangeDay": "Day",
+  "profileRangeWeek": "Week",
+  "profileRangeMonth": "Month",
+  "profileRangeYear": "Year",
+  "navMainTabsLabel": "Main navigation",
+  "profileVolumeRangeLabel": "Time range",
+  "profileSkillsTitle": "Yours Skills",
+  "profileBackedUpAt": "Backed up {time}",
+  "@profileBackedUpAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAppearanceSystem": "System",
+  "aboutVersionLine": "v{version} · Open source · Local-first",
+  "@aboutVersionLine": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutOpenSourceLocal": "Open source · Local-first",
+  "aboutWebsiteTitle": "Website",
+  "aboutGithubTitle": "GitHub",
+  "aboutUpdateChecking": "Checking",
+  "aboutUpdateLatest": "Up to date",
+  "aboutUpdateNewVersion": "New v{version}",
+  "@aboutUpdateNewVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutUpdateFailed": "Check failed",
+  "aboutLinkOpenFailed": "Can't open",
+  "exerciseSearchOrCreateHint": "Search or create",
+  "exerciseCreateInline": "Create \"{name}\"",
+  "@exerciseCreateInline": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exerciseUncategorized": "Uncategorized",
+  "exerciseHoldToDelete": "Hold to delete",
+  "exerciseDeleteDialogTitle": "Delete Exercise",
+  "exerciseDeleteDialogMessage": "Delete \"{name}\"?",
+  "@exerciseDeleteDialogMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exerciseBodyPartHint": "Body part",
+  "exerciseEquipmentHint": "Equipment",
+  "exerciseOptionalLabel": "Optional",
+  "exerciseDescriptionPlaceholder": "Short notes or form cues",
+  "exerciseNamePlaceholder": "Exercise name",
+  "exerciseAddCustomChip": "Other",
+  "dataLastBackupLabel": "Last Backup",
+  "dataNoBackupYet": "No backups yet",
+  "dataBackupAndShare": "Backup & Share",
+  "dataCreateBackupOnly": "Create Backup",
+  "dataSaveToICloud": "Save to iCloud",
+  "dataICloudAt": "iCloud · {time}",
+  "@dataICloudAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dataICloudSignedOut": "iCloud signed out",
+  "dataICloudUnavailable": "iCloud unavailable",
+  "dataBackupPlaintextNote": "Backups aren't encrypted; don't share publicly.",
+  "dataBackupAndroidPlaintextNote": "Backups aren't encrypted; don't share publicly. Saved under Documents/Yours/backups.",
+  "dataRestoreFromBackup": "Restore from Backup",
+  "dataVaultExportedAt": "Exported {time}",
+  "@dataVaultExportedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dataVaultNotExported": "Not exported",
+  "dataVaultExportBtn": "Export",
+  "dataVaultImportBtn": "Import inbox",
+  "dataServerUnconfigured": "Not set",
+  "dataServerPendingCount": "pending",
+  "dataServerAllSynced": "All synced",
+  "dataServerSyncNow": "Sync Now",
+  "dataServerSettingsTooltip": "Server settings",
+  "dataServerLatestSnapshot": "Latest snapshot {time}",
+  "@dataServerLatestSnapshot": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dataServerNoSnapshot": "No snapshot on server yet",
+  "restoreSourceTitle": "Restore from",
+  "restoreSourceFile": "File",
+  "restoreSourceFileSub": "Pick a Yours backup",
+  "restoreSourceICloud": "iCloud Drive",
+  "restoreSourceICloudRecent": "Latest {time}",
+  "@restoreSourceICloudRecent": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreSourceICloudPick": "Pick a backup in iCloud",
+  "restoreConfirmTitle": "Restore this backup?",
+  "restoreDefaultLabel": "Yours Backup",
+  "restoreServerSnapshotLabel": "Server Snapshot",
+  "restoreConfirmWarn": "Current data on this device will be replaced. A safety backup will be saved first.",
+  "restoreHoldAction": "Hold to Restore",
+  "restoreInProgress": "Restoring…",
+  "restoreDoneTitle": "Restored",
+  "restoreDoneSafety": "Previous data saved as \"{name}\"",
+  "@restoreDoneSafety": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreDoneOk": "Done",
+  "serverFieldUrl": "Address",
+  "serverFieldApiKey": "API Key",
+  "serverFieldOptional": "Optional",
+  "serverFieldApiKeyHint": "Leave blank to omit",
+  "serverTestBtn": "Test Connection",
+  "serverTestAvailable": "Available · {count} events",
+  "@serverTestAvailable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "serverTestFailed": "Can't connect",
+  "serverCopyDiagnostics": "Copy Diagnostics",
+  "serverCopied": "Copied",
+  "serverClearBtn": "Clear",
+  "serverShowKeyTooltip": "Show key",
+  "serverHideKeyTooltip": "Hide key",
+  "skillsTitle": "Yours Skills",
+  "skillsLead": "Yours records. Your AI thinks.",
+  "skillsSec1Sub": "Capabilities",
+  "skillsSec2Sub": "Workflow",
+  "skillsCap1Title": "Build a Plan",
+  "skillsCap1Desc": "Turn goals, schedule, and equipment into an importable plan.",
+  "skillsCap2Title": "Adjust a Plan",
+  "skillsCap2Desc": "Modify existing plans without touching logged workouts.",
+  "skillsCap3Title": "Expand Library",
+  "skillsCap3Desc": "Automatically add missing exercises referenced by a plan.",
+  "skillsCap4Title": "Analyze Logs",
+  "skillsCap4Desc": "Read exported logs, separating strength sets from cardio and mobility.",
+  "skillsCap5Title": "Plan Next Block",
+  "skillsCap5Desc": "Schedule the upcoming weeks based on what you actually trained.",
+  "skillsFineNote": "It only writes files into inbox/ and validates them first. You always decide whether to import inside Yours.",
+  "skillsStep1Title": "Install",
+  "skillsStep1DescPrefix": "Place ",
+  "skillsStep1DescSuffix": " from YoursVault into your AI tool's skills folder. Once only.",
+  "skillsStep1Action": "Copy link",
+  "skillsStep1Status": "Link copied",
+  "skillsStep2Title": "Export",
+  "skillsStep2Desc": "Export training data to Vault.",
+  "skillsStep2Action": "Export",
+  "skillsStep2Status": "Exported {when}",
+  "@skillsStep2Status": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "skillsStep3Title": "Ask AI",
+  "skillsStep3Desc": "Send this prompt—edit the second half as you like.",
+  "skillsStep3Action": "Copy",
+  "skillsStep3Status": "Copied",
+  "skillsStep4Title": "Import",
+  "skillsStep4Desc": "Once the AI places files into inbox/, come back here to import.",
+  "skillsStep4Action": "Import",
+  "skillsPromptPrefix": "Use ",
+  "skillsPromptMiddle": " on my Yours Vault. ",
+  "skillsPromptEnd": ".",
+  "skillsPresetCycle": "Next cycle",
+  "skillsPresetLib": "Add exercises",
+  "skillsPresetBench": "Check bench",
+  "skillsPresetCycleText": "Based on my last 8 weeks of logs, plan the next 4-week block, 4 days per week",
+  "skillsPresetLibText": "Add exercises available at my gym to the library: Smith machine, cable crossover, dumbbells up to 30 kg",
+  "skillsPresetBenchText": "Check if my barbell bench press has plateaued over the past 3 months and how to adjust next month",
+  "skillsJustNow": "Just now",
+  "aboutBrandTitle": "Yours"
 }

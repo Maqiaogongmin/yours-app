@@ -43,7 +43,11 @@ mixin _WorkoutSessionWriteMixin {
     return sessionId;
   }
 
-  Future<void> finishSession(int sessionId, {String note = ''}) async {
+  Future<void> finishSession(
+    int sessionId, {
+    String note = '',
+    WorkoutMood? mood,
+  }) async {
     final now = DateTime.now();
     final session = await (database.select(
       database.localWorkoutSessions,
@@ -57,6 +61,7 @@ mixin _WorkoutSessionWriteMixin {
       LocalWorkoutSessionsCompanion(
         endedAt: Value(now),
         note: Value(note),
+        mood: Value(mood?.key ?? ''),
         syncStatus: const Value(localSyncPending),
         updatedAt: Value(now),
       ),

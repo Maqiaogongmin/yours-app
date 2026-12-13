@@ -91,6 +91,7 @@ class _DayEditPageState extends State<DayEditPage> {
   Widget build(BuildContext context) {
     return YoursPageScaffold(
       title: context.l10n.planDayTitle(widget.week, widget.day),
+      isModal: true,
       primaryActionLabel: context.l10n.commonSave,
       onPrimaryAction: () {
         _day.name = _nameCtrl.text;
@@ -100,7 +101,11 @@ class _DayEditPageState extends State<DayEditPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           YoursFormField(label: context.l10n.planDayName, controller: _nameCtrl),
-          YoursPrimaryAction(label: context.l10n.planAddExercise, onPressed: _addAction),
+          YoursTonalAction(
+            label: context.l10n.planAddExercise,
+            icon: Icons.add_rounded,
+            onPressed: _addAction,
+          ),
           const SizedBox(height: 14),
           YoursSectionHeader(context.l10n.planActionList(_day.actions.length)),
           const SizedBox(height: 8),

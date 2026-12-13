@@ -9,6 +9,7 @@ import 'package:yours/redesign/data/local_training_database.dart';
 import 'package:yours/redesign/data/local_training_models.dart';
 import 'package:yours/redesign/data/local_training_repository.dart';
 import 'package:yours/redesign/data/server_sync_snapshot_builder.dart';
+import 'package:yours/redesign/data/workout_mood.dart';
 
 void main() {
   test('server sync snapshot builder creates complete local event snapshots', () async {
@@ -49,11 +50,12 @@ void main() {
       reps: 5,
       durationSeconds: 90,
     );
+    await repository.finishSession(sessionId, note: '状态很好', mood: WorkoutMood.great);
 
     const builder = ServerSyncSnapshotBuilder();
     final queue = await db.select(db.localSyncQueue).get();
     final routineItem = queue.singleWhere((item) => item.entityType == 'routine');
-    final sessionItem = queue.singleWhere((item) => item.entityType == 'workout_session');
+    final sessionItem = queue.lastWhere((item) => item.entityType == 'workout_session');
     final logItem = queue.singleWhere((item) => item.entityType == 'workout_log');
 
     final routineEvent = await builder.buildLocalEvent(routineItem, deviceId: 'test-device');
@@ -71,6 +73,7 @@ void main() {
     final sessionLogs = sessionSnapshot['logs'] as List<Object?>;
     expect(sessionSnapshot['routineSyncId'], savedPlan.syncId);
     expect(sessionSnapshot['daySyncId'], day.syncId);
+    expect(sessionSnapshot['mood'], 'great');
     expect(sessionLogs, hasLength(1));
 
     final log = (await db.select(db.localWorkoutLogs).get()).single;

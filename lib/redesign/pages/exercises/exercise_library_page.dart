@@ -1,6 +1,7 @@
 /// Exercise library page — local-first custom exercise library.
 library;
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -8,77 +9,60 @@ import 'package:yours/redesign/data/app_database.dart';
 import 'package:yours/redesign/data/custom_exercise_database.dart';
 import 'package:yours/redesign/data/custom_exercise_models.dart';
 import 'package:yours/redesign/data/custom_exercise_repository.dart';
+import 'package:yours/redesign/design_system/yours_design_system.dart';
 import 'package:yours/redesign/localization/built_in_exercise_localizations.dart';
 import 'package:yours/redesign/localization/localization.dart';
-import 'package:yours/redesign/design_system/yours_design_system.dart';
 import 'package:yours/redesign/theme/redesign_theme.dart';
 
 part 'exercise_library_cards.dart';
 part 'exercise_library_detail.dart';
 part 'exercise_library_editor.dart';
 
-List<String> _exerciseCategories(CustomExerciseModel exercise) {
-  return [
-    exercise.bodyPart.trim(),
-    exercise.equipment.trim(),
-  ].where((category) => category.isNotEmpty).toSet().toList();
+const List<String> kExerciseBodyPartPresets = [
+  '胸',
+  '背',
+  '腿',
+  '肩',
+  '手臂',
+  '核心',
+  '全身',
+];
+
+const List<String> kExerciseEquipmentPresets = [
+  '杠铃',
+  '哑铃',
+  '绳索',
+  '器械',
+  '自重',
+  '壶铃',
+];
+
+String _exerciseDisplayTitle(BuildContext context, CustomExerciseModel exercise) {
+  return localizedBuiltInExercise(context, exercise)?.name ?? exercise.displayName;
 }
 
 String _exerciseCategoryText(BuildContext context, CustomExerciseModel exercise) {
   final builtIn = localizedBuiltInExercise(context, exercise);
-  if (builtIn != null) {
-    return '${builtIn.bodyPart} · ${builtIn.equipment}';
-  }
-  final categories = _exerciseCategories(exercise);
-  return categories.isEmpty
-      ? context.l10n.notCategorized
-      : categories.map((category) => localizedExerciseCategory(context, category)).join(' · ');
+  final partRaw = exercise.bodyPart.trim();
+  final equipRaw = exercise.equipment.trim();
+  final parts = <String>[
+    if (partRaw.isNotEmpty) builtIn?.bodyPart ?? localizedExerciseCategory(context, partRaw),
+    if (equipRaw.isNotEmpty)
+      builtIn?.equipment ?? localizedExerciseCategory(context, equipRaw),
+  ];
+  return parts.where((s) => s.trim().isNotEmpty).join(' · ');
 }
 
 String _exerciseSummaryText(BuildContext context, CustomExerciseModel exercise) {
   final builtIn = localizedBuiltInExercise(context, exercise);
-  if (builtIn != null) {
-    return builtIn.description;
+  if (builtIn != null && builtIn.description.trim().isNotEmpty) {
+    return builtIn.description.trim();
   }
   final description = exercise.description.trim();
   if (description.isNotEmpty) {
     return description;
   }
-  final muscles = exercise.primaryMuscles.trim();
-  if (muscles.isNotEmpty) {
-    return muscles;
-  }
-  return context.l10n.noDescription;
-}
-
-_ExerciseEditorInitialValues _exerciseEditorInitialValues(
-  BuildContext context,
-  CustomExerciseModel? exercise,
-) {
-  if (exercise == null) {
-    return const _ExerciseEditorInitialValues();
-  }
-  final builtIn = localizedBuiltInExercise(context, exercise);
-  return _ExerciseEditorInitialValues(
-    name: builtIn?.name ?? exercise.chineseName,
-    categoryOne: builtIn?.bodyPart ?? exercise.bodyPart,
-    categoryTwo: builtIn?.equipment ?? exercise.equipment,
-    description: builtIn?.description ?? exercise.description,
-  );
-}
-
-class _ExerciseEditorInitialValues {
-  final String name;
-  final String categoryOne;
-  final String categoryTwo;
-  final String description;
-
-  const _ExerciseEditorInitialValues({
-    this.name = '',
-    this.categoryOne = '',
-    this.categoryTwo = '',
-    this.description = '',
-  });
+  return exercise.primaryMuscles.trim();
 }
 
 class ExerciseLibraryPage extends StatefulWidget {
@@ -94,47 +78,26 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
   late final CustomExerciseRepository _repository;
   late Future<void> _initFuture;
   final _searchController = TextEditingController();
-  var _activeFilter = '全部';
+  final Map<int, GlobalKey> _rowKeys = <int, GlobalKey>{};
+  final Set<int> _deletingIds = <int>{};
+  String? _expandedPart;
+  int? _highlightExerciseId;
+  Timer? _highlightTimer;
+  Timer? _scrollTimer;
   var _exercises = <CustomExerciseModel>[];
-
-  List<CustomExerciseModel> _filteredExercises(BuildContext context) {
-    final q = _searchController.text.trim().toLowerCase();
-    return _exercises.where((exercise) {
-      final passFilter =
-          _activeFilter == '全部' || _exerciseCategories(exercise).contains(_activeFilter);
-      final builtIn = localizedBuiltInExercise(context, exercise);
-      final searchableText = [
-        exercise.searchableText,
-        if (builtIn != null) ...[
-          builtIn.name,
-          builtIn.bodyPart,
-          builtIn.equipment,
-          builtIn.primaryMuscles,
-          builtIn.description,
-        ],
-      ].join(' ').toLowerCase();
-      final passSearch = q.isEmpty || searchableText.contains(q);
-      return passFilter && passSearch;
-    }).toList();
-  }
-
-  List<String> get _chips {
-    final categories = <String>{};
-    for (final exercise in _exercises) {
-      categories.addAll(_exerciseCategories(exercise));
-    }
-    return ['全部', ...categories.toList()..sort()];
-  }
 
   @override
   void initState() {
     super.initState();
-    _repository = widget.repository ?? CustomExerciseRepository(locator<CustomExerciseDatabase>());
+    _repository =
+        widget.repository ?? CustomExerciseRepository(locator<CustomExerciseDatabase>());
     _initFuture = _loadExercises();
   }
 
   @override
   void dispose() {
+    _highlightTimer?.cancel();
+    _scrollTimer?.cancel();
     _searchController.dispose();
     super.dispose();
   }
@@ -142,122 +105,204 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
   Future<void> _loadExercises() async {
     await _repository.ensureSeedData();
     _exercises = await _repository.listExercises();
-    if (!_chips.contains(_activeFilter)) {
-      _activeFilter = '全部';
-    }
   }
 
-  Future<void> _refresh() async {
+  Future<void> _handleSaved(CustomExerciseModel saved) async {
+    final savedId = await _repository.saveExercise(saved);
+    if (!mounted) {
+      return;
+    }
+    final list = await _repository.listExercises();
+    if (!mounted) {
+      return;
+    }
+    _highlightTimer?.cancel();
+    _scrollTimer?.cancel();
+    _searchController.clear();
     setState(() {
-      _initFuture = _loadExercises();
+      _exercises = list;
+      _expandedPart = saved.bodyPart.trim();
+      _highlightExerciseId = savedId;
     });
-    await _initFuture;
-    if (mounted) {
-      setState(() {});
-    }
+
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    _highlightTimer = Timer(
+      disableAnimations ? Duration.zero : const Duration(milliseconds: 1400),
+      () {
+        if (mounted) {
+          setState(() => _highlightExerciseId = null);
+        }
+      },
+    );
+    _scrollTimer = Timer(
+      disableAnimations ? Duration.zero : const Duration(milliseconds: 380),
+      () {
+        if (!mounted) {
+          return;
+        }
+        final rowContext = _rowKeys[savedId]?.currentContext;
+        if (rowContext != null) {
+          Scrollable.ensureVisible(
+            rowContext,
+            alignment: 0.5,
+            duration: disableAnimations
+                ? Duration.zero
+                : const Duration(milliseconds: 260),
+            curve: Curves.easeOutCubic,
+          );
+        }
+      },
+    );
   }
 
-  Future<void> _showEditor({CustomExerciseModel? exercise}) async {
-    final initialValues = _exerciseEditorInitialValues(context, exercise);
-    final result = await showModalBottomSheet<CustomExerciseModel>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => _ExerciseEditorSheet(
+  Future<void> _handleDelete(CustomExerciseModel exercise) async {
+    final id = exercise.id;
+    if (id != null && !MediaQuery.disableAnimationsOf(context)) {
+      setState(() => _deletingIds.add(id));
+      await Future<void>.delayed(const Duration(milliseconds: 320));
+      if (!mounted) {
+        return;
+      }
+    }
+    await _repository.deleteExercise(exercise);
+    if (!mounted) {
+      return;
+    }
+    final list = await _repository.listExercises();
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      if (id != null) {
+        _deletingIds.remove(id);
+      }
+      _exercises = list;
+    });
+  }
+
+  Future<void> _openExerciseSheet({
+    CustomExerciseModel? exercise,
+    String? initialName,
+  }) async {
+    await showYoursMorphSheet<void>(
+      context,
+      builder: (_) => _ExerciseSheet(
         exercise: exercise,
-        initialValues: initialValues,
+        initialName: initialName,
+        onSave: _handleSaved,
+        onDelete: _handleDelete,
       ),
     );
-    if (result == null || !mounted) {
-      return;
-    }
-    await _repository.saveExercise(result);
-    await _refresh();
-  }
-
-  Future<void> _showDetails(CustomExerciseModel exercise) async {
-    final action = await showModalBottomSheet<_ExerciseAction>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => _ExerciseDetailSheet(exercise: exercise),
-    );
-    if (action == null || !mounted) {
-      return;
-    }
-    if (action == _ExerciseAction.edit) {
-      await _showEditor(exercise: exercise);
-    }
-    if (action == _ExerciseAction.delete) {
-      await _repository.deleteExercise(exercise);
-      await _refresh();
-    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.yoursPalette;
     return FutureBuilder<void>(
       future: _initFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Center(child: CircularProgressIndicator(color: kAccent));
+          return Center(
+            child: CircularProgressIndicator(color: palette.accent),
+          );
         }
-        final filteredExercises = _filteredExercises(context);
+
+        final query = _searchController.text.trim();
+        final isSearching = query.isNotEmpty;
+        final groups = groupExercisesByPart(
+          _exercises,
+          query,
+          localizeCategory: (cat) => localizedExerciseCategory(context, cat),
+          localizeName: (ex) => localizedBuiltInExercise(context, ex)?.name ?? '',
+          localizeDescription: (ex) =>
+              localizedBuiltInExercise(context, ex)?.description ?? '',
+        );
+        final exactMatch = hasExactExerciseNameMatch(
+          _exercises,
+          query,
+          localizeName: (ex) => localizedBuiltInExercise(context, ex)?.name ?? '',
+        );
+        final showQuickCreate = isSearching && !exactMatch;
 
         return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 28),
+          padding: EdgeInsets.fromLTRB(
+            kGutter,
+            12,
+            kGutter,
+            YoursFloatingTabBar.contentBottomPadding(context),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               YoursPageHeader(
                 title: context.l10n.exerciseLibrary,
-                subtitle: context.l10n.exerciseLocalSubtitle,
-                trailing: TextButton(
+                trailing: IconButton(
                   key: const ValueKey('exercise-add'),
-                  onPressed: () => _showEditor(),
-                  child: Text(
-                    context.l10n.commonAdd,
-                    style: context.yoursText(YoursTextRole.button, tone: YoursTone.accent),
-                  ),
+                  tooltip: context.l10n.exerciseAdd,
+                  onPressed: () => _openExerciseSheet(),
+                  icon: Icon(Icons.add_rounded, color: palette.fg, size: 26),
                 ),
               ),
-              const SizedBox(height: 4),
               YoursSearchField(
                 key: const ValueKey('exercise-search'),
                 controller: _searchController,
-                hintText: context.l10n.exerciseSearchHint,
+                hintText: context.l10n.exerciseSearchOrCreateHint,
                 onChanged: () => setState(() {}),
               ),
               const SizedBox(height: 14),
-              YoursFilterChipBar<String>(
-                key: const ValueKey('exercise-filter'),
-                items: _chips,
-                selected: _activeFilter,
-                labelBuilder: (chip) =>
-                    chip == '全部' ? context.l10n.all : localizedExerciseCategory(context, chip),
-                onChanged: (chip) => setState(() => _activeFilter = chip),
-              ),
-              const SizedBox(height: 14),
-              if (filteredExercises.isEmpty)
+              if (groups.isEmpty && !showQuickCreate)
                 YoursEmptyState(
                   key: const ValueKey('exercise-empty-state'),
-                  message: _exercises.isEmpty
-                      ? context.l10n.exerciseEmpty
-                      : context.l10n.exerciseNoMatch,
+                  message: context.l10n.exerciseEmpty,
                   icon: Icons.format_list_bulleted_outlined,
-                  actionLabel: _exercises.isEmpty ? context.l10n.commonAdd : null,
-                  onAction: _exercises.isEmpty ? () => _showEditor() : null,
+                  actionLabel: context.l10n.commonAdd,
+                  onAction: () => _openExerciseSheet(),
                 )
               else
-                ...filteredExercises.map(
-                  (exercise) => Padding(
-                    key: ValueKey(
-                      'exercise-${exercise.id}-${exercise.updatedAt.toIso8601String()}',
+                YoursSurfaceCard(
+                  padding: EdgeInsets.zero,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(
+                      context.yoursRadius(YoursRadiusRole.card),
                     ),
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: _ExerciseCard(
-                      exercise: exercise,
-                      onTap: () => _showDetails(exercise),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (var i = 0; i < groups.length; i++) ...[
+                          _PartSection(
+                            group: groups[i],
+                            expanded: isSearching || _expandedPart == groups[i].partKey,
+                            searchQuery: query,
+                            highlightId: _highlightExerciseId,
+                            deletingIds: _deletingIds,
+                            rowKeyFor: (ex) => ex.id == null
+                                ? null
+                                : _rowKeys.putIfAbsent(ex.id!, () => GlobalKey()),
+                            onToggle: () {
+                              if (isSearching) {
+                                return;
+                              }
+                              setState(() {
+                                _expandedPart = _expandedPart == groups[i].partKey
+                                    ? null
+                                    : groups[i].partKey;
+                              });
+                            },
+                            onTapExercise: (ex) => _openExerciseSheet(exercise: ex),
+                          ),
+                          if (i != groups.length - 1 || showQuickCreate)
+                            Divider(
+                              height: 1,
+                              thickness: 1,
+                              color: context.yoursHairlineColor,
+                            ),
+                        ],
+                        if (showQuickCreate)
+                          _QuickCreateRow(
+                            query: query,
+                            onTap: () => _openExerciseSheet(initialName: query),
+                          ),
+                      ],
                     ),
                   ),
                 ),

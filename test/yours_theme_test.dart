@@ -15,6 +15,7 @@ void main() {
       yoursDarkThemeHc,
     ]) {
       expect(theme.extension<YoursPalette>(), isNotNull);
+      expect(theme.extension<WeatherPalette>(), isNotNull);
       expect(theme.extension<YoursRadii>(), isNotNull);
       expect(theme.extension<YoursSpacing>(), isNotNull);
       expect(theme.extension<YoursTextStyles>(), isNotNull);
@@ -27,7 +28,8 @@ void main() {
     final light = yoursLightTheme.extension<YoursPalette>()!;
     final dark = yoursDarkTheme.extension<YoursPalette>()!;
 
-    expect(light.bg, const Color(0xFFF8F3EA));
+    expect(light.bg, const Color(0xFFFFFFFF));
+    expect(light.surface, const Color(0xFFF6F6F7));
     expect(light.accent, const Color(0xFFD86F32));
     expect(dark.bg, kBg);
     expect(dark.surface, kSurface);
@@ -48,7 +50,7 @@ void main() {
       ),
     );
 
-    expect(capturedContext.yoursSurface(YoursSurfaceRole.page), const Color(0xFFF8F3EA));
+    expect(capturedContext.yoursSurface(YoursSurfaceRole.page), const Color(0xFFFFFFFF));
     expect(capturedContext.yoursTone(YoursTone.accent), const Color(0xFFD86F32));
     expect(capturedContext.yoursRadius(YoursRadiusRole.card), kCardRadius);
     expect(capturedContext.yoursText(YoursTextRole.pageTitle).fontSize, 28);

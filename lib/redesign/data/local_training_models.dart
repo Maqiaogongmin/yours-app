@@ -1,4 +1,5 @@
 import 'package:collection/collection.dart';
+import 'package:yours/redesign/data/workout_mood.dart';
 
 const localSyncPending = 'pending';
 const localSyncSynced = 'synced';
@@ -236,6 +237,46 @@ class LocalTrainingStats {
   });
 }
 
+enum VolumeRange { day, week, month, year }
+
+class ProfileSummary {
+  const ProfileSummary({
+    required this.companionDays,
+    required this.firstDay,
+    required this.volume,
+  });
+
+  final int companionDays;
+  final DateTime? firstDay;
+  final Map<VolumeRange, num> volume;
+
+  num volumeFor(VolumeRange range) => volume[range] ?? 0;
+
+  static const empty = ProfileSummary(
+    companionDays: 0,
+    firstDay: null,
+    volume: {},
+  );
+}
+
+DateTime volumeRangeStart(
+  VolumeRange range,
+  DateTime now, {
+  required int firstWeekday,
+}) {
+  final today = DateTime(now.year, now.month, now.day);
+  return switch (range) {
+    VolumeRange.day => today,
+    VolumeRange.week => DateTime(
+      today.year,
+      today.month,
+      today.day - (today.weekday - firstWeekday) % 7,
+    ),
+    VolumeRange.month => DateTime(now.year, now.month),
+    VolumeRange.year => DateTime(now.year),
+  };
+}
+
 class LocalTrainingDailyRecord {
   final DateTime date;
   final String name;
@@ -246,6 +287,9 @@ class LocalTrainingDailyRecord {
   final int freeRecordCount;
   final String note;
   final bool incomplete;
+  final WorkoutMood? mood;
+  final List<String> dayNames;
+  final String userNote;
 
   const LocalTrainingDailyRecord({
     required this.date,
@@ -257,6 +301,9 @@ class LocalTrainingDailyRecord {
     this.freeRecordCount = 0,
     required this.note,
     this.incomplete = false,
+    this.mood,
+    this.dayNames = const [],
+    this.userNote = '',
   });
 }
 
@@ -358,6 +405,7 @@ class LocalWorkoutSessionEditModel {
   final int? dayIndex;
   final String daySyncId;
   final String note;
+  final WorkoutMood? mood;
   final List<LocalWorkoutLogEditModel> logs;
 
   const LocalWorkoutSessionEditModel({
@@ -372,6 +420,7 @@ class LocalWorkoutSessionEditModel {
     this.dayIndex,
     this.daySyncId = '',
     required this.note,
+    this.mood,
     required this.logs,
   });
 }
