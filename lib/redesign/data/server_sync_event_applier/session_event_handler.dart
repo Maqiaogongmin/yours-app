@@ -108,7 +108,9 @@ extension _SessionServerSyncEventApplier on ServerSyncEventApplier {
             startedAt: Value(startedAt),
             endedAt: Value(_date(snapshot['endedAt'])),
             note: Value(_asString(snapshot['note'])),
-            mood: Value(_asString(snapshot['mood'])),
+            mood: snapshot.containsKey('mood')
+                ? Value(_asString(snapshot['mood']))
+                : const Value.absent(),
             syncStatus: const Value(localSyncSynced),
             updatedAt: Value(remoteUpdatedAt),
           ),

@@ -13,7 +13,8 @@ class BackupPreferencesStore {
   static const _legacyServerDeviceIdKey = 'yours_sync_device_id';
   static const _legacyServerEventCursorKey = 'yours_sync_event_cursor';
   static const _serverDeviceIdKey = 'yours_sync_device_id_v2';
-  static const _serverEventCursorKey = 'yours_sync_event_cursor_v2';
+  static const _previousCursorKey = 'yours_sync_event_cursor_v2';
+  static const _serverEventCursorKey = 'yours_sync_event_cursor_v3';
   static const _serverLastFailureKey = 'yours_sync_last_failure_v2';
   static const _restoredSyncSettingsKey = 'redesign_sync_settings';
 
@@ -139,6 +140,7 @@ class BackupPreferencesStore {
     return key != _legacyServerDeviceIdKey &&
         key != _legacyServerEventCursorKey &&
         key != _serverDeviceIdKey &&
+        key != _previousCursorKey &&
         key != _serverEventCursorKey;
   }
 
@@ -147,11 +149,26 @@ class BackupPreferencesStore {
   }
 
   Future<int> serverEventCursor() async {
-    return await _prefs.getInt(_serverEventCursorKey) ?? 0;
+    return await _prefs.getInt(_serverEventCursorKey) ??
+        await _prefs.getInt(_previousCursorKey) ??
+        0;
   }
 
-  Future<void> setServerEventCursor(int cursor) {
-    return _prefs.setInt(_serverEventCursorKey, cursor);
+  Future<int> previousServerCursor() async {
+    if (await _prefs.containsKey(_serverEventCursorKey)) {
+      return 0;
+    }
+    return await _prefs.getInt(_previousCursorKey) ?? 0;
+  }
+
+  Future<void> setServerEventCursor(int cursor) async {
+    await _prefs.setInt(_serverEventCursorKey, cursor);
+  }
+
+  Future<void> restoreServerEventCursor(int cursor) async {
+    // A snapshot uploaded by an older client can already contain skipped events.
+    await _prefs.setInt(_previousCursorKey, cursor);
+    await _prefs.remove(_serverEventCursorKey);
   }
 
   Future<String?> serverLastFailure() {

@@ -157,8 +157,10 @@ class ServerSyncEngine {
     final settings = await _preferences.loadServerBackupSettings();
     final deviceId = await _preferences.deviceId();
     var cursor = await _preferences.serverEventCursor();
-    var downloadedCount = 0;
-    var appliedCount = 0;
+    // Older clients advanced this cursor even when a plan edit hid its workouts.
+    final previous = await _preferences.previousServerCursor();
+    var appliedCount = previous > 0 ? await _recoverSkippedSessions(settings, previous, limit) : 0;
+    var downloadedCount = appliedCount;
     var failedCount = 0;
     var latestCursor = cursor;
     ServerEventFailureDetail? firstFailure;
@@ -232,6 +234,51 @@ class ServerSyncEngine {
     );
   }
 
+  Future<int> _recoverSkippedSessions(
+    ServerBackupSettings settings,
+    int through,
+    int limit,
+  ) async {
+    final sessions = <String, Map<String, dynamic>>{};
+    var after = 0;
+    while (after < through) {
+      final page = await _serverClient.downloadEvents(
+        settings: settings,
+        after: after,
+        limit: limit,
+      );
+      if (page.legacyServer || page.latestCursor < through) {
+        return 0;
+      }
+      if (page.cursor <= after) {
+        throw const YoursException(YoursErrorCode.invalidServerEvents);
+      }
+      for (final record in page.events) {
+        if ((_asInt(record['serverSeq']) ?? page.cursor) > through) {
+          break;
+        }
+        final event = _eventPayloadFromRecord(record);
+        if (event == null || event['entityType'] != 'workout_session') {
+          continue;
+        }
+        final key = _entitySyncIdForEvent(event);
+        if (event['action'] == 'delete') {
+          sessions.remove(key);
+        } else {
+          sessions[key] = event;
+        }
+      }
+      after = page.cursor;
+    }
+    var recovered = 0;
+    for (final event in sessions.values) {
+      if (await _eventApplier.recoverSession(event)) {
+        recovered++;
+      }
+    }
+    return recovered;
+  }
+
   String _entitySyncIdForQueueItem(LocalSyncQueueData item) {
     return item.entitySyncId.trim().isEmpty ? '' : item.entitySyncId;
   }
@@ -253,10 +300,6 @@ class ServerSyncEngine {
     }
     final entityType = event['entityType'] as String?;
     final snapshot = _asMap(event['snapshot']);
-    final routineSyncId = _asString(snapshot?['routineSyncId']);
-    if (routineSyncId.isNotEmpty && skipEntitySyncIds.contains('routine:$routineSyncId')) {
-      return true;
-    }
     if (entityType == 'workout_log') {
       final sessionSyncId = _asString(snapshot?['sessionSyncId']);
       if (sessionSyncId.isNotEmpty &&

@@ -189,6 +189,23 @@ void main() {
     expect(session.syncId, sessionSyncId);
     expect(session.id, isNot(299));
     expect(session.mood, 'tired');
+    for (final explicitClear in [false, true]) {
+      await applier.applyRemoteEvent({
+        'entityType': 'workout_session',
+        'entitySyncId': 'workout_session:$sessionSyncId',
+        'action': 'update',
+        'snapshot': {
+          'routineSyncId': routineSyncId,
+          'startedAt': updatedAt.toIso8601String(),
+          'updatedAt': updatedAt.toIso8601String(),
+          if (explicitClear) 'mood': '',
+        },
+      });
+      expect(
+        (await db.select(db.localWorkoutSessions).getSingle()).mood,
+        explicitClear ? '' : 'tired',
+      );
+    }
     expect(log.syncId, logSyncId);
     expect(log.sessionId, session.id);
 

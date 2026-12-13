@@ -2,8 +2,8 @@
   "app": {
     "bundleName": "com.ly.yours",
     "vendor": "LY",
-    "versionCode": 11179,
-    "versionName": "1.12.0",
+    "versionCode": 11180,
+    "versionName": "1.12.1",
     "icon": "$media:app_icon",
     "label": "$string:app_name"
   }

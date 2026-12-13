@@ -21,6 +21,32 @@ class ServerSyncEventApplier {
 
   final BackupPreferencesStore _preferences;
 
+  // Historical snapshots may predate local edits. Never replace existing sets or notes.
+  Future<bool> recoverSession(Map<String, dynamic> event) async {
+    final snapshot = _asMap(event['snapshot']);
+    final syncId = _syncIdFromEvent('workout_session', event, snapshot);
+    if (snapshot == null || syncId == null) {
+      return false;
+    }
+    final db = locator<LocalTrainingDatabase>();
+    final id = await _localSessionIdBySyncId(db, syncId);
+    if (id == null) {
+      await applyRemoteEvent(event);
+      return await _localSessionIdBySyncId(db, syncId) != null;
+    }
+    final mood = _asString(snapshot['mood']);
+    final updatedAt = _date(snapshot['updatedAt']);
+    if (mood.isEmpty || updatedAt == null) {
+      return false;
+    }
+    final changed =
+        await (db.update(db.localWorkoutSessions)..where(
+              (s) => s.id.equals(id) & s.mood.equals('') & s.updatedAt.equals(updatedAt),
+            ))
+            .write(LocalWorkoutSessionsCompanion(mood: Value(mood)));
+    return changed > 0;
+  }
+
   Future<bool> applyRemoteEvent(Map<String, dynamic> event) async {
     final entityType = event['entityType'] as String?;
     final action = event['action'] as String?;

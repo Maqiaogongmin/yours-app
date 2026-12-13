@@ -494,6 +494,23 @@ void main() {
     expect(text, isNot(contains('abc123')));
   });
 
+  test('only a restored or pre-upgrade cursor needs workout recovery', () async {
+    final previousPlatform = SharedPreferencesAsyncPlatform.instance;
+    SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
+    addTearDown(() => SharedPreferencesAsyncPlatform.instance = previousPlatform);
+    final store = BackupPreferencesStore();
+    expect(await store.previousServerCursor(), 0);
+    await store.restoreServerEventCursor(77);
+    expect(await store.serverEventCursor(), 77);
+    expect(await store.previousServerCursor(), 77);
+    await store.setServerEventCursor(79);
+    expect(await store.previousServerCursor(), 0);
+    expect(await store.serverEventCursor(), 79);
+    await store.restoreServerEventCursor(80);
+    expect(await store.previousServerCursor(), 80);
+    expect(store.shouldBackupPreference('yours_sync_event_cursor_v3'), isFalse);
+  });
+
   test('backup service diagnostics entry still returns diagnostics text', () async {
     final previousPlatform = SharedPreferencesAsyncPlatform.instance;
     SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();

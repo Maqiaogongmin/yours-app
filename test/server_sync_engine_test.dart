@@ -18,6 +18,10 @@ final class _FakeBackupPreferencesStore extends BackupPreferencesStore {
   _FakeBackupPreferencesStore({this.cursor = 0});
 
   int cursor;
+  int previous = 0;
+
+  @override
+  Future<int> previousServerCursor() async => previous;
   final String device = 'local-device';
   final cursorWrites = <int>[];
   String? lastFailure;
@@ -39,6 +43,7 @@ final class _FakeBackupPreferencesStore extends BackupPreferencesStore {
   @override
   Future<void> setServerEventCursor(int value) async {
     cursor = value;
+    previous = 0;
     cursorWrites.add(value);
   }
 
@@ -197,7 +202,7 @@ void main() {
     required _FakeServerSyncClient client,
     _FakeBackupArchiveService? archive,
     _FakeServerSyncSnapshotBuilder? snapshotBuilder,
-    _FakeServerSyncEventApplier? eventApplier,
+    ServerSyncEventApplier? eventApplier,
     Future<Map<String, Object?>?> Function(
       LocalSyncQueueData item, {
       required String deviceId,
@@ -360,7 +365,7 @@ void main() {
     final preferences = _FakeBackupPreferencesStore(cursor: 4);
     final client = _FakeServerSyncClient()
       ..pages.add(
-        const ServerEventPage(
+        ServerEventPage(
           events: [
             {
               'deviceId': 'remote-device',
@@ -375,6 +380,13 @@ void main() {
               'entityId': 2,
               'entitySyncId': 'routine:other',
             },
+            for (final type in ['workout_session', 'workout_log'])
+              {
+                'deviceId': 'remote-device',
+                'entityType': type,
+                'entitySyncId': '$type:child',
+                'snapshot': {'routineSyncId': 'just-uploaded'},
+              },
           ],
           cursor: 8,
           latestCursor: 8,
@@ -393,11 +405,56 @@ void main() {
       },
     ).pullAndApplyServerEvents(skipEntitySyncIds: {'routine:just-uploaded'});
 
-    expect(result.downloadedCount, 2);
-    expect(result.appliedCount, 1);
+    expect(result.downloadedCount, 4);
+    expect(result.appliedCount, 3);
     expect(result.failedCount, 0);
-    expect(applied, ['routine:other']);
+    expect(applied, ['routine:other', 'workout_session:child', 'workout_log:child']);
     expect(preferences.cursor, 8);
+  });
+
+  test('upgrade recovers missing workouts once across pages without replaying deletes', () async {
+    final db = await registerDatabase();
+    final preferences = _FakeBackupPreferencesStore(cursor: 4)..previous = 4;
+    final client = _FakeServerSyncClient();
+    Map<String, dynamic> session(String id, String action, String mood) => {
+      'entityType': 'workout_session',
+      'entitySyncId': 'workout_session:$id',
+      'action': action,
+      'snapshot': {
+        'syncId': id,
+        'routineSyncId': 'plan',
+        'startedAt': '2026-12-12T10:00:00',
+        'updatedAt': '2026-12-12T11:00:00',
+        'mood': mood,
+      },
+    };
+    void page(int cursor, List<Map<String, dynamic>> events) {
+      client.pages.add(
+        ServerEventPage(
+          events: events,
+          cursor: cursor,
+          latestCursor: 4,
+          hasMore: cursor < 4,
+          legacyServer: false,
+        ),
+      );
+    }
+
+    page(2, [session('gone', 'create', ''), session('kept', 'create', '')]);
+    page(4, [session('gone', 'delete', ''), session('kept', 'update', 'sore')]);
+    page(4, []);
+    page(4, []);
+    final sync = engine(
+      preferences: preferences,
+      client: client,
+      eventApplier: ServerSyncEventApplier(preferences: preferences),
+    );
+    expect((await sync.pullAndApplyServerEvents()).appliedCount, 1);
+    expect((await sync.pullAndApplyServerEvents()).appliedCount, 0);
+    final row = await db.select(db.localWorkoutSessions).getSingle();
+    expect(row.syncId, 'kept');
+    expect(row.mood, 'sore');
+    expect(client.pages, isEmpty);
   });
 
   test('server sync engine stops cursor advancement when a remote event fails', () async {

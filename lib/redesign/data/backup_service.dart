@@ -179,7 +179,7 @@ class BackupService {
     final backupCursor = await _serverCursorFromBackup(downloaded.file);
     final result = await restoreBackup(downloaded.file);
     if (backupCursor != null) {
-      await _setServerEventCursor(backupCursor);
+      await _preferences.restoreServerEventCursor(backupCursor);
     }
     return result;
   }
@@ -334,9 +334,5 @@ class BackupService {
 
   bool _shouldBackupPreference(String key) {
     return _preferences.shouldBackupPreference(key);
-  }
-
-  Future<void> _setServerEventCursor(int cursor) async {
-    await _preferences.setServerEventCursor(cursor);
   }
 }
