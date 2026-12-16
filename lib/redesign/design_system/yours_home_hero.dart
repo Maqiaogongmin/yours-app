@@ -3,8 +3,10 @@ library;
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:yours/redesign/data/workout_mood.dart';
 import 'package:yours/redesign/design_system/yours_glass.dart';
 import 'package:yours/redesign/theme/redesign_theme.dart';
@@ -214,8 +216,7 @@ class YoursMoodField extends StatefulWidget {
   State<YoursMoodField> createState() => _YoursMoodFieldState();
 }
 
-class _YoursMoodFieldState extends State<YoursMoodField>
-    with SingleTickerProviderStateMixin {
+class _YoursMoodFieldState extends State<YoursMoodField> with SingleTickerProviderStateMixin {
   final ValueNotifier<double> _time = ValueNotifier<double>(0);
   late final Ticker _ticker;
   double _baseTime = 0;
@@ -257,11 +258,16 @@ class _YoursMoodFieldState extends State<YoursMoodField>
     }
   }
 
+  bool get _native =>
+      !kIsWeb &&
+      defaultTargetPlatform == TargetPlatform.iOS &&
+      !MediaQuery.disableAnimationsOf(context) &&
+      YoursGlassTier.of(context) != YoursGlassTier.off;
+
   void _syncTicker() {
     final alwaysStill =
-        MediaQuery.disableAnimationsOf(context) ||
-        YoursGlassTier.of(context) != YoursGlassTier.full;
-    final paused = alwaysStill || !TickerMode.valuesOf(context).enabled || _offscreen;
+        MediaQuery.disableAnimationsOf(context) || YoursGlassTier.of(context) == YoursGlassTier.off;
+    final paused = alwaysStill || _native || !TickerMode.valuesOf(context).enabled || _offscreen;
     if (paused) {
       if (_ticker.isActive) {
         _ticker.stop();
@@ -288,6 +294,19 @@ class _YoursMoodFieldState extends State<YoursMoodField>
   @override
   Widget build(BuildContext context) {
     final sx = MediaQuery.sizeOf(context).width / 390.0;
+    if (_native) {
+      return UiKitView(
+        key: ValueKey((widget.mood, sx)),
+        viewType: 'yours/workout-animation',
+        creationParamsCodec: const StandardMessageCodec(),
+        creationParams: {
+          'asset': widget.mood.asset,
+          'sprites': [
+            for (var k = 0; k < _kEmoSpecs.length; k++) _motion(_kEmoSpecs[k], k, sx),
+          ],
+        },
+      );
+    }
     final image = Image.asset(widget.mood.asset, filterQuality: FilterQuality.medium);
     return ValueListenableBuilder<double>(
       valueListenable: _time,
@@ -295,20 +314,40 @@ class _YoursMoodFieldState extends State<YoursMoodField>
         return Stack(
           clipBehavior: Clip.none,
           children: [
-            for (var k = 0; k < _kEmoSpecs.length; k++)
-              _place(_kEmoSpecs[k], k, t, sx, image),
+            for (var k = 0; k < _kEmoSpecs.length; k++) _place(_kEmoSpecs[k], k, t, sx, image),
           ],
         );
       },
     );
   }
 
-  Widget _place(_EmoSpec spec, int k, double t, double sx, Widget image) {
+  Map<String, Object> _motion(_EmoSpec spec, int k, double sx) {
+    // Frequencies 1, 4/5 and 3/5 meet again after five periods.
+    const samples = 240;
+    final duration = 5 * spec.period;
+    final x = Float64List(samples + 1);
+    final y = Float64List(samples + 1);
+    final angle = Float64List(samples + 1);
+    for (var i = 0; i <= samples; i++) {
+      final pose = _pose(spec, k, duration * i / samples, sx);
+      x[i] = pose.$1;
+      y[i] = pose.$2;
+      angle[i] = pose.$3;
+    }
+    return {'size': spec.size, 'period': duration, 'x': x, 'y': y, 'angle': angle};
+  }
+
+  (double, double, double) _pose(_EmoSpec spec, int k, double t, double sx) {
     final phase = k * 1.7;
     final w = 2 * math.pi / spec.period;
     final x = spec.x0 * sx + spec.ax * math.sin(t * w + phase);
     final y = spec.y0 + spec.ay * math.cos(0.8 * t * w + phase);
     final angle = (6 * math.pi / 180) * math.sin(0.6 * t * w + phase);
+    return (x, y, angle);
+  }
+
+  Widget _place(_EmoSpec spec, int k, double t, double sx, Widget image) {
+    final (x, y, angle) = _pose(spec, k, t, sx);
     return Positioned(
       left: x,
       top: y,

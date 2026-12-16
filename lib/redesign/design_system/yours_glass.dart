@@ -5,7 +5,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:yours/redesign/data/harmony_sqlite.dart';
 import 'package:yours/redesign/theme/redesign_theme.dart';
 
 enum YoursGlassTier {
@@ -14,7 +13,7 @@ enum YoursGlassTier {
   off;
 
   static YoursGlassTier of(BuildContext context) {
-    if (isHarmonyOS || MediaQuery.highContrastOf(context)) {
+    if (MediaQuery.highContrastOf(context)) {
       return YoursGlassTier.off;
     }
     if (defaultTargetPlatform == TargetPlatform.iOS ||
@@ -207,6 +206,9 @@ class YoursGlass extends ThemeExtension<YoursGlass> {
 }
 
 extension YoursGlassContext on BuildContext {
+  Color? get yoursGlassTopHighlight =>
+      yoursPalette.brightness == Brightness.dark ? null : yoursGlass.rim;
+
   YoursGlass get yoursGlass =>
       Theme.of(this).extension<YoursGlass>() ??
       (Theme.of(this).brightness == Brightness.light ? YoursGlass.light : YoursGlass.dark);
@@ -570,6 +572,7 @@ class YoursGlassBackdrop extends StatelessWidget {
     required this.nearestIndex,
   });
 
+  static const transitionDuration = Duration(milliseconds: 450);
   final int setNumber;
   final Color statusColor;
   final Listenable positionListenable;
@@ -589,7 +592,7 @@ class YoursGlassBackdrop extends StatelessWidget {
       child: RepaintBoundary(
         child: TweenAnimationBuilder<Color?>(
           tween: ColorTween(end: statusColor),
-          duration: disableAnimations ? Duration.zero : const Duration(milliseconds: 450),
+          duration: disableAnimations ? Duration.zero : transitionDuration,
           curve: Curves.easeOut,
           builder: (context, animatedColor, _) {
             final color = animatedColor ?? statusColor;
@@ -650,7 +653,7 @@ class YoursGlassBackdrop extends StatelessWidget {
                             child: AnimatedSwitcher(
                               duration: disableAnimations
                                   ? const Duration(milliseconds: 120)
-                                  : const Duration(milliseconds: 450),
+                                  : transitionDuration,
                               switchInCurve: Curves.easeOut,
                               switchOutCurve: Curves.easeIn,
                               transitionBuilder: (child, animation) {
@@ -911,12 +914,12 @@ ui.FragmentShader createYoursRimRefractionShader(
 class YoursGlassRimStrokePainter extends CustomPainter {
   const YoursGlassRimStrokePainter({
     required this.radius,
-    required this.rim,
+    this.rim,
     required this.edge,
   });
 
   final double radius;
-  final Color rim;
+  final Color? rim;
   final Color edge;
 
   @override
@@ -925,13 +928,15 @@ class YoursGlassRimStrokePainter extends CustomPainter {
       return;
     }
     final rr = RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius));
-    canvas.save();
-    canvas.clipRRect(rr);
-    canvas.drawRect(
-      Rect.fromLTWH(0, 0, size.width, 1),
-      Paint()..color = rim.withValues(alpha: 0.78),
-    );
-    canvas.restore();
+    if (rim case final highlight?) {
+      canvas.save();
+      canvas.clipRRect(rr);
+      canvas.drawRect(
+        Rect.fromLTWH(0, 0, size.width, 1),
+        Paint()..color = highlight.withValues(alpha: 0.78),
+      );
+      canvas.restore();
+    }
     canvas.drawRRect(
       rr.deflate(0.5),
       Paint()

@@ -168,7 +168,7 @@ class _YoursAboutSheetState extends State<YoursAboutSheet>
                 title: l10n.aboutGithubTitle,
                 value: _failedRowKey == 'github'
                     ? l10n.aboutLinkOpenFailed
-                    : _lastPathSegment(widget.githubRepositoryUrl),
+                    : _hostLabel(widget.githubRepositoryUrl),
                 valueTone: _failedRowKey == 'github' ? YoursTone.danger : null,
                 trailingIcon: Icons.open_in_new_rounded,
                 onTap: () => _openUrl('github', widget.githubRepositoryUrl),
@@ -200,14 +200,6 @@ class _YoursAboutSheetState extends State<YoursAboutSheet>
   String? _hostLabel(String url) {
     final host = Uri.tryParse(url)?.host.trim();
     return host == null || host.isEmpty ? null : host;
-  }
-
-  String? _lastPathSegment(String url) {
-    final segments = Uri.tryParse(url)?.pathSegments.where((s) => s.isNotEmpty).toList();
-    if (segments == null || segments.isEmpty) {
-      return null;
-    }
-    return segments.last;
   }
 
   String? _updateStatusText(BuildContext context) {
@@ -298,9 +290,10 @@ class _AboutRow extends StatelessWidget {
                 ),
                 if (value != null && value!.isNotEmpty) ...[
                   const SizedBox(width: 10),
-                  Flexible(
+                  Expanded(
                     child: Text(
                       value!,
+                      textAlign: TextAlign.end,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: context

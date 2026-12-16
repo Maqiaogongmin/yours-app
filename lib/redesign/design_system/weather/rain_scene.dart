@@ -12,6 +12,14 @@ import 'package:yours/redesign/design_system/weather/weather_scene.dart';
 
 /// Rain weather scene for [WorkoutMood.tired]: angled streaks, ledge splash & pool, corner drips.
 class RainScene extends WeatherScene {
+  static const strokeWidth = 1.1;
+  static const streakDuration = 0.022;
+  static const tierWeights = <double>[0.54, 0.72, 0.91];
+  static int bucketFor(double opacity) => opacity < 0.63 ? 0 : (opacity < 0.82 ? 1 : 2);
+  static double splashAlpha(double age, WeatherPalette palette) =>
+      palette.rainAlpha * 1.4 * (1 - age / 0.35).clamp(0.0, 1.0);
+  static double dropScale(int state) => state == kWeatherFall ? 1.5 : 1.15;
+
   RainScene(
     math.Random rng, {
     super.densityScale = 1.0,
@@ -253,7 +261,7 @@ class RainScene extends WeatherScene {
       if (p.state == kWeatherIdle || p.kind != kWeatherKindMain) {
         continue;
       }
-      final bucket = p.opacity < 0.63 ? 0 : (p.opacity < 0.82 ? 1 : 2);
+      final bucket = bucketFor(p.opacity);
       final n = counts[bucket];
       if (n >= 80) {
         continue;
@@ -262,15 +270,14 @@ class RainScene extends WeatherScene {
       final off = n * 4;
       buf[off] = p.x;
       buf[off + 1] = p.y;
-      buf[off + 2] = p.x - p.vx * 0.022;
+      buf[off + 2] = p.x - p.vx * streakDuration;
       buf[off + 3] = p.y - p.len;
       counts[bucket] = n + 1;
     }
 
-    const tierWeights = <double>[0.54, 0.72, 0.91];
     final linePaint = Paint()
       ..strokeCap = StrokeCap.round
-      ..strokeWidth = 1.1;
+      ..strokeWidth = strokeWidth;
     for (var b = 0; b < 3; b++) {
       final count = counts[b];
       if (count == 0) {
@@ -292,9 +299,8 @@ class RainScene extends WeatherScene {
       if (p.state == kWeatherIdle || p.kind != kWeatherKindSplash) {
         continue;
       }
-      final life = (1 - p.age / 0.35).clamp(0.0, 1.0);
       splashPaint.color = palette.rain.withValues(
-        alpha: (palette.rainAlpha * 1.4 * life * alpha).clamp(0.0, 1.0),
+        alpha: (splashAlpha(p.age, palette) * alpha).clamp(0.0, 1.0),
       );
       canvas.drawCircle(Offset(p.x, p.y), 1.0, splashPaint);
     }
@@ -332,7 +338,7 @@ class RainScene extends WeatherScene {
       if (p.state == kWeatherIdle || p.kind != kWeatherKindDrip) {
         continue;
       }
-      final ry = p.r * (p.state == kWeatherFall ? 1.5 : 1.15);
+      final ry = p.r * dropScale(p.state);
       canvas.drawOval(
         Rect.fromCenter(center: Offset(p.x, p.y), width: p.r * 2, height: ry * 2),
         dropPaint,

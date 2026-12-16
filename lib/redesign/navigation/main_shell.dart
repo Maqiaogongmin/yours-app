@@ -251,33 +251,28 @@ class _MainShellState extends State<MainShell>
         controller: _weather,
         layerKey: _weatherLayerKey,
         child: Stack(
+          fit: StackFit.expand,
           children: [
-            Positioned.fill(
-              child: HomeWeatherLayer(
-                controller: _weather,
-                layerKey: _weatherLayerKey,
-                enabled: _selectedIndex == TabItem.home.index,
+            HomeWeatherLayer(
+              controller: _weather,
+              layerKey: _weatherLayerKey,
+              enabled: _selectedIndex == TabItem.home.index,
+              child: SafeArea(
+                bottom: useTabletShell,
+                child: ShellTabScope(
+                  selected: _selectedTab,
+                  child: useTabletShell
+                      ? Row(
+                          children: [
+                            _SideNavRail(selectedIndex: _selectedIndex, onTap: _onTabTapped),
+                            Expanded(child: pages),
+                          ],
+                        )
+                      : _TabEntrance(index: _selectedIndex, child: pages),
+                ),
               ),
             ),
-            SafeArea(
-              bottom: useTabletShell,
-              child: Stack(
-                children: [
-                  ShellTabScope(
-                    selected: _selectedTab,
-                    child: useTabletShell
-                        ? Row(
-                            children: [
-                              _SideNavRail(selectedIndex: _selectedIndex, onTap: _onTabTapped),
-                              Expanded(child: pages),
-                            ],
-                          )
-                        : _TabEntrance(index: _selectedIndex, child: pages),
-                  ),
-                  _ActiveWorkoutBubble(onTap: _openActiveWorkout),
-                ],
-              ),
-            ),
+            _ActiveWorkoutBubble(onTap: _openActiveWorkout),
           ],
         ),
       ),
@@ -441,7 +436,7 @@ class _ActiveWorkoutBubble extends StatelessWidget {
     final session = LocalGymSessionController.instance;
     final palette = context.yoursPalette;
     return AnimatedBuilder(
-      animation: Listenable.merge([session, session.clockTick]),
+      animation: Listenable.merge([session, if (TickerMode.valuesOf(context).enabled) session.clockTick]),
       builder: (context, _) {
         if (!session.isActive || session.plan == null) {
           return const SizedBox.shrink();

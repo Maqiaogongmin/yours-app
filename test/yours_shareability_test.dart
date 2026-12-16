@@ -842,7 +842,16 @@ void main() {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 25)));
       await tester.pump();
     }
-    await tester.pump(const Duration(milliseconds: 700));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(
+      find.ancestor(
+        of: find.byWidgetPredicate((widget) => widget is Builder && widget == navContext.widget),
+        matching: find.byWidgetPredicate((widget) => widget is Opacity && widget.opacity == 0),
+      ),
+      findsOneWidget,
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(ModalRoute.of(tester.element(find.byType(YoursWorkoutSharePosterPage)))!.opaque, isTrue);
     expect(find.byType(YoursWorkoutSharePosterPage), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('share-poster-mood')), findsOneWidget);
     expect(find.byType(PosterWeatherBackdrop), findsWidgets);
@@ -855,9 +864,21 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey<String>('share-close-button')));
     await tester.pump();
+    // Near the end of the 360ms reverse transition, the poster stack fades out
+    // with the backdrop instead of lingering at opacity 1 over Home.
     await tester.pump(const Duration(milliseconds: 300));
+    final stackFade = tester.widget<FadeTransition>(
+      find
+          .ancestor(
+            of: find.byKey(const ValueKey<String>('share-poster-mood')),
+            matching: find.byType(FadeTransition),
+          )
+          .first,
+    );
+    expect(stackFade.opacity.value, lessThan(0.6));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump();
+    expect(navContext.mounted, isTrue);
     await future.timeout(const Duration(seconds: 2));
     expect(find.byType(YoursWorkoutSharePosterPage), findsNothing);
     expect(tester.takeException(), isNull);

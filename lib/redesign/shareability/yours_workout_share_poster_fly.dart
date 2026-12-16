@@ -145,7 +145,6 @@ class _PosterPageBody extends StatefulWidget {
 class _PosterPageBodyState extends State<_PosterPageBody> {
   CurvedAnimation? _bgCurve;
   CurvedAnimation? _chromeCurve;
-  CurvedAnimation? _backdropCurve;
 
   @override
   void initState() {
@@ -172,10 +171,8 @@ class _PosterPageBodyState extends State<_PosterPageBody> {
   void _disposeCurves() {
     _bgCurve?.dispose();
     _chromeCurve?.dispose();
-    _backdropCurve?.dispose();
     _bgCurve = null;
     _chromeCurve = null;
-    _backdropCurve = null;
   }
 
   void _syncCurves() {
@@ -183,15 +180,11 @@ class _PosterPageBodyState extends State<_PosterPageBody> {
     if (widget.fromRect != null && !widget.disableAnimations) {
       _bgCurve = CurvedAnimation(
         parent: widget.routeAnim,
-        curve: const Interval(0.0, 0.43, curve: Curves.easeOut),
+        curve: const Interval(0.0, SharePosterRoute.backdropEnd, curve: Curves.easeOut),
       );
       _chromeCurve = CurvedAnimation(
         parent: widget.routeAnim,
         curve: const Interval(0.39, 1.0, curve: Curves.easeOut),
-      );
-      _backdropCurve = CurvedAnimation(
-        parent: widget.routeAnim,
-        curve: const Interval(0.14, 0.82, curve: Curves.easeOut),
       );
     }
   }
@@ -203,8 +196,6 @@ class _PosterPageBodyState extends State<_PosterPageBody> {
     final animateFrom = hasFrom && !widget.disableAnimations;
     final bgAnim = _bgCurve ?? widget.routeAnim;
     final chromeAnim = _chromeCurve ?? widget.routeAnim;
-    final backdropFade =
-        _backdropCurve ?? const AlwaysStoppedAnimation<double>(1.0);
 
     final frontKind = widget.kinds[widget.frontIndex];
     final frontLayout = widget.layouts[frontKind]!;
@@ -224,7 +215,6 @@ class _PosterPageBodyState extends State<_PosterPageBody> {
       isZoomed: widget.isZoomed,
       hasFromRect: hasFrom,
       routeAnim: widget.routeAnim,
-      backdropFade: backdropFade,
       glintTokens: widget.glintTokens,
       savePulseToken: widget.savePulseToken,
       onFrontIndexChanged: widget.onFrontIndexChanged,
@@ -280,25 +270,28 @@ class _PosterPageBodyState extends State<_PosterPageBody> {
                       height: double.infinity,
                       child: KeyedSubtree(
                         key: widget.stackAreaKey,
-                        child: AnimatedBuilder(
-                          animation: widget.routeAnim,
-                          child: stackChild,
-                          builder: (context, child) {
-                            final morph = _computePosterMorphTransform(
-                              stackAreaKey: widget.stackAreaKey,
-                              fromRect: widget.fromRect,
-                              t: widget.routeAnim.value,
-                              disableAnimations: widget.disableAnimations,
-                            );
-                            final m = Matrix4.identity()
-                              ..translateByDouble(morph.$1.dx, morph.$1.dy, 0.0, 1.0)
-                              ..scaleByDouble(morph.$2, morph.$2, 1.0, 1.0);
-                            return Transform(
-                              alignment: Alignment.center,
-                              transform: m,
-                              child: child,
-                            );
-                          },
+                        child: FadeTransition(
+                          opacity: bgAnim,
+                          child: AnimatedBuilder(
+                            animation: widget.routeAnim,
+                            child: stackChild,
+                            builder: (context, child) {
+                              final morph = _computePosterMorphTransform(
+                                stackAreaKey: widget.stackAreaKey,
+                                fromRect: widget.fromRect,
+                                t: widget.routeAnim.value,
+                                disableAnimations: widget.disableAnimations,
+                              );
+                              final m = Matrix4.identity()
+                                ..translateByDouble(morph.$1.dx, morph.$1.dy, 0.0, 1.0)
+                                ..scaleByDouble(morph.$2, morph.$2, 1.0, 1.0);
+                              return Transform(
+                                alignment: Alignment.center,
+                                transform: m,
+                                child: child,
+                              );
+                            },
+                          ),
                         ),
                       ),
                     ),

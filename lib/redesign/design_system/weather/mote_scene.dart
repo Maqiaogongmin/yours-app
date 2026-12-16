@@ -16,9 +16,9 @@ class MoteScene extends WeatherScene {
     math.Random rng, {
     super.densityScale = 1.0,
     Size initialSize = const Size(390, 844),
-  })  : _targetMain = (26 * densityScale).round().clamp(1, 26),
-        _pool = List<WeatherParticle>.generate(32, (_) => WeatherParticle()),
-        super(WorkoutMood.great, rng) {
+  }) : _targetMain = (26 * densityScale).round().clamp(1, 26),
+       _pool = List<WeatherParticle>.generate(32, (_) => WeatherParticle()),
+       super(WorkoutMood.great, rng) {
     for (var i = 0; i < _targetMain; i++) {
       _spawnMote(init: true, size: initialSize);
     }
@@ -201,7 +201,10 @@ class MoteScene extends WeatherScene {
         ),
     );
 
-    final atlas = resources.ensureAtlas(palette, resources.atlasScale > 0 ? resources.atlasScale : 1);
+    final atlas = resources.ensureAtlas(
+      palette,
+      resources.atlasScale > 0 ? resources.atlasScale : 1,
+    );
     final spriteScale = resources.atlasScale;
     final srcRect = resources.moteRect;
     final halfCell = WeatherRenderResources.cellSize * 0.5 * spriteScale;
@@ -213,12 +216,7 @@ class MoteScene extends WeatherScene {
       if (p.state == kWeatherIdle || count >= 32) {
         continue;
       }
-      final fade = math.min(
-        1.0,
-        math.min(p.age / 1.2, (p.life - p.age) / 1.2),
-      );
-      final tw = 0.55 + 0.45 * math.sin(p.age * p.twinkle + p.phase);
-      final a = math.max(0.0, fade) * (p.state == kWeatherRest ? 1.0 : tw);
+      final a = moteOpacity(p);
 
       final sc = p.r / (WeatherRenderResources.moteBaseRadius * spriteScale);
       final off = count * 4;
@@ -262,4 +260,13 @@ class MoteScene extends WeatherScene {
       canvas.drawLine(Offset(p.x, p.y - arm), Offset(p.x, p.y + arm), sparklePaint);
     }
   }
+}
+
+double moteOpacity(WeatherParticle p) {
+  final fade = math.min(
+    1.0,
+    math.min(p.age / 1.2, (p.life - p.age) / 1.2),
+  );
+  final tw = 0.55 + 0.45 * math.sin(p.age * p.twinkle + p.phase);
+  return math.max(0.0, fade) * (p.state == kWeatherRest ? 1.0 : tw);
 }

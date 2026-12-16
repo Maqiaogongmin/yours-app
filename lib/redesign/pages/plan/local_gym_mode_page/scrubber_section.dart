@@ -24,45 +24,43 @@ class _GymScrubberSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sets = session.flatSets;
-    return ValueListenableBuilder<int>(
-      valueListenable: session.clockTick,
-      builder: (context, _, _) => YoursWorkoutScrubber(
-        positionListenable: deck.anim,
-        positionValue: () => deck.value,
-        setsPerExercise: session.setsPerExercise,
-        exerciseLabels: [
-          for (final action in session.actions) localizedExerciseName(context, action.name),
-        ],
-        activeExerciseIndex: activeExerciseIndex,
-        segmentStateAt: (i) {
-          if (session.isFlatDone(i)) {
-            return ScrubberSegmentState.done;
-          }
-          if (session.isResting && !session.isRestOvertime && session.restTargetFlat == i) {
-            return ScrubberSegmentState.resting;
-          }
-          if (i == session.expectedFlat) {
-            return ScrubberSegmentState.expected;
-          }
-          return ScrubberSegmentState.pending;
-        },
-        statusColorAt: (i) => statusColorFor(session.statusOf(i)),
-        restProgressFraction: session.restProgressFraction,
-        tooltipTextBuilder: (i) {
-          final ref = sets[i];
-          final name = localizedExerciseName(context, session.actions[ref.exerciseIndex].name);
-          return context.l10n.workoutScrubberTip(name, ref.setIndex);
-        },
-        semanticLabel: context.l10n.workoutScrubberSemantic,
-        semanticValueBuilder: (i) {
-          final ref = sets[i];
-          final name = localizedExerciseName(context, session.actions[ref.exerciseIndex].name);
-          return '${context.l10n.workoutScrubberTip(name, ref.setIndex)} (${i + 1}/$totalSets)';
-        },
-        onScrubDrag: onScrubDrag,
-        onScrubCommit: onScrubCommit,
-        onStepSemantic: onStepSemantic,
-      ),
+    return YoursWorkoutScrubber(
+      positionListenable: deck.anim,
+      positionValue: () => deck.value,
+      setsPerExercise: session.setsPerExercise,
+      exerciseLabels: [
+        for (final action in session.actions) localizedExerciseName(context, action.name),
+      ],
+      activeExerciseIndex: activeExerciseIndex,
+      segmentStateAt: (i) {
+        if (session.isFlatDone(i)) {
+          return ScrubberSegmentState.done;
+        }
+        if (session.isResting && !session.isRestOvertime && session.restTargetFlat == i) {
+          return ScrubberSegmentState.resting;
+        }
+        if (i == session.expectedFlat) {
+          return ScrubberSegmentState.expected;
+        }
+        return ScrubberSegmentState.pending;
+      },
+      statusColorAt: (i) => statusColorFor(session.statusOf(i)),
+      restProgressFraction: () => session.restProgressFraction,
+      restTick: session.isResting ? session.clockTick : null,
+      tooltipTextBuilder: (i) {
+        final ref = sets[i];
+        final name = localizedExerciseName(context, session.actions[ref.exerciseIndex].name);
+        return context.l10n.workoutScrubberTip(name, ref.setIndex);
+      },
+      semanticLabel: context.l10n.workoutScrubberSemantic,
+      semanticValueBuilder: (i) {
+        final ref = sets[i];
+        final name = localizedExerciseName(context, session.actions[ref.exerciseIndex].name);
+        return '${context.l10n.workoutScrubberTip(name, ref.setIndex)} (${i + 1}/$totalSets)';
+      },
+      onScrubDrag: onScrubDrag,
+      onScrubCommit: onScrubCommit,
+      onStepSemantic: onStepSemantic,
     );
   }
 }

@@ -18,6 +18,7 @@ class WeatherPainter extends CustomPainter {
     required this.resources,
     required this.pixelRatio,
     this.enabled = true,
+    this.skyOnly = false,
     this.enableShadows = true,
     this.origin = Offset.zero,
   });
@@ -28,6 +29,7 @@ class WeatherPainter extends CustomPainter {
   final WeatherRenderResources resources;
   final double pixelRatio;
   final bool enabled;
+  final bool skyOnly;
   final bool enableShadows;
   final Offset origin;
 
@@ -68,6 +70,9 @@ class WeatherPainter extends CustomPainter {
       return;
     }
     _paintSky(canvas, size, scene.mood, a);
+    if (skyOnly) {
+      return;
+    }
     scene.paint(
       canvas,
       size,
@@ -98,7 +103,8 @@ class WeatherPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(WeatherPainter oldDelegate) {
-    return oldDelegate.palette != palette ||
+    return oldDelegate.skyOnly != skyOnly ||
+        oldDelegate.palette != palette ||
         oldDelegate.resources != resources ||
         oldDelegate.enabled != enabled ||
         oldDelegate.enableShadows != enableShadows ||

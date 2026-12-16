@@ -268,6 +268,94 @@ void main() {
     expect(logs.single.durationSeconds, 50 * 60);
   });
 
+  for (final hasEmptySession in [false, true]) {
+    testWidgets('save mood after two sets, same-day empty session: $hasEmptySession', (
+      tester,
+    ) async {
+      final db = LocalTrainingDatabase.inMemory(NativeDatabase.memory());
+      addTearDown(db.close);
+      final repository = LocalTrainingRepository(db);
+      final plan = LocalTrainingPlanModel(name: '训练', totalWeeks: 1, daysPerWeek: 1);
+      plan.days['1-1'] = LocalTrainingDayModel(
+        week: 1,
+        day: 1,
+        name: 'D1',
+        actions: [LocalTrainingActionModel(name: '卧推')],
+      );
+      await repository.savePlan(plan);
+      final saved = (await repository.getPlans()).single;
+      final day = saved.days.values.single;
+      final startedAt = DateTime(2026, 12, 15, 9, 21, 41);
+      final id = await repository.startSession(saved, day);
+      await repository.updateWorkoutSession(
+        sessionId: id,
+        startedAt: startedAt,
+        endedAt: null,
+        note: '',
+      );
+      for (var i = 1; i <= 2; i++) {
+        await repository.addLog(
+          sessionId: id,
+          routineId: saved.id!,
+          dayId: day.id,
+          exerciseName: '卧推',
+          setIndex: i,
+          weight: 55,
+          reps: 5,
+          durationSeconds: 0,
+        );
+      }
+      if (hasEmptySession) {
+        await db
+            .into(db.localWorkoutSessions)
+            .insert(
+              LocalWorkoutSessionsCompanion.insert(
+                routineId: saved.id!,
+                startedAt: startedAt.add(const Duration(minutes: 20)),
+                updatedAt: startedAt,
+              ),
+            );
+      }
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('zh'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: yoursLightTheme,
+          home: WorkoutRecordDetailPage(date: startedAt, repository: repository),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey('mood-picker-tired')).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('保存'));
+      await tester.pumpAndSettle();
+      expect(find.text('保存失败：未知错误'), findsNothing);
+      final rows = await db.select(db.localWorkoutSessions).get();
+      expect(rows.first.mood, 'tired');
+      expect(rows.first.endedAt, isNull);
+      expect(rows.first.startedAt, startedAt);
+      expect(await db.select(db.localWorkoutLogs).get(), hasLength(2));
+      if (hasEmptySession) {
+        expect(rows.last.updatedAt, startedAt);
+        final emptyMood = find.byKey(const ValueKey('mood-picker-tired'), skipOffstage: false).last;
+        await tester.scrollUntilVisible(emptyMood, 200, scrollable: find.byType(Scrollable).first);
+        await tester.pumpAndSettle();
+        await tester.tap(emptyMood);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('保存'));
+        await tester.pumpAndSettle();
+        final updated = await db.select(db.localWorkoutSessions).get();
+        expect(updated.last.mood, 'tired');
+        expect(updated.last.endedAt, isNull);
+        expect(updated.last.startedAt, rows.last.startedAt);
+        expect(updated.first.updatedAt, rows.first.updatedAt);
+        expect(await db.select(db.localWorkoutLogs).get(), hasLength(2));
+      }
+    });
+  }
+
   testWidgets('interrupted empty workout asks for an exercise before saving', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;

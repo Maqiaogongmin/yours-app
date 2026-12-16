@@ -172,8 +172,21 @@ extension _LocalGymSessionActions on _LocalGymModePageState {
     final contentOpacity =
         d <= 0.12 ? 1.0 : (1.0 - ((d - 0.12) / 0.75)).clamp(0.0, 1.0);
     final data = _session.cardDataFor(index);
+    // A rotated card can remain mounted after it leaves the screen.
     final isRestingHere =
-        _session.isResting && !_session.isRestOvertime && _session.restTargetFlat == index;
+        _session.isResting &&
+        !_session.isRestOvertime &&
+        _session.restTargetFlat == index &&
+        (d >= 0 ||
+            MatrixUtils.transformRect(
+                  pose.transform,
+                  Rect.fromCenter(
+                    center: Offset.zero,
+                    width: stageSize.width,
+                    height: stageSize.height,
+                  ),
+                ).right >
+                -MediaQuery.sizeOf(context).width / 2);
 
     return YoursWorkoutDeckCardShell(
       pose: pose,

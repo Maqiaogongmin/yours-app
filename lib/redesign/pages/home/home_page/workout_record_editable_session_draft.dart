@@ -49,7 +49,29 @@ class _EditableSessionDraft {
     );
     actionNoteController = TextEditingController();
     mood = session.mood;
+    _initialTimes = _times;
   }
+
+  late final (String, String, String, String) _initialTimes;
+  (String, String, String, String) get _times => (
+    startHourController.text,
+    startMinuteController.text,
+    endHourController.text,
+    endMinuteController.text,
+  );
+
+  bool get timesChanged => _times != _initialTimes;
+
+  // Editing a mood or note doesn't finish an interrupted workout.
+  bool get completingEmptySession =>
+      session.logs.isEmpty &&
+      (timesChanged ||
+          exerciseName.isNotEmpty ||
+          recordModeOrNull != null ||
+          actionNote.isNotEmpty);
+
+  bool get changed =>
+      completingEmptySession || timesChanged || mood != session.mood || note != session.note;
 
   DateTime? get tryStartedAt => _parseTimeParts(
     session.startedAt,
@@ -112,7 +134,7 @@ class _EditableSessionDraft {
     if (end != null && end.isBefore(start)) {
       throw const FormatException('结束时间不能早于开始时间');
     }
-    if (session.logs.isEmpty) {
+    if (completingEmptySession) {
       if (end == null) {
         throw const FormatException('请填写结束时间');
       }

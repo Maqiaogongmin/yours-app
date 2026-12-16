@@ -21,6 +21,10 @@ import UniformTypeIdentifiers
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    engineBridge.pluginRegistry.registrar(forPlugin: "YoursWorkoutAnimation")!
+      .register(WorkoutAnimationFactory(), withId: "yours/workout-animation")
+    let weather = engineBridge.pluginRegistry.registrar(forPlugin: "YoursWeather")!
+    weather.register(WeatherFactory(weather.messenger()), withId: "yours/weather")
     let channel = FlutterMethodChannel(
       name: "yours/files",
       binaryMessenger: engineBridge.pluginRegistry.registrar(forPlugin: "YoursFiles")!.messenger()

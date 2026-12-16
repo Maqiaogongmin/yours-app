@@ -85,7 +85,7 @@ class SharePosterTransitionScope extends InheritedWidget {
   }
 }
 
-/// Modal non-opaque route that expands the share poster stack from [fromRect].
+/// Full-screen route that expands the share poster stack from [fromRect].
 class SharePosterRoute extends PageRoute<void> {
   SharePosterRoute({
     required this.builder,
@@ -97,8 +97,18 @@ class SharePosterRoute extends PageRoute<void> {
   final Rect? fromRect;
   final bool reduceMotion;
 
+  // Once the backdrop covers the screen, skip painting the previous page
+  // while the deck is still expanding. The reverse animation reveals it again.
+  static const backdropEnd = 0.43;
+
   @override
-  bool get opaque => false;
+  DelegatedTransitionBuilder? get delegatedTransition {
+    if (fromRect == null || reduceMotion) {
+      return null;
+    }
+    return (context, animation, secondary, allowSnapshotting, child) =>
+        Opacity(opacity: secondary.value >= backdropEnd ? 0 : 1, child: child);
+  }
 
   @override
   bool get barrierDismissible => false;

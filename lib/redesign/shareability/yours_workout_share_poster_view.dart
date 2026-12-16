@@ -10,7 +10,6 @@ class _SharePosterView extends StatelessWidget {
     required this.frontIndexListenable,
     required this.stackScaleListenable,
     required this.photoPath,
-    required this.backdropFade,
     required this.glintToken,
     required this.elementKeys,
     required this.recentlyRestored,
@@ -28,7 +27,6 @@ class _SharePosterView extends StatelessWidget {
   final ValueListenable<int> frontIndexListenable;
   final ValueListenable<double> stackScaleListenable;
   final String? photoPath;
-  final Animation<double> backdropFade;
   final int glintToken;
   final Map<PosterElement, GlobalKey> elementKeys;
   final PosterElement? recentlyRestored;
@@ -61,7 +59,7 @@ class _SharePosterView extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: <Widget>[
-          FadeTransition(opacity: backdropFade, child: solidBackground),
+          solidBackground,
           Positioned.fill(
             child: GestureDetector(
               behavior: HitTestBehavior.translucent,
@@ -87,22 +85,19 @@ class _SharePosterView extends StatelessWidget {
               return Positioned(
                 left: kPosterInset,
                 top: kPosterInset,
-                child: FadeTransition(
-                  opacity: backdropFade,
-                  child: _RemovableElementTap(
-                    elementKey: elementKeys[PosterElement.brand]!,
-                    justRestored: recentlyRestored == PosterElement.brand,
-                    semanticLabel: l10n.sharePosterBrand,
-                    hideHint: l10n.sharePosterHideElement,
-                    onRemove: () {
-                      if (frontIndexListenable.value == posterIndex) {
-                        onRemoveElement(PosterElement.brand);
-                      }
-                    },
-                    child: _PosterBrandIcon(
-                      background: background,
-                      tier: tier,
-                    ),
+                child: _RemovableElementTap(
+                  elementKey: elementKeys[PosterElement.brand]!,
+                  justRestored: recentlyRestored == PosterElement.brand,
+                  semanticLabel: l10n.sharePosterBrand,
+                  hideHint: l10n.sharePosterHideElement,
+                  onRemove: () {
+                    if (frontIndexListenable.value == posterIndex) {
+                      onRemoveElement(PosterElement.brand);
+                    }
+                  },
+                  child: _PosterBrandIcon(
+                    background: background,
+                    tier: tier,
                   ),
                 ),
               );
@@ -168,6 +163,33 @@ class _SharePosterView extends StatelessWidget {
     );
   }
 }
+const _slotShadowInset = 84.0;
+
+ui.Image _paintSlotShadow(YoursPalette palette) {
+  // All slots use the same shadow, even as they rotate and fan out.
+  const scale = 2.0;
+  final recorder = ui.PictureRecorder();
+  final canvas = Canvas(recorder)..scale(scale);
+  final painter = BoxDecoration(
+    borderRadius: BorderRadius.circular(kPosterRadius),
+    boxShadow: _posterSlotShadows(palette),
+  ).createBoxPainter();
+  const size = Size(kPosterWidth, kPosterHeight);
+  painter.paint(
+    canvas,
+    const Offset(_slotShadowInset, _slotShadowInset),
+    const ImageConfiguration(size: size),
+  );
+  painter.dispose();
+  final picture = recorder.endRecording();
+  final image = picture.toImageSync(
+    ((size.width + 2 * _slotShadowInset) * scale).ceil(),
+    ((size.height + 2 * _slotShadowInset) * scale).ceil(),
+  );
+  picture.dispose();
+  return image;
+}
+
 
 List<BoxShadow> _posterSlotShadows(YoursPalette palette) {
   return <BoxShadow>[

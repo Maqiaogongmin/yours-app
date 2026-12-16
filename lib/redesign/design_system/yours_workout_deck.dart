@@ -1,9 +1,12 @@
 library;
 
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -73,7 +76,7 @@ class DeckPosition {
       );
     } else {
       await anim.animateWith(
-        SpringSimulation(spring, value, target, velocity),
+        SpringSimulation(spring, value, target, velocity, snapToEnd: true),
       );
     }
     return token == _moveToken;
@@ -198,15 +201,75 @@ class YoursWorkoutDeckCardShell extends StatelessWidget {
   }
 }
 
-/// Continuous two-layer wave-clipped frosted water overlay that drains smoothly
-/// down the resting card with a luminous liquid meniscus edge.
+const _amplitude = 4.5;
+const _wavelength = 90.0;
+const _period = 2.6;
+
+class YoursWorkoutScene extends SingleChildRenderObjectWidget {
+  const YoursWorkoutScene({super.key, required super.child});
+  @override
+  RenderObject createRenderObject(BuildContext context) => _WorkoutScene();
+}
+
+class _WorkoutScene extends RenderRepaintBoundary {
+  Future<ui.Image> crop(Rect bounds) => (layer! as OffsetLayer).toImage(bounds);
+}
+
+class YoursRestLayers extends SingleChildRenderObjectWidget {
+  const YoursRestLayers({super.key, required super.child});
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RestLayers();
+}
+
+class _RestLayers extends RenderRepaintBoundary {
+  @override
+  OffsetLayer updateCompositedLayer({required OffsetLayer? oldLayer}) => oldLayer ?? _RestLayer();
+
+  Future<ui.Image> capture(_WorkoutScene scene, ui.ImageFilter filter, Color tint) {
+    final rest = layer! as _RestLayer;
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder).drawRect(Offset.zero & size, Paint()..color = tint);
+    final picture = recorder.endRecording();
+    // Build an offscreen scene with full frost and no countdown controls.
+    // toImage builds the layer tree synchronously before rasterizing it.
+    rest.replaceWith((filter, picture));
+    try {
+      return scene.crop(localToGlobal(Offset.zero, ancestor: scene) & size);
+    } finally {
+      rest.replaceWith(null);
+      picture.dispose();
+    }
+  }
+}
+
+class _RestLayer extends OffsetLayer {
+  (ui.ImageFilter, ui.Picture)? frost;
+
+  void replaceWith((ui.ImageFilter, ui.Picture)? value) {
+    frost = value;
+    markNeedsAddToScene();
+  }
+
+  @override
+  void addToScene(ui.SceneBuilder builder) {
+    if (frost != null) {
+      final (filter, picture) = frost!;
+      builder.pushBackdropFilter(filter);
+      builder.addPicture(offset, picture);
+      builder.pop();
+    } else {
+      super.addToScene(builder);
+    }
+  }
+}
+
 class YoursWorkoutRestFrostOverlay extends StatefulWidget {
   const YoursWorkoutRestFrostOverlay({
     super.key,
     required this.active,
     required this.isFront,
     required this.remainingFraction,
-    required this.radius,
+    this.durationSeconds = 0,
     this.opacity = 1.0,
     this.clockTick,
   });
@@ -214,7 +277,7 @@ class YoursWorkoutRestFrostOverlay extends StatefulWidget {
   final bool active;
   final bool isFront;
   final double Function() remainingFraction;
-  final double radius;
+  final int durationSeconds;
   final double opacity;
   final Listenable? clockTick;
 
@@ -224,11 +287,15 @@ class YoursWorkoutRestFrostOverlay extends StatefulWidget {
 
 class _YoursWorkoutRestFrostOverlayState extends State<YoursWorkoutRestFrostOverlay>
     with TickerProviderStateMixin {
+  UiKitView? _wave;
+  bool _ready = false;
+  bool _touching = false;
+  Object? _captureKey;
   late final Ticker _waveTicker;
   late final AnimationController _drainOutCtrl;
   final ValueNotifier<int> _repaintTick = ValueNotifier<int>(0);
-  double _phase = 0;
-  Duration? _lastElapsed;
+  final _elapsed = Stopwatch()..start();
+  double get _phase => (_elapsed.elapsedMicroseconds / 1e6 / _period) % 1;
   double _drainStartLevel = 0;
   bool _exiting = false;
   bool _disableAnimations = false;
@@ -236,16 +303,18 @@ class _YoursWorkoutRestFrostOverlayState extends State<YoursWorkoutRestFrostOver
   @override
   void initState() {
     super.initState();
-    _waveTicker = createTicker(_onWaveTick);
-    _drainOutCtrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 550),
-    )..addListener(() {
-        _repaintTick.value++;
-        if (_drainOutCtrl.isCompleted && _exiting && mounted) {
-          setState(() => _exiting = false);
-        }
-      });
+    _waveTicker = createTicker((_) => _repaintTick.value++);
+    _drainOutCtrl =
+        AnimationController(
+          vsync: this,
+          duration: const Duration(milliseconds: 550),
+        )..addListener(() {
+          _repaintTick.value++;
+          if (_drainOutCtrl.isCompleted && _exiting && mounted) {
+            setState(() => _exiting = false);
+            _waveTicker.stop();
+          }
+        });
     widget.clockTick?.addListener(_onClockTick);
   }
 
@@ -253,7 +322,6 @@ class _YoursWorkoutRestFrostOverlayState extends State<YoursWorkoutRestFrostOver
   void didChangeDependencies() {
     super.didChangeDependencies();
     _disableAnimations = MediaQuery.disableAnimationsOf(context);
-    _syncWaveTicker();
   }
 
   @override
@@ -266,11 +334,9 @@ class _YoursWorkoutRestFrostOverlayState extends State<YoursWorkoutRestFrostOver
     if (widget.active && !oldWidget.active) {
       _exiting = false;
       _drainOutCtrl.stop();
-      _syncWaveTicker();
     } else if (!widget.active && oldWidget.active) {
       _drainStartLevel = widget.remainingFraction().clamp(0.0, 1.0);
       if (_drainStartLevel <= 0.02 || _disableAnimations) {
-        _stopWave();
         _exiting = false;
       } else {
         _exiting = true;
@@ -285,40 +351,55 @@ class _YoursWorkoutRestFrostOverlayState extends State<YoursWorkoutRestFrostOver
     }
   }
 
-  void _syncWaveTicker() {
-    final needWave = (widget.active || _exiting) && !_disableAnimations;
-    if (needWave) {
-      _startWave();
-    } else {
-      _stopWave();
-      if (widget.active) {
-        _repaintTick.value++;
-      }
+  // Keep rendering live while the deck, tint or inputs are changing.
+  // Once settled, hand only the frosted card to Core Animation.
+  Future<void> _capture(Object key) async {
+    await Future<void>.delayed(YoursGlassBackdrop.transitionDuration);
+    if (!mounted || _captureKey != key) {
+      return;
     }
-  }
-
-  void _startWave() {
-    _lastElapsed = null;
-    if (!_waveTicker.isActive) {
-      _waveTicker.start();
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted || _captureKey != key) {
+      return;
     }
+    final scene = context.findAncestorRenderObjectOfType<_WorkoutScene>()!;
+    final rest = context.findAncestorRenderObjectOfType<_RestLayers>()!;
+    final size = rest.size;
+    final image = await rest.capture(scene, _filter(context, 1), context.yoursGlass.frost);
+    final bytes = await image.toByteData();
+    image.dispose();
+    if (!mounted || _captureKey != key || bytes == null) {
+      return;
+    }
+    final duration = widget.durationSeconds.toDouble();
+    setState(() {
+      _wave = UiKitView(
+        viewType: 'yours/workout-animation',
+        creationParamsCodec: const StandardMessageCodec(),
+        creationParams: {
+          'pixels': bytes.buffer.asUint8List(),
+          'w': size.width,
+          'h': size.height,
+          'period': _period,
+          'length': _wavelength,
+          'amplitude': _amplitude,
+          'phase': _phase,
+          'duration': duration,
+          'end':
+              DateTime.now().millisecondsSinceEpoch / 1000 + widget.remainingFraction() * duration,
+        },
+        onPlatformViewCreated: (_) {
+          if (mounted && _captureKey == key) {
+            setState(() => _ready = true);
+          }
+        },
+      );
+    });
   }
 
-  void _stopWave() {
-    _waveTicker.stop();
-    _lastElapsed = null;
-  }
-
-  void _onWaveTick(Duration elapsed) {
-    final prev = _lastElapsed;
-    _lastElapsed = elapsed;
-    final dt = prev == null
-        ? 0.016
-        : ((elapsed - prev).inMicroseconds / 1e6).clamp(0.001, 0.05);
-    _phase = (_phase + dt / 2.6) % 1.0;
-    _repaintTick.value++;
-    if (!widget.active && !_exiting) {
-      _stopWave();
+  void _endTouch(PointerEvent event) {
+    if (mounted) {
+      setState(() => _touching = false);
     }
   }
 
@@ -329,6 +410,14 @@ class _YoursWorkoutRestFrostOverlayState extends State<YoursWorkoutRestFrostOver
     _drainOutCtrl.dispose();
     _repaintTick.dispose();
     super.dispose();
+  }
+
+  ui.ImageFilter _filter(BuildContext context, double alpha) {
+    final isDark = context.yoursPalette.brightness == Brightness.dark;
+    return yoursBackdropGlassFilter(
+      sigma: (YoursGlassTier.of(context) == YoursGlassTier.full ? 9.0 : 5.0) * alpha,
+      saturation: 1.0 + (isDark ? 0.35 : 0.2) * alpha,
+    );
   }
 
   double _currentLevel() {
@@ -345,6 +434,38 @@ class _YoursWorkoutRestFrostOverlayState extends State<YoursWorkoutRestFrostOver
   @override
   Widget build(BuildContext context) {
     final alpha = widget.opacity.clamp(0.0, 1.0);
+    final native =
+        widget.active &&
+        widget.durationSeconds > 0 &&
+        !kIsWeb &&
+        defaultTargetPlatform == TargetPlatform.iOS &&
+        !_disableAnimations &&
+        !_touching &&
+        YoursGlassTier.of(context) != YoursGlassTier.off &&
+        MediaQuery.viewInsetsOf(context).bottom == 0 &&
+        ModalRoute.isCurrentOf(context) == true;
+    final key = native
+        ? (
+            MediaQuery.of(context),
+            Theme.of(context),
+            Localizations.localeOf(context),
+            widget.durationSeconds,
+          )
+        : null;
+    if (_captureKey != key) {
+      _captureKey = key;
+      _wave = null;
+      _ready = false;
+      if (key != null) {
+        unawaited(_capture(key));
+      }
+    }
+    final animate = (widget.active || _exiting) && !_disableAnimations && !_ready && alpha > 0.01;
+    if (animate && !_waveTicker.isActive) {
+      _waveTicker.start();
+    } else if (!animate && _waveTicker.isActive) {
+      _waveTicker.stop();
+    }
     if ((!widget.active && !_exiting) || alpha <= 0.01) {
       return const SizedBox.shrink();
     }
@@ -360,32 +481,30 @@ class _YoursWorkoutRestFrostOverlayState extends State<YoursWorkoutRestFrostOver
       child: const SizedBox.expand(),
     );
     if (useBlur) {
-      final isDark = context.yoursPalette.brightness == Brightness.dark;
-      final sigma = (tier == YoursGlassTier.full ? 9.0 : 5.0) * alpha;
-      final targetSaturation = isDark ? 1.35 : 1.2;
-      final saturation = 1.0 + (targetSaturation - 1.0) * alpha;
-      if (sigma > 0.1) {
-        frost = BackdropFilter(
-          filter: yoursBackdropGlassFilter(
-            sigma: sigma,
-            saturation: saturation,
-          ),
-          child: frost,
-        );
-      }
+      frost = BackdropFilter(filter: _filter(context, alpha), child: frost);
     }
-
-    return IgnorePointer(
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(widget.radius),
-        child: ClipPath(
-          clipper: _WaveFrostClipper(
-            level: _currentLevel,
-            phase: () => _phase,
-            flat: disableAnimations,
-            repaint: _repaintTick,
-          ),
-          child: frost,
+    return Listener(
+      behavior: HitTestBehavior.translucent,
+      onPointerDown: (_) => setState(() => _touching = true),
+      onPointerUp: _endTouch,
+      onPointerCancel: _endTouch,
+      child: IgnorePointer(
+        // YoursGlassSurface already clips the entire card to its corners.
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (!_ready)
+              ClipPath(
+                clipper: _WaveFrostClipper(
+                  level: _currentLevel,
+                  phase: () => _phase,
+                  flat: disableAnimations,
+                  repaint: _repaintTick,
+                ),
+                child: frost,
+              ),
+            if (_wave != null) KeyedSubtree(key: const ValueKey('wave'), child: _wave!),
+          ],
         ),
       ),
     );
@@ -413,12 +532,12 @@ class _WaveFrostClipper extends CustomClipper<Path> {
     if (lvl >= 0.999) {
       return Path()..addRect(Offset.zero & s);
     }
-    final top = s.height * (1.0 - lvl) - 9;
+    final top = s.height * (1.0 - lvl) - 2 * _amplitude;
     if (flat) {
       return Path()..addRect(Rect.fromLTWH(0, top, s.width, s.height - top));
     }
-    const amp = 4.5;
-    const wave = 90.0;
+    const amp = _amplitude;
+    const wave = _wavelength;
     final p = phase();
     final path = Path()
       ..moveTo(0, s.height)
@@ -657,7 +776,12 @@ class _SheenPainter extends CustomPainter {
     canvas.save();
     canvas.translate(sweepX + bandWidth * 0.5, size.height * 0.5);
     canvas.skew(-0.3249, 0);
-    final rect = Rect.fromLTWH(-bandWidth * 0.5, -size.height * 0.60, bandWidth, size.height * 1.20);
+    final rect = Rect.fromLTWH(
+      -bandWidth * 0.5,
+      -size.height * 0.60,
+      bandWidth,
+      size.height * 1.20,
+    );
     canvas.drawRect(
       rect,
       Paint()
@@ -922,17 +1046,18 @@ class _YoursWorkoutPrimaryButtonState extends State<YoursWorkoutPrimaryButton>
   @override
   void initState() {
     super.initState();
-    _pulseCtrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1000),
-    )..addStatusListener((status) {
-        if (status == AnimationStatus.completed) {
-          _pulsesLeft -= 1;
-          if (_pulsesLeft > 0 && mounted) {
-            _pulseCtrl.forward(from: 0);
+    _pulseCtrl =
+        AnimationController(
+          vsync: this,
+          duration: const Duration(milliseconds: 1000),
+        )..addStatusListener((status) {
+          if (status == AnimationStatus.completed) {
+            _pulsesLeft -= 1;
+            if (_pulsesLeft > 0 && mounted) {
+              _pulseCtrl.forward(from: 0);
+            }
           }
-        }
-      });
+        });
   }
 
   @override

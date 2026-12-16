@@ -176,6 +176,57 @@ void main() {
     expect(await repo.latestMood(now), WorkoutMood.sore);
   });
 
+  testWidgets(
+    'iOS hands rain to the compositor and stops advancing it under a covered route',
+    (tester) async {
+      final controller = HomeWeatherController(vsync: tester, rngFactory: () => math.Random(7));
+      addTearDown(controller.dispose);
+      final messenger = tester.binding.defaultBinaryMessenger;
+      final batches = <Map<Object?, Object?>>[];
+      messenger.setMockMethodCallHandler(SystemChannels.platform_views, (call) async {
+        if (call.method == 'create') {
+          final id = call.arguments['id'];
+          final channel = BasicMessageChannel<Object?>(
+            'yours/weather/$id',
+            const StandardMessageCodec(),
+          );
+          messenger.setMockDecodedMessageHandler<Object?>(channel, (message) async {
+            final data = message! as Map<Object?, Object?>;
+            if (data.containsKey('tracks')) {
+              batches.add(data);
+            }
+            return null;
+          });
+        }
+        return null;
+      });
+      await tester.pumpWidget(_testWidgetApp(HomeWeatherLayer(
+        controller: controller,
+        layerKey: GlobalKey(),
+        enabled: true,
+      )));
+      controller.setMood(WorkoutMood.tired);
+      for (var i = 0; i < 35; i++) {
+        await tester.pump(const Duration(milliseconds: 34));
+      }
+      expect(find.byType(UiKitView), findsOneWidget);
+      expect(batches, hasLength(1));
+      final age = controller.currentScene!.age;
+      await tester.pump(const Duration(seconds: 1));
+      expect(controller.currentScene!.age, closeTo(age + 1, 0.0001));
+      expect(batches, hasLength(2));
+      expect(batches.last['tracks'], isNotEmpty);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      controller.syncEnvironment(covered: true);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 2));
+      expect(find.byType(UiKitView), findsNothing);
+      expect(batches, hasLength(2));
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
   testWidgets('hiding calendar removes HomeDayWidget and persists across restarts', (tester) async {
     final db = LocalTrainingDatabase.inMemory(NativeDatabase.memory());
     addTearDown(db.close);
@@ -425,11 +476,87 @@ void main() {
 
     expect(find.byType(HomeDayWidget), findsNothing);
     expect(controller.mood, WorkoutMood.sore);
+    expect(tester.getSize(find.byType(HomeWeatherLayer)), const Size(390, 844));
+    expect(controller.currentScene?.lastLedge?.id, 'bar');
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
     await tester.pump(Duration.zero);
   });
+
+  testWidgets(
+    'iOS places rain/snow UiKitView above content with occluders and keeps YoursGlassDayCard to one BackdropFilter',
+    (tester) async {
+      final controller = HomeWeatherController(vsync: tester, rngFactory: () => math.Random(11));
+      addTearDown(controller.dispose);
+      final messenger = tester.binding.defaultBinaryMessenger;
+      final configs = <Map<Object?, Object?>>[];
+      messenger.setMockMethodCallHandler(SystemChannels.platform_views, (call) async {
+        if (call.method == 'create') {
+          final id = call.arguments['id'];
+          final channel = BasicMessageChannel<Object?>(
+            'yours/weather/$id',
+            const StandardMessageCodec(),
+          );
+          messenger.setMockDecodedMessageHandler<Object?>(channel, (message) async {
+            final data = message! as Map<Object?, Object?>;
+            if (data.containsKey('mood')) {
+              configs.add(data);
+            }
+            return null;
+          });
+        }
+        return null;
+      });
+
+      final cardKey = GlobalKey();
+      final layerKey = GlobalKey();
+      controller.setOccludersSource(() => <RRect>[
+            RRect.fromRectAndRadius(const Rect.fromLTWH(16, 220, 358, 130), const Radius.circular(28)),
+          ]);
+      await tester.pumpWidget(
+        _testWidgetApp(
+          HomeWeatherLayer(
+            controller: controller,
+            layerKey: layerKey,
+            enabled: true,
+            child: Center(
+              child: YoursGlassDayCard(
+                key: cardKey,
+                child: const Text('Test Card'),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(
+        find.descendant(of: find.byKey(cardKey), matching: find.byType(BackdropFilter)),
+        findsOneWidget,
+      );
+
+      controller.setMood(WorkoutMood.sore);
+      for (var i = 0; i < 35; i++) {
+        await tester.pump(const Duration(milliseconds: 34));
+      }
+      expect(find.byType(UiKitView), findsOneWidget);
+      expect(configs, isNotEmpty);
+      expect(configs.last['mood'], 'sore');
+      expect(configs.last['occluders'], hasLength(1));
+
+      final stack = tester.widget<Stack>(find.byKey(layerKey));
+      expect(stack.children, hasLength(3));
+      expect(
+        find.descendant(
+          of: find.byWidget(stack.children.last),
+          matching: find.byType(UiKitView),
+        ),
+        findsOneWidget,
+      );
+
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
 }
 
 Widget _testWidgetApp(Widget child) {

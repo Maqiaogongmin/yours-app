@@ -211,32 +211,40 @@ class _LocalGymGlassSetCard extends StatelessWidget {
         children: [
           Opacity(opacity: contentOpacity, child: cardBody),
           Positioned.fill(
-            child: YoursWorkoutRestFrostOverlay(
-              active: isRestingHere,
-              isFront: isFrontLive,
-              opacity: contentOpacity,
-              clockTick: session.clockTick,
-              remainingFraction: () => session.restRemainingFraction,
-              radius: kYoursWorkoutCardRadius,
-            ),
-          ),
-          if (isRestingHere)
-            Positioned(
-              left: 14,
-              right: 14,
-              bottom: 14,
-              child: YoursWorkoutRestControlBar(
-                isFront: isFrontLive,
-                opacity: contentOpacity,
-                clockTick: session.clockTick,
-                countdownText: () => _formatRestMinutesSeconds(session.restRemainingSeconds),
-                skipLabel: context.l10n.workoutRestSkipShort,
-                minusLabel: context.l10n.workoutLessRest15,
-                plusLabel: context.l10n.workoutMoreRest15,
-                onAdjust: onAdjustRest,
-                onSkip: onSkipRest,
+            child: YoursRestLayers(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  YoursWorkoutRestFrostOverlay(
+                    durationSeconds: editable ? session.restPlannedSeconds : 0,
+                    active: isRestingHere,
+                    isFront: isFrontLive,
+                    opacity: contentOpacity,
+                    clockTick: session.clockTick,
+                    remainingFraction: () => session.restRemainingFraction,
+                  ),
+                  if (isRestingHere)
+                    Positioned(
+                      left: 14,
+                      right: 14,
+                      bottom: 14,
+                      child: YoursWorkoutRestControlBar(
+                        isFront: isFrontLive,
+                        opacity: contentOpacity,
+                        clockTick: session.clockTick,
+                        countdownText: () =>
+                            _formatRestMinutesSeconds(session.restRemainingSeconds),
+                        skipLabel: context.l10n.workoutRestSkipShort,
+                        minusLabel: context.l10n.workoutLessRest15,
+                        plusLabel: context.l10n.workoutMoreRest15,
+                        onAdjust: onAdjustRest,
+                        onSkip: onSkipRest,
+                      ),
+                    ),
+                ],
               ),
             ),
+          ),
           Positioned.fill(
             child: YoursWorkoutSheenOverlay(
               triggerId: sheenTriggerId,

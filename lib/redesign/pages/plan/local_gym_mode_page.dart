@@ -77,8 +77,8 @@ class _LocalGymModePageState extends State<LocalGymModePage>
 
     final initialFlat = _session.hasActions
         ? (_session.isResting
-            ? (_session.restTargetFlat ?? _session.flatIndex)
-            : _session.flatIndex)
+              ? (_session.restTargetFlat ?? _session.flatIndex)
+              : _session.flatIndex)
         : 0;
     _deck = DeckPosition(vsync: this, initial: initialFlat.toDouble())
       ..count = math.max(1, _session.flatSets.length);
@@ -244,68 +244,73 @@ class _LocalGymModePageState extends State<LocalGymModePage>
         ? _session.day!.name
         : (_session.plan?.name ?? widget.plan.name);
 
-    return Scaffold(
-      backgroundColor: palette.bg,
-      resizeToAvoidBottomInset: true,
-      body: GestureDetector(
-        behavior: HitTestBehavior.translucent,
-        onTap: () => unawaited(_dismissKeyboardAndPersist()),
-        child: Stack(
-          children: [
-              Positioned.fill(
-                child: ValueListenableBuilder<int>(
-                  valueListenable: _visualNearest,
-                  builder: (context, nearestVal, _) {
-                    final nearest = total == 0 ? 0 : nearestVal.clamp(0, total - 1);
-                    final nearestRef = total == 0 ? const GymSetRef(0, 1) : sets[nearest];
-                    final nearestStatus =
-                        total == 0 ? GymSetStatus.expected : _session.statusOf(nearest);
-                    final statusColor = _session.isFinished
-                        ? palette.success
-                        : _statusColorFor(context, nearestStatus);
-                    return YoursGlassBackdrop(
-                      setNumber: _session.isFinished ? total : nearestRef.setIndex,
-                      statusColor: statusColor,
-                      positionListenable: _deck.anim,
-                      positionValue: () => _deck.value,
-                      nearestIndex: nearest,
-                    );
-                  },
+    return YoursWorkoutScene(
+      child: Scaffold(
+        backgroundColor: palette.bg,
+        resizeToAvoidBottomInset: true,
+        body: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: () => unawaited(_dismissKeyboardAndPersist()),
+          child: ClipRect(
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: ValueListenableBuilder<int>(
+                    valueListenable: _visualNearest,
+                    builder: (context, nearestVal, _) {
+                      final nearest = total == 0 ? 0 : nearestVal.clamp(0, total - 1);
+                      final nearestRef = total == 0 ? const GymSetRef(0, 1) : sets[nearest];
+                      final nearestStatus = total == 0
+                          ? GymSetStatus.expected
+                          : _session.statusOf(nearest);
+                      final statusColor = _session.isFinished
+                          ? palette.success
+                          : _statusColorFor(context, nearestStatus);
+                      return YoursGlassBackdrop(
+                        setNumber: _session.isFinished ? total : nearestRef.setIndex,
+                        statusColor: statusColor,
+                        positionListenable: _deck.anim,
+                        positionValue: () => _deck.value,
+                        nearestIndex: nearest,
+                      );
+                    },
+                  ),
                 ),
-              ),
-              SafeArea(
-                child: Column(
-                  children: [
-                    ValueListenableBuilder<int>(
-                      valueListenable: _visualNearest,
-                      builder: (context, nearestVal, _) {
-                        final nearest = total == 0 ? 0 : nearestVal.clamp(0, total - 1);
-                        return _LocalGymTopBar(
-                          session: _session,
-                          title: _session.isFinished ? context.l10n.workoutSummary : planTitle,
-                          activeIndex: nearest,
-                          onBack: _exitWorkoutPage,
-                          onTapRestPill: () {
-                            final target = _session.restTargetFlat;
-                            if (target != null) {
-                              unawaited(_settleDeckTo(target));
-                            }
-                          },
-                          onEnd: _confirmEarlyFinishSession,
-                        );
-                      },
-                    ),
-                    _buildActiveArea(
-                      context: context,
-                      sets: sets,
-                      total: total,
-                      keyboardOpen: keyboardOpen,
-                      isTabletLandscape: isTabletLandscape,
-                    ),
-                ],
-              ),
+                SafeArea(
+                  child: Column(
+                    children: [
+                      ValueListenableBuilder<int>(
+                        valueListenable: _visualNearest,
+                        builder: (context, nearestVal, _) {
+                          final nearest = total == 0 ? 0 : nearestVal.clamp(0, total - 1);
+                          return _LocalGymTopBar(
+                            session: _session,
+                            title: _session.isFinished ? context.l10n.workoutSummary : planTitle,
+                            activeIndex: nearest,
+                            onBack: _exitWorkoutPage,
+                            onTapRestPill: () {
+                              final target = _session.restTargetFlat;
+                              if (target != null) {
+                                unawaited(_settleDeckTo(target));
+                              }
+                            },
+                            onEnd: _confirmEarlyFinishSession,
+                          );
+                        },
+                      ),
+                      _buildActiveArea(
+                        context: context,
+                        sets: sets,
+                        total: total,
+                        keyboardOpen: keyboardOpen,
+                        isTabletLandscape: isTabletLandscape,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

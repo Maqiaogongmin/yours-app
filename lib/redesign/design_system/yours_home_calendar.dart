@@ -5,6 +5,8 @@ import 'package:yours/redesign/data/local_training_models.dart';
 import 'package:yours/redesign/localization/localization.dart';
 import 'package:yours/redesign/theme/redesign_theme.dart';
 
+const double kYoursHomeCalendarCardRadius = 26;
+
 /// Swipeable monthly calendar card on the Home page.
 class YoursHomeCalendarCard extends StatefulWidget {
   const YoursHomeCalendarCard({
@@ -167,7 +169,7 @@ class _YoursHomeCalendarCardState extends State<YoursHomeCalendarCard> {
     return Container(
       decoration: BoxDecoration(
         color: palette.surface,
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.circular(kYoursHomeCalendarCardRadius),
         border: Border.all(color: palette.border.withValues(alpha: 0.7)),
       ),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),

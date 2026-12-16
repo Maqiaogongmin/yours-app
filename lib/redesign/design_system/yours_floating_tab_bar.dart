@@ -233,7 +233,7 @@ class _GlassBarSurface extends StatelessWidget {
                       child: CustomPaint(
                         foregroundPainter: YoursGlassRimStrokePainter(
                           radius: _radius,
-                          rim: glass.rim,
+                          rim: context.yoursGlassTopHighlight,
                           edge: glass.edge,
                         ),
                       ),

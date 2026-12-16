@@ -49,6 +49,7 @@ const String _homeCalendarPrefKey = 'home.widgets.calendar';
 
 class _HomePageState extends State<HomePage> {
   final GlobalKey _dayCardKey = GlobalKey();
+  final GlobalKey _calendarCardKey = GlobalKey();
   late final LocalTrainingRepository _repository;
   final ScrollController _scrollController = ScrollController();
   final Map<DateTime, Map<DateTime, LocalTrainingDailyRecord>> _months = {};
@@ -210,9 +211,11 @@ class _HomePageState extends State<HomePage> {
     final selectedMood = (!isFuture || hasRecord) ? baseRecord?.mood : null;
     if (_showCalendar) {
       scope.controller.setLedgeSource(_cardLedge);
+      scope.controller.setOccludersSource(_occluders);
       scope.controller.setMood(selectedMood);
     } else {
       scope.controller.setLedgeSource(null);
+      scope.controller.setOccludersSource(null);
       scope.controller.setMood(selectedMood ?? _latestMood);
     }
   }
@@ -239,6 +242,30 @@ class _HomePageState extends State<HomePage> {
       top: rect.top,
       radius: kYoursHomeDayCardRadius,
     );
+  }
+
+  List<RRect> _occluders() {
+    if (!mounted || !_showCalendar) {
+      return const <RRect>[];
+    }
+    final layer = HomeWeatherScope.read(context)?.layerBox;
+    if (layer == null) {
+      return const <RRect>[];
+    }
+    final result = <RRect>[];
+    void addBox(GlobalKey key, double radius) {
+      final ro = key.currentContext?.findRenderObject();
+      if (ro is! RenderBox || !ro.attached || !ro.hasSize) {
+        return;
+      }
+      final rect = layer.globalToLocal(ro.localToGlobal(Offset.zero)) & ro.size;
+      if (rect.width > 0 && rect.height > 0) {
+        result.add(RRect.fromRectAndRadius(rect, Radius.circular(radius)));
+      }
+    }
+    addBox(_dayCardKey, kYoursHomeDayCardRadius);
+    addBox(_calendarCardKey, kYoursHomeCalendarCardRadius);
+    return result;
   }
 
   void _onConfigChanged(String key, bool value) {
@@ -371,9 +398,15 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
           if (_prefsLoaded && _showCalendar)
-            HomeDayWidget(
+            NotificationListener<SizeChangedLayoutNotification>(
+              onNotification: (_) {
+                HomeWeatherScope.read(context)?.controller.refreshStaticLedge();
+                return false;
+              },
+              child: SizeChangedLayoutNotifier(
+                child: HomeDayWidget(
               hero: ListenableBuilder(
-                listenable: Listenable.merge([session, session.clockTick]),
+                listenable: Listenable.merge([session, if (TickerMode.valuesOf(context).enabled) session.clockTick]),
                 builder: (context, _) {
                   final liveActive = isTodaySelected && session.isActive;
                   final hasRecord = baseRecord != null &&
@@ -454,14 +487,19 @@ class _HomePageState extends State<HomePage> {
               ),
               calendar: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: kGutter),
-                child: YoursHomeCalendarCard(
-                  visibleMonth: _visibleMonth,
-                  selectedDate: _selectedDate,
-                  today: _today,
-                  recordsForMonth: (month) => _months[DateTime(month.year, month.month)],
-                  onMonthChanged: _onMonthChanged,
-                  onDaySelected: _onDaySelected,
-                  onJumpToday: _onJumpToday,
+                child: KeyedSubtree(
+                  key: _calendarCardKey,
+                  child: YoursHomeCalendarCard(
+                    visibleMonth: _visibleMonth,
+                    selectedDate: _selectedDate,
+                    today: _today,
+                    recordsForMonth: (month) => _months[DateTime(month.year, month.month)],
+                    onMonthChanged: _onMonthChanged,
+                    onDaySelected: _onDaySelected,
+                    onJumpToday: _onJumpToday,
+                  ),
+                ),
+              ),
                 ),
               ),
             ),

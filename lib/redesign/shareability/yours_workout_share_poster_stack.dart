@@ -19,7 +19,6 @@ class _PosterStack extends StatefulWidget {
     required this.isZoomed,
     required this.hasFromRect,
     required this.routeAnim,
-    required this.backdropFade,
     required this.glintTokens,
     required this.savePulseToken,
     required this.onFrontIndexChanged,
@@ -40,7 +39,6 @@ class _PosterStack extends StatefulWidget {
   final bool isZoomed;
   final bool hasFromRect;
   final Animation<double> routeAnim;
-  final Animation<double> backdropFade;
   final Map<PosterKind, int> glintTokens;
   final int savePulseToken;
   final ValueChanged<int> onFrontIndexChanged;
@@ -62,12 +60,20 @@ class _PosterStackState extends State<_PosterStack> with TickerProviderStateMixi
   late final ValueNotifier<double> _scaleNotifier;
   late final Map<PosterKind, GlobalKey> _boundaryKeys;
   Timer? _spreadTimer;
+  ui.Image? _shadow;
   bool _zoomingIn = true;
   bool _dragging = false;
   bool _cardTouched = false;
   double _dragStartPos = 0;
   double _dragDx = 0;
   double _baseScale = 1.0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _shadow?.dispose();
+    _shadow = _paintSlotShadow(context.yoursPalette);
+  }
 
   @override
   void initState() {
@@ -162,6 +168,7 @@ class _PosterStackState extends State<_PosterStack> with TickerProviderStateMixi
   void dispose() {
     widget.routeAnim.removeStatusListener(_onRouteStatusChanged);
     _spreadTimer?.cancel();
+    _shadow?.dispose();
     _frontNotifier.dispose();
     _scaleNotifier.dispose();
     _posCtrl.dispose();
@@ -234,7 +241,6 @@ class _PosterStackState extends State<_PosterStack> with TickerProviderStateMixi
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.yoursPalette;
     final l10n = context.l10n;
     final count = widget.kinds.length;
     final frontKind = widget.kinds[widget.frontIndex];
@@ -257,31 +263,36 @@ class _PosterStackState extends State<_PosterStack> with TickerProviderStateMixi
           final isFront = i == widget.frontIndex;
           final poster = RepaintBoundary(
             key: _boundaryKeys[kind],
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(kPosterRadius),
-                boxShadow: _posterSlotShadows(palette),
-              ),
-              child: _SharePosterView(
-                data: widget.data,
-                kind: kind,
-                posterIndex: i,
-                layout: widget.layouts[kind]!,
-                exportKey: widget.exportKeys[kind]!,
-                frontIndexListenable: _frontNotifier,
-                stackScaleListenable: _scaleNotifier,
-                photoPath: widget.photoPath,
-                backdropFade: i == widget.frontIndex
-                    ? widget.backdropFade
-                    : const AlwaysStoppedAnimation<double>(1.0),
-                glintToken: widget.glintTokens[kind] ?? 0,
-                elementKeys: widget.elementKeys[kind]!,
-                recentlyRestored: widget.recentlyRestored[kind],
-                onRemoveElement: (el) => widget.onRemoveElement(kind, el),
-                onPickPhoto: widget.onPickPhoto,
-                onToggleZoom: widget.onToggleZoom,
-                onCardTouchChanged: (active) => _cardTouched = active,
-              ),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned.fill(
+                  left: -_slotShadowInset,
+                  top: -_slotShadowInset,
+                  right: -_slotShadowInset,
+                  bottom: -_slotShadowInset,
+                  child: IgnorePointer(
+                    child: RawImage(image: _shadow, fit: BoxFit.fill),
+                  ),
+                ),
+                _SharePosterView(
+                  data: widget.data,
+                  kind: kind,
+                  posterIndex: i,
+                  layout: widget.layouts[kind]!,
+                  exportKey: widget.exportKeys[kind]!,
+                  frontIndexListenable: _frontNotifier,
+                  stackScaleListenable: _scaleNotifier,
+                  photoPath: widget.photoPath,
+                  glintToken: widget.glintTokens[kind] ?? 0,
+                  elementKeys: widget.elementKeys[kind]!,
+                  recentlyRestored: widget.recentlyRestored[kind],
+                  onRemoveElement: (el) => widget.onRemoveElement(kind, el),
+                  onPickPhoto: widget.onPickPhoto,
+                  onToggleZoom: widget.onToggleZoom,
+                  onCardTouchChanged: (active) => _cardTouched = active,
+                ),
+              ],
             ),
           );
           if (isFront) {

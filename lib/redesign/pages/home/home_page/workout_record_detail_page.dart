@@ -58,16 +58,18 @@ class _WorkoutRecordDetailPageState extends State<WorkoutRecordDetailPage> {
 
   Future<void> _saveAllLogs() async {
     FocusScope.of(context).unfocus();
+    final sessions = _sessionDrafts.values.where((draft) => draft.changed).toList();
+    final logs = _drafts.values.where((draft) => draft.changed).toList();
     try {
-      for (final draft in _sessionDrafts.values) {
+      for (final draft in sessions) {
         draft.validate();
       }
-      for (final draft in _drafts.values) {
+      for (final draft in logs) {
         draft.validate();
       }
       setState(() => _saving = true);
-      for (final draft in _sessionDrafts.values) {
-        if (draft.session.logs.isEmpty) {
+      for (final draft in sessions) {
+        if (draft.completingEmptySession) {
           await widget.repository.completeEmptyWorkoutSession(
             sessionId: draft.session.id,
             startedAt: draft.startedAt,
@@ -84,14 +86,14 @@ class _WorkoutRecordDetailPageState extends State<WorkoutRecordDetailPage> {
         } else {
           await widget.repository.updateWorkoutSession(
             sessionId: draft.session.id,
-            startedAt: draft.startedAt,
-            endedAt: draft.endedAt,
+            startedAt: draft.timesChanged ? draft.startedAt : draft.session.startedAt,
+            endedAt: draft.timesChanged ? draft.endedAt : draft.session.endedAt,
             note: draft.note,
             mood: draft.mood,
           );
         }
       }
-      for (final draft in _drafts.values) {
+      for (final draft in logs) {
         await widget.repository.updateWorkoutLog(
           logId: draft.log.id,
           setIndex: draft.setIndex,
@@ -124,7 +126,11 @@ class _WorkoutRecordDetailPageState extends State<WorkoutRecordDetailPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            context.l10n.homeSaveFailed(localizedErrorDetail(context, error)),
+            context.l10n.homeSaveFailed(
+              error is FormatException && !_saving
+                  ? error.message
+                  : localizedErrorDetail(context, error),
+            ),
           ),
         ),
       );

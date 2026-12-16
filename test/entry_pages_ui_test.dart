@@ -1064,7 +1064,11 @@ void main() {
       expect(find.text('官网'), findsOneWidget);
       expect(find.text('yours-app.uk'), findsOneWidget);
       expect(find.text('GitHub'), findsOneWidget);
-      expect(find.text('yours-app'), findsOneWidget);
+      expect(find.text('github.com'), findsOneWidget);
+      final links = find.byIcon(Icons.open_in_new_rounded);
+      expect(links, findsNWidgets(state.hasUpdate ? 4 : 3));
+      expect(tester.getCenter(links.at(0)).dx, tester.getCenter(links.at(1)).dx);
+      expect(tester.getCenter(links.at(2)).dx, tester.getCenter(links.at(1)).dx);
       expect(find.text('检查更新'), findsOneWidget);
       expect(tester.takeException(), isNull);
     }

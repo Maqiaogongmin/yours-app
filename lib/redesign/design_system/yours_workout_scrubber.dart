@@ -30,7 +30,10 @@ class ScrubberGeometry {
     if (total <= 0) {
       return;
     }
-    final inner = math.max(1.0, width - padX * 2 - gapOut * math.max(0, setsPerExercise.length - 1));
+    final inner = math.max(
+      1.0,
+      width - padX * 2 - gapOut * math.max(0, setsPerExercise.length - 1),
+    );
     var x = padX;
     for (final rawSets in setsPerExercise) {
       final sets = math.max(1, rawSets);
@@ -105,6 +108,7 @@ class YoursWorkoutScrubber extends StatefulWidget {
     required this.segmentStateAt,
     required this.statusColorAt,
     required this.restProgressFraction,
+    this.restTick,
     required this.tooltipTextBuilder,
     required this.semanticLabel,
     required this.semanticValueBuilder,
@@ -120,7 +124,8 @@ class YoursWorkoutScrubber extends StatefulWidget {
   final int activeExerciseIndex;
   final ScrubberSegmentState Function(int flatIndex) segmentStateAt;
   final Color Function(int flatIndex) statusColorAt;
-  final double restProgressFraction;
+  final double Function() restProgressFraction;
+  final Listenable? restTick;
   final String Function(int flatIndex) tooltipTextBuilder;
   final String semanticLabel;
   final String Function(int flatIndex) semanticValueBuilder;
@@ -132,8 +137,7 @@ class YoursWorkoutScrubber extends StatefulWidget {
   State<YoursWorkoutScrubber> createState() => _YoursWorkoutScrubberState();
 }
 
-class _YoursWorkoutScrubberState extends State<YoursWorkoutScrubber>
-    with TickerProviderStateMixin {
+class _YoursWorkoutScrubberState extends State<YoursWorkoutScrubber> with TickerProviderStateMixin {
   static const _expandSpring = SpringDescription(mass: 1, stiffness: 340, damping: 20);
   static const double _trackHeight = 26;
 
@@ -173,7 +177,6 @@ class _YoursWorkoutScrubberState extends State<YoursWorkoutScrubber>
     );
     _dragTicker = createTicker(_onDragTick);
     widget.positionListenable.addListener(_onPositionChanged);
-    _syncPulse();
   }
 
   @override
@@ -186,19 +189,13 @@ class _YoursWorkoutScrubberState extends State<YoursWorkoutScrubber>
     if (!listEquals(oldWidget.setsPerExercise, widget.setsPerExercise)) {
       _rebuildGeometry(_trackWidth);
     }
-    _syncPulse();
   }
 
-  void _syncPulse() {
-    final total = _totalSets;
-    final hasExpected = List.generate(
-      total,
-      (i) => widget.segmentStateAt(i) == ScrubberSegmentState.expected,
-    ).any((e) => e);
-    if (hasExpected && !_pulseCtrl.isAnimating) {
+  void _syncPulse(bool visible) {
+    if (visible && !_pulseCtrl.isAnimating) {
       _pulseCtrl.repeat(reverse: true);
-    } else if (!hasExpected && _pulseCtrl.isAnimating) {
-      _pulseCtrl.stop();
+    } else if (!visible && _pulseCtrl.isAnimating) {
+      _pulseCtrl.reset();
     }
   }
 
@@ -261,7 +258,7 @@ class _YoursWorkoutScrubberState extends State<YoursWorkoutScrubber>
       return;
     }
     _expandCtrl.animateWith(
-      SpringSimulation(_expandSpring, _expandCtrl.value, target, 0),
+      SpringSimulation(_expandSpring, _expandCtrl.value, target, 0, snapToEnd: true),
     );
   }
 
@@ -271,9 +268,7 @@ class _YoursWorkoutScrubberState extends State<YoursWorkoutScrubber>
     }
     final prev = _lastTickElapsed;
     _lastTickElapsed = elapsed;
-    final dt = prev == null
-        ? 0.016
-        : ((elapsed - prev).inMicroseconds / 1e6).clamp(0.001, 0.032);
+    final dt = prev == null ? 0.016 : ((elapsed - prev).inMicroseconds / 1e6).clamp(0.001, 0.032);
 
     if (_held) {
       _thumbX += (_fingerX - _thumbX) * math.min(1.0, dt * 26);
@@ -365,8 +360,18 @@ class _YoursWorkoutScrubberState extends State<YoursWorkoutScrubber>
       return const SizedBox.shrink();
     }
 
+    int? expected;
+    if (!disableAnimations) {
+      for (var i = 0; i < total; i++) {
+        if (widget.segmentStateAt(i) == ScrubberSegmentState.expected) {
+          expected = i;
+          break;
+        }
+      }
+    }
     final trackPainterRepaint = Listenable.merge([
       if (!disableAnimations) _pulseCtrl,
+      widget.restTick,
       _popTick,
     ]);
 
@@ -504,11 +509,10 @@ class _YoursWorkoutScrubberState extends State<YoursWorkoutScrubber>
                             widget.positionListenable,
                             _expandCtrl,
                             _dragVisualTick,
+                            _popTick,
                           ]),
                           builder: (context, _) {
-                            final pos = _held
-                                ? _geometry.posFor(_thumbX)
-                                : widget.positionValue();
+                            final pos = _held ? _geometry.posFor(_thumbX) : widget.positionValue();
                             final nearest = pos.round().clamp(0, total - 1);
                             final x = _held ? _thumbX : _geometry.xFor(pos);
                             final h = math.max(0.0, _expandCtrl.value);
@@ -516,10 +520,59 @@ class _YoursWorkoutScrubberState extends State<YoursWorkoutScrubber>
                             final thumbW = 34 + 44 * h;
                             final thumbH = 22 + 24 * h;
                             final dotColor = widget.statusColorAt(nearest);
+                            final opaqueThumb = hc == 0 && _squash == 0 && palette.elevated.a == 1
+                                ? RRect.fromRectAndRadius(
+                                    Rect.fromCenter(
+                                      center: Offset(x, _trackHeight / 2),
+                                      width: thumbW,
+                                      height: thumbH,
+                                    ),
+                                    Radius.circular(thumbH / 2),
+                                  )
+                                : null;
+                            // A resting thumb covers the pulse, but wide segments can protrude.
+                            final segment = expected == null || _geometry.isEmpty
+                                ? null
+                                : _geometry.segs[expected];
+                            final visible =
+                                segment != null &&
+                                (opaqueThumb == null ||
+                                    _popIndex == expected ||
+                                    !opaqueThumb.contains(segment.topLeft) ||
+                                    !opaqueThumb.contains(segment.bottomRight));
+                            final nativePulse =
+                                visible &&
+                                !kIsWeb &&
+                                defaultTargetPlatform == TargetPlatform.iOS &&
+                                !_held &&
+                                hc == 0 &&
+                                _popIndex == null &&
+                                pos == pos.roundToDouble();
+                            _syncPulse(visible && !nativePulse);
 
                             return Stack(
                               clipBehavior: Clip.none,
                               children: [
+                                // Layering the accent over its 45% base gives the
+                                // same 45–100% pulse without a Flutter frame loop.
+                                if (nativePulse)
+                                  Positioned.fromRect(
+                                    rect: segment.shift(const Offset(0, 10)),
+                                    child: IgnorePointer(
+                                      child: ClipRRect(
+                                        borderRadius: _segmentRadius(expected!, total),
+                                        child: UiKitView(
+                                          key: ValueKey(palette.accent),
+                                          viewType: 'yours/workout-animation',
+                                          creationParamsCodec: const StandardMessageCodec(),
+                                          creationParams: {
+                                            'color': palette.accent.toARGB32(),
+                                            'period': _pulseCtrl.duration!.inMilliseconds / 1000,
+                                          },
+                                        ),
+                                      ),
+                                    ),
+                                  ),
                                 Positioned(
                                   left: x - thumbW / 2,
                                   top: 10 + _trackHeight / 2 - thumbH / 2,
@@ -642,7 +695,7 @@ class _TrackBar extends StatelessWidget {
   final Animation<double> pulseCtrl;
   final bool disableAnimations;
   final Listenable repaint;
-  final double restProgressFraction;
+  final double Function() restProgressFraction;
   final int? Function() popIndex;
 
   @override
@@ -698,6 +751,11 @@ class _TrackBar extends StatelessWidget {
   }
 }
 
+BorderRadius _segmentRadius(int index, int count) => BorderRadius.horizontal(
+  left: Radius.circular(index == 0 ? 8 : 2),
+  right: Radius.circular(index == count - 1 ? 8 : 2),
+);
+
 class _SegmentsPainter extends CustomPainter {
   _SegmentsPainter({
     required this.geometry,
@@ -715,7 +773,7 @@ class _SegmentsPainter extends CustomPainter {
   final YoursPalette palette;
   final Animation<double> pulseCtrl;
   final bool disableAnimations;
-  final double restProgressFraction;
+  final double Function() restProgressFraction;
   final int? Function() popIndex;
 
   @override
@@ -734,15 +792,7 @@ class _SegmentsPainter extends CustomPainter {
           height: rect.height * 1.45,
         );
       }
-      final leftRadius = i == 0 ? const Radius.circular(8) : const Radius.circular(2);
-      final rightRadius = i == n - 1 ? const Radius.circular(8) : const Radius.circular(2);
-      final rrect = RRect.fromRectAndCorners(
-        rect,
-        topLeft: leftRadius,
-        bottomLeft: leftRadius,
-        topRight: rightRadius,
-        bottomRight: rightRadius,
-      );
+      final rrect = _segmentRadius(i, n).toRRect(rect);
 
       final st = segmentStateAt(i);
       switch (st) {
@@ -760,7 +810,7 @@ class _SegmentsPainter extends CustomPainter {
             rect,
             Paint()..color = palette.accent.withValues(alpha: 0.22),
           );
-          final fillW = rect.width * restProgressFraction.clamp(0.0, 1.0);
+          final fillW = rect.width * restProgressFraction().clamp(0.0, 1.0);
           if (fillW > 0) {
             canvas.drawRect(
               Rect.fromLTWH(rect.left, rect.top, fillW, rect.height),
@@ -811,7 +861,7 @@ class _ScrubberThumb extends StatelessWidget {
   final Animation<double> pulseCtrl;
   final bool disableAnimations;
   final Listenable repaint;
-  final double restProgressFraction;
+  final double Function() restProgressFraction;
   final int? Function() popIndex;
 
   @override
@@ -1007,6 +1057,5 @@ class _LensGlintPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_LensGlintPainter oldDelegate) =>
-      oldDelegate.chromaticLeft != chromaticLeft ||
-      oldDelegate.chromaticRight != chromaticRight;
+      oldDelegate.chromaticLeft != chromaticLeft || oldDelegate.chromaticRight != chromaticRight;
 }

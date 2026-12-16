@@ -2,6 +2,7 @@ library;
 
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:yours/redesign/data/workout_mood.dart';
 import 'package:yours/redesign/design_system/yours_glass.dart';
@@ -45,7 +46,11 @@ class _YoursGlassDayCardState extends State<YoursGlassDayCard> {
       sigmaY: 12,
       tileMode: ui.TileMode.clamp,
     );
-    if (tier != YoursGlassTier.full || !isYoursRimRefractionReady || size.isEmpty) {
+    final useNativeBackdrop = !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+    if (useNativeBackdrop ||
+        tier != YoursGlassTier.full ||
+        !isYoursRimRefractionReady ||
+        size.isEmpty) {
       return blur;
     }
     if (_shader == null || _shaderSize != size || _shaderDpr != dpr) {
@@ -103,9 +108,7 @@ class _YoursGlassDayCardState extends State<YoursGlassDayCard> {
                       builder: (context, constraints) {
                         return BackdropFilter(
                           filter: _buildFilter(tier, constraints.biggest, dpr),
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(color: g.dayCardTint),
-                          ),
+                          child: DecoratedBox(decoration: BoxDecoration(color: g.dayCardTint)),
                         );
                       },
                     );
@@ -127,7 +130,7 @@ class _YoursGlassDayCardState extends State<YoursGlassDayCard> {
       ),
       foregroundPainter: YoursGlassRimStrokePainter(
         radius: kYoursHomeDayCardRadius,
-        rim: g.rim,
+        rim: context.yoursGlassTopHighlight,
         edge: g.edge,
       ),
       child: ClipRRect(borderRadius: radius, child: filtered),

@@ -253,7 +253,7 @@ mixin _LocalGymSessionNavigation on ChangeNotifier, _LocalGymSessionState {
   @override
   void _ensureTicker() {
     _ticker ??= Timer.periodic(const Duration(seconds: 1), (_) {
-      if (_active && !_finished) {
+      if (_active && !_finished && !isResting) {
         clockTick.value++;
       }
     });

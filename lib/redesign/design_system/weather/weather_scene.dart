@@ -49,6 +49,18 @@ class WeatherLedge {
   double get x0 => left + radius;
   double get x1 => right - radius;
   bool get hasFlatSpan => x1 > x0 + 1;
+
+  @override
+  bool operator ==(Object other) =>
+      other is WeatherLedge &&
+      other.id == id &&
+      other.left == left &&
+      other.right == right &&
+      other.top == top &&
+      other.radius == radius;
+
+  @override
+  int get hashCode => Object.hash(id, left, right, top, radius);
 }
 
 double weatherBinX(WeatherLedge ledge, int i) {

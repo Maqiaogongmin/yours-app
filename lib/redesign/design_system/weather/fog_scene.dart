@@ -9,8 +9,8 @@ import 'package:yours/redesign/design_system/weather/weather_atlas.dart';
 import 'package:yours/redesign/design_system/weather/weather_palette.dart';
 import 'package:yours/redesign/design_system/weather/weather_scene.dart';
 
-class _FogLayerSpec {
-  const _FogLayerSpec(this.yFrac, this.velocity, this.alpha, this.scaleY, this.phase);
+class FogLayerSpec {
+  const FogLayerSpec(this.yFrac, this.velocity, this.alpha, this.scaleY, this.phase);
 
   final double yFrac;
   final double velocity;
@@ -19,14 +19,15 @@ class _FogLayerSpec {
   final double phase;
 }
 
-const List<_FogLayerSpec> _kFogLayers = <_FogLayerSpec>[
-  _FogLayerSpec(0.17, 6, 0.55, 1.05, 0.0),
-  _FogLayerSpec(0.43, 11, 0.80, 1.00, 0.37),
-  _FogLayerSpec(0.70, 17, 1.00, 1.30, 0.71),
+const List<FogLayerSpec> fogLayers = <FogLayerSpec>[
+  FogLayerSpec(0.17, 6, 0.55, 1.05, 0.0),
+  FogLayerSpec(0.43, 11, 0.80, 1.00, 0.37),
+  FogLayerSpec(0.70, 17, 1.00, 1.30, 0.71),
 ];
 
 /// Drifting multi-layer fog & ledge fog cushion for [WorkoutMood.meh].
 class FogScene extends WeatherScene {
+  static const fadeSeconds = 2.5;
   FogScene(math.Random rng, {super.densityScale = 1.0}) : super(WorkoutMood.meh, rng);
 
   @override
@@ -54,10 +55,10 @@ class FogScene extends WeatherScene {
     }
     const h2 = WeatherRenderResources.fogLogicalHeight;
     final src = Rect.fromLTWH(0, 0, fogImg.width.toDouble(), fogImg.height.toDouble());
-    final fadeIn = math.min(1.0, age / 2.5);
+    final fadeIn = math.min(1.0, age / fadeSeconds);
     final layerPaint = Paint()..filterQuality = ui.FilterQuality.low;
 
-    for (final l in _kFogLayers) {
+    for (final l in fogLayers) {
       final rawOff = age * l.velocity + l.phase * w2;
       final off = ((rawOff % w2) + w2) % w2;
       final hh = h2 * l.scaleY;

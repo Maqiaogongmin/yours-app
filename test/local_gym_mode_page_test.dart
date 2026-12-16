@@ -6,6 +6,7 @@ import 'package:yours/redesign/data/app_database.dart';
 import 'package:yours/redesign/data/local_training_database.dart';
 import 'package:yours/redesign/data/local_training_models.dart';
 import 'package:yours/redesign/data/local_training_repository.dart';
+import 'package:yours/redesign/design_system/yours_workout_scrubber.dart';
 import 'package:yours/redesign/pages/plan/local_gym_mode_page.dart';
 import 'package:yours/redesign/pages/plan/local_gym_session_controller.dart';
 import 'package:yours/theme/theme.dart';
@@ -111,6 +112,46 @@ void main() {
     }
   }
 
+  testWidgets('scrubber pulses only when the expected segment is visible', (tester) async {
+    final position = ValueNotifier<double>(0);
+    addTearDown(position.dispose);
+    Widget track(int count) => buildApp(Center(
+      child: SizedBox(
+        width: 440,
+        child: YoursWorkoutScrubber(
+          positionListenable: position,
+          positionValue: () => position.value,
+          setsPerExercise: [count],
+          exerciseLabels: const ['卧推'],
+          activeExerciseIndex: 0,
+          segmentStateAt: (i) =>
+              i == 0 ? ScrubberSegmentState.expected : ScrubberSegmentState.pending,
+          statusColorAt: (_) => Colors.orange,
+          restProgressFraction: () => 0,
+          tooltipTextBuilder: (i) => '$i',
+          semanticLabel: '组',
+          semanticValueBuilder: (i) => '$i',
+          onScrubDrag: (_) {},
+          onScrubCommit: (_) {},
+          onStepSemantic: (_) {},
+        ),
+      ),
+    ));
+
+    await tester.pumpWidget(track(20));
+    await pumpSpringSettle(tester);
+    expect(tester.binding.hasScheduledFrame, isFalse);
+    position.value = 1;
+    await pumpSpringSettle(tester);
+    expect(tester.binding.hasScheduledFrame, isTrue);
+    position.value = 0;
+    await pumpSpringSettle(tester);
+    expect(tester.binding.hasScheduledFrame, isFalse);
+    await tester.pumpWidget(track(5));
+    await pumpSpringSettle(tester);
+    expect(tester.binding.hasScheduledFrame, isTrue);
+  });
+
   testWidgets('horizontal fling flips card while short drag snaps back', (tester) async {
     final seeded = await seedWorkout(restSeconds: 0);
     try {
@@ -133,6 +174,14 @@ void main() {
       );
       await pumpSpringSettle(tester);
       expect(LocalGymSessionController.instance.flatIndex, 1);
+      final viewport = find.descendant(
+        of: find.byType(LocalGymModePage),
+        matching: find.ancestor(
+          of: find.byKey(const ValueKey('gym-card-stage')),
+          matching: find.byType(ClipRect),
+        ),
+      );
+      expect(tester.getRect(viewport.first), tester.getRect(find.byType(LocalGymModePage)));
     } finally {
       await cleanUpWorkout(tester, seeded.db);
     }
@@ -198,6 +247,13 @@ void main() {
 
       expect(LocalGymSessionController.instance.isResting, isTrue);
       expect(find.byKey(const ValueKey('gym-rest-skip')), findsOneWidget);
+
+      final session = LocalGymSessionController.instance;
+      final scrubber = tester.widget<YoursWorkoutScrubber>(find.byType(YoursWorkoutScrubber));
+      final tick = session.clockTick.value;
+      await tester.pump(const Duration(seconds: 1));
+      expect(session.clockTick.value, tick + 1);
+      expect(tester.widget<YoursWorkoutScrubber>(find.byType(YoursWorkoutScrubber)), same(scrubber));
 
       await tester.tap(find.byKey(const ValueKey('gym-rest-plus-15')));
       await tester.pump();

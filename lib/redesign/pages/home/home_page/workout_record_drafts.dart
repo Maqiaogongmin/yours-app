@@ -35,6 +35,14 @@ class _EditableLogDraft {
     _noteCtrl = TextEditingController(text: log.note);
   }
 
+  bool get changed =>
+      setIndex != log.setIndex ||
+      actualWeight != log.recordedWeight ||
+      actualReps != log.recordedReps ||
+      actualDurationSeconds != log.recordedDurationSeconds ||
+      actualRestSeconds != log.restSeconds ||
+      note != log.note;
+
   void dispose() {
     _setCtrl.dispose();
     _weightCtrl.dispose();
