@@ -1,7 +1,9 @@
 library;
 
+import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:yours/redesign/data/workout_mood.dart';
@@ -42,12 +44,17 @@ class PosterWeatherController extends ChangeNotifier {
   bool _pausedForExport = false;
   bool _prewarmed = false;
 
+  static const Duration _kPacedInterval = Duration(milliseconds: 33);
+  static const double _kPacedDt = 0.033;
   Duration? _lastElapsed;
+  Timer? _pacedTimer;
   double _liteAccumulator = 0;
   int _liteTickPhase = 0;
 
+  bool get _usePacedTimer => !kIsWeb && defaultTargetPlatform != TargetPlatform.iOS;
+
   WeatherScene? get scene => _scene;
-  bool get isRunning => _ticker.isActive;
+  bool get isRunning => _ticker.isActive || _pacedTimer != null;
   bool get enableShadows => _tier != YoursGlassTier.lite;
 
   bool get shouldRun =>
@@ -121,17 +128,39 @@ class PosterWeatherController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void _stepPaced() {
+    if (_scene == null) {
+      return;
+    }
+    _scene!.step(_kPacedDt, ledgeBuilder(), posterSize);
+    notifyListeners();
+  }
+
   void _syncTicker() {
     if (shouldRun) {
-      if (!_ticker.isActive) {
-        _lastElapsed = null;
-        _liteAccumulator = 0;
-        _liteTickPhase = 0;
-        _ticker.start();
+      if (_usePacedTimer) {
+        if (_ticker.isActive) {
+          _ticker.stop();
+          _lastElapsed = null;
+        }
+        _pacedTimer ??= Timer.periodic(_kPacedInterval, (_) => _stepPaced());
+      } else {
+        _pacedTimer?.cancel();
+        _pacedTimer = null;
+        if (!_ticker.isActive) {
+          _lastElapsed = null;
+          _liteAccumulator = 0;
+          _liteTickPhase = 0;
+          _ticker.start();
+        }
       }
-    } else if (_ticker.isActive) {
-      _ticker.stop();
-      _lastElapsed = null;
+    } else {
+      if (_ticker.isActive) {
+        _ticker.stop();
+        _lastElapsed = null;
+      }
+      _pacedTimer?.cancel();
+      _pacedTimer = null;
     }
   }
 
@@ -163,6 +192,8 @@ class PosterWeatherController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _pacedTimer?.cancel();
+    _pacedTimer = null;
     _layoutRevision?.removeListener(_onLayoutChanged);
     _ticker.dispose();
     super.dispose();

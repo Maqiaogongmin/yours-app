@@ -188,9 +188,16 @@ extension _LocalGymSessionActions on _LocalGymModePageState {
                 ).right >
                 -MediaQuery.sizeOf(context).width / 2);
 
+    final sheen = _sheenFlat == index ? _sheenTriggerId : 0;
+    final empty = contentOpacity == 0 && sheen == 0;
     return YoursWorkoutDeckCardShell(
+      key: empty ? ValueKey(data.status) : null,
       pose: pose,
+      live: isFrontLive,
       interactive: d.abs() < 0.5,
+      backInsets: empty
+          ? (showShadow ? YoursGlassSurface.cardShadowInsets(context) : EdgeInsets.zero)
+          : null,
       child: _LocalGymGlassSetCard(
         session: _session,
         data: data,
@@ -200,7 +207,8 @@ extension _LocalGymSessionActions on _LocalGymModePageState {
         shadowOpacity: shadowOpacity,
         contentOpacity: contentOpacity,
         isRestingHere: isRestingHere,
-        sheenTriggerId: _sheenFlat == index ? _sheenTriggerId : 0,
+        sheenTriggerId: sheen,
+        empty: empty,
         weightCtrl: _inputs.weightCtrl,
         repsCtrl: _inputs.repsCtrl,
         freeWeightCtrl: _inputs.freeWeightCtrl,

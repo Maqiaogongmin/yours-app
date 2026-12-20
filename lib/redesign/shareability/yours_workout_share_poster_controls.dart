@@ -20,6 +20,7 @@ class _GlassSaveButton extends StatefulWidget {
 class _GlassSaveButtonState extends State<_GlassSaveButton>
     with SingleTickerProviderStateMixin {
   bool _pressed = false;
+  final _shadow = useYoursGlassRasterCache ? YoursGlassCache() : null;
   late final AnimationController _dipCtrl;
 
   @override
@@ -48,6 +49,7 @@ class _GlassSaveButtonState extends State<_GlassSaveButton>
   @override
   void dispose() {
     _dipCtrl.dispose();
+    _shadow?.clear();
     super.dispose();
   }
 
@@ -141,6 +143,7 @@ class _GlassSaveButtonState extends State<_GlassSaveButton>
       ),
     );
 
+    _shadow?.scale = MediaQuery.devicePixelRatioOf(context);
     final shell = tier == YoursGlassTier.off
         ? DecoratedBox(
             decoration: BoxDecoration(
@@ -152,6 +155,7 @@ class _GlassSaveButtonState extends State<_GlassSaveButton>
           )
         : CustomPaint(
             painter: YoursOuterShadowPainter(
+              cache: _shadow,
               radius: 20,
               color: Colors.black.withValues(alpha: 0.40),
               blur: 20,

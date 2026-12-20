@@ -4,6 +4,7 @@ class _SharePosterView extends StatelessWidget {
   const _SharePosterView({
     required this.data,
     required this.kind,
+    required this.snapshot,
     required this.posterIndex,
     required this.layout,
     required this.exportKey,
@@ -21,6 +22,7 @@ class _SharePosterView extends StatelessWidget {
 
   final YoursWorkoutShareData data;
   final PosterKind kind;
+  final SnapshotController? snapshot;
   final int posterIndex;
   final PosterLayout layout;
   final GlobalKey exportKey;
@@ -134,7 +136,9 @@ class _SharePosterView extends StatelessWidget {
             key: exportKey,
             child: ClipRRect(
               borderRadius: radius,
-              child: posterArtwork,
+              child: snapshot == null
+                  ? posterArtwork
+                  : SnapshotWidget(controller: snapshot!, child: posterArtwork),
             ),
           ),
           Positioned.fill(
@@ -269,6 +273,8 @@ class _TransformedPosterSlot extends StatelessWidget {
       child: Transform(
         alignment: Alignment.center,
         transform: matrix,
+        // Rasterize before rotation so the glass and shadows stay in poster coordinates.
+        filterQuality: isHarmonyOS && (rotRad != 0 || tiltX != 0 || tiltY != 0) ? FilterQuality.low : null,
         child: Center(
           child: Opacity(opacity: slotOpacity, child: child),
         ),

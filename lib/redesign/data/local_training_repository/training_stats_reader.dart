@@ -37,11 +37,10 @@ class _LocalTrainingStatsReader {
     );
   }
 
-  Future<Map<DateTime, LocalTrainingDailyRecord>> getDailyRecordsForMonth(
-    DateTime month,
+  Future<Map<DateTime, LocalTrainingDailyRecord>> getDailyRecords(
+    DateTime from,
+    DateTime to,
   ) async {
-    final from = DateTime(month.year, month.month);
-    final to = DateTime(month.year, month.month + 1);
     final sessions =
         await (database.select(database.localWorkoutSessions)
               ..where((session) => session.startedAt.isBetweenValues(from, to))

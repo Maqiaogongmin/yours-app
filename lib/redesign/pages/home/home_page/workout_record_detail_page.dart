@@ -230,6 +230,7 @@ class _WorkoutRecordDetailPageState extends State<WorkoutRecordDetailPage> {
                   context: context,
                   repository: widget.repository,
                   date: widget.date,
+                  sessionsFuture: _sessionsFuture,
                 ),
           icon: Icon(Icons.ios_share_outlined, color: palette.fg),
         ),

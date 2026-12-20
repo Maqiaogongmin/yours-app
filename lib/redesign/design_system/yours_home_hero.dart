@@ -1,5 +1,6 @@
 library;
 
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -8,6 +9,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:yours/redesign/data/workout_mood.dart';
+import 'package:yours/redesign/design_system/weather/home_weather_controller.dart'
+    show HomeWeatherController, HomeWeatherScope;
 import 'package:yours/redesign/design_system/yours_glass.dart';
 import 'package:yours/redesign/theme/redesign_theme.dart';
 
@@ -102,13 +105,14 @@ class YoursHomeHeroBackdrop extends StatelessWidget {
               ),
             ),
           ),
-          if (mood != null)
-            Positioned.fill(
-              child: _HomeBlurSwitcher(
-                keyValue: mood,
-                child: YoursMoodField(mood: mood!, scroll: scroll),
-              ),
+          Positioned.fill(
+            child: _HomeBlurSwitcher(
+              keyValue: mood,
+              child: mood == null
+                  ? const SizedBox.shrink()
+                  : YoursMoodField(mood: mood!, scroll: scroll),
             ),
+          ),
         ],
       ),
     );
@@ -166,10 +170,9 @@ class _HomeBlurSwitcher extends StatelessWidget {
           animation: animation,
           builder: (context, inner) {
             final sigma = (1.0 - animation.value) * 10.0;
-            if (sigma <= 0.15) {
-              return inner!;
-            }
+            // Keep the iOS mood view mounted when the blur ends.
             return ImageFiltered(
+              enabled: sigma > 0.15,
               imageFilter: ui.ImageFilter.blur(
                 sigmaX: sigma,
                 sigmaY: sigma,
@@ -217,10 +220,18 @@ class YoursMoodField extends StatefulWidget {
 }
 
 class _YoursMoodFieldState extends State<YoursMoodField> with SingleTickerProviderStateMixin {
+  static const Duration _kPacedInterval = Duration(milliseconds: 33);
+  static const double _kPacedDt = 0.033;
   final ValueNotifier<double> _time = ValueNotifier<double>(0);
   late final Ticker _ticker;
+  Timer? _pacedTimer;
+  HomeWeatherController? _boundWeather;
   double _baseTime = 0;
   bool _offscreen = false;
+
+  void _onPacedTick() {
+    _time.value += _kPacedDt;
+  }
 
   @override
   void initState() {
@@ -238,6 +249,9 @@ class _YoursMoodFieldState extends State<YoursMoodField> with SingleTickerProvid
       oldWidget.scroll?.removeListener(_syncScrollVisibility);
       widget.scroll?.addListener(_syncScrollVisibility);
       _syncScrollVisibility();
+    }
+    if (oldWidget.mood != widget.mood) {
+      _syncTicker();
     }
   }
 
@@ -264,27 +278,61 @@ class _YoursMoodFieldState extends State<YoursMoodField> with SingleTickerProvid
       !MediaQuery.disableAnimationsOf(context) &&
       YoursGlassTier.of(context) != YoursGlassTier.off;
 
+  void _detachWeather() {
+    _boundWeather?.removeListener(_onPacedTick);
+    _boundWeather = null;
+  }
+
   void _syncTicker() {
     final alwaysStill =
         MediaQuery.disableAnimationsOf(context) || YoursGlassTier.of(context) == YoursGlassTier.off;
     final paused = alwaysStill || _native || !TickerMode.valuesOf(context).enabled || _offscreen;
+    final usePaced = !kIsWeb && defaultTargetPlatform != TargetPlatform.iOS;
     if (paused) {
       if (_ticker.isActive) {
         _ticker.stop();
       }
+      _pacedTimer?.cancel();
+      _pacedTimer = null;
+      _detachWeather();
       if (alwaysStill) {
         _baseTime = 0;
         _time.value = 0;
       } else {
         _baseTime = _time.value;
       }
-    } else if (!_ticker.isActive) {
-      _ticker.start();
+    } else if (usePaced) {
+      if (_ticker.isActive) {
+        _ticker.stop();
+      }
+      final weather = HomeWeatherScope.read(context)?.controller;
+      if (weather != null && weather.isRunning) {
+        _pacedTimer?.cancel();
+        _pacedTimer = null;
+        if (_boundWeather != weather) {
+          _detachWeather();
+          _boundWeather = weather;
+          weather.addListener(_onPacedTick);
+        }
+      } else {
+        _detachWeather();
+        _pacedTimer ??= Timer.periodic(_kPacedInterval, (_) => _onPacedTick());
+      }
+    } else {
+      _detachWeather();
+      _pacedTimer?.cancel();
+      _pacedTimer = null;
+      if (!_ticker.isActive) {
+        _ticker.start();
+      }
     }
   }
 
   @override
   void dispose() {
+    _detachWeather();
+    _pacedTimer?.cancel();
+    _pacedTimer = null;
     widget.scroll?.removeListener(_syncScrollVisibility);
     _ticker.dispose();
     _time.dispose();

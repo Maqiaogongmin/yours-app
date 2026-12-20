@@ -5,12 +5,19 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:yours/redesign/data/harmony_sqlite.dart' show isHarmonyOS;
 import 'package:yours/redesign/theme/redesign_theme.dart';
+
+/// Whether to cache static glass shadows and off-front snapshots as raster
+/// textures on platforms without Core Animation offload.
+bool get useYoursGlassRasterCache =>
+    !kIsWeb && (isHarmonyOS || defaultTargetPlatform == TargetPlatform.android);
 
 enum YoursGlassTier {
   full,
   lite,
-  off;
+  off
+  ;
 
   static YoursGlassTier of(BuildContext context) {
     if (MediaQuery.highContrastOf(context)) {
@@ -21,9 +28,7 @@ enum YoursGlassTier {
       return YoursGlassTier.full;
     }
     if (defaultTargetPlatform == TargetPlatform.android) {
-      return ui.ImageFilter.isShaderFilterSupported
-          ? YoursGlassTier.full
-          : YoursGlassTier.lite;
+      return ui.ImageFilter.isShaderFilterSupported ? YoursGlassTier.full : YoursGlassTier.lite;
     }
     return YoursGlassTier.lite;
   }
@@ -269,12 +274,22 @@ ui.ImageFilter yoursBackdropGlassFilter({
 /// Translucent glass card surface with optional cutout drop shadow, grouped
 /// backdrop blur, specular top sheen, and chromatic-tinted rim stroke.
 class YoursGlassSurface extends StatelessWidget {
+  static const _cardShadowBlur = 46.0;
+  static const _cardShadowOffset = 30.0;
+
+  static EdgeInsets cardShadowInsets(BuildContext context) => YoursOuterShadowPainter.insets(
+    _cardShadowBlur,
+    _cardShadowOffset,
+    context.yoursGlass.shadowSpread,
+  );
+
   const YoursGlassSurface({
     super.key,
     required this.child,
     this.radius = 30,
     this.tint,
     this.live = true,
+    this.empty = false,
     this.useCapFill = false,
     this.showShadow = true,
     this.shadowOpacity = 1.0,
@@ -284,9 +299,22 @@ class YoursGlassSurface extends StatelessWidget {
   final double radius;
   final Color? tint;
   final bool live;
+  final bool empty;
   final bool useCapFill;
   final bool showShadow;
   final double shadowOpacity;
+
+  static ui.ImageFilter backdropFilter(
+    YoursGlassTier tier,
+    bool isDark, {
+    bool useCapFill = false,
+  }) {
+    final full = tier == YoursGlassTier.full;
+    return yoursBackdropGlassFilter(
+      sigma: useCapFill ? (full ? 8 : 5) : (full ? 24 : 12),
+      saturation: useCapFill ? (isDark ? 1.35 : 1.2) : (isDark ? 1.85 : 1.5),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -312,71 +340,62 @@ class YoursGlassSurface extends StatelessWidget {
       fillColors = [g.fillTop, g.fillMid, g.fillBottom];
     }
 
-    Widget surface = DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: borderRadius,
-        gradient: LinearGradient(
-          begin: const Alignment(-0.55, -1),
-          end: const Alignment(0.55, 1),
-          colors: fillColors,
-          stops: const [0, 0.52, 1],
-        ),
-      ),
-      child: Stack(
-        children: [
-          if (!useCapFill && tier != YoursGlassTier.off)
-            Positioned.fill(
-              child: IgnorePointer(
-                child: CustomPaint(
-                  painter: _SpecularPainter(rim: g.rim),
-                ),
-              ),
-            ),
-          child,
-          Positioned.fill(
-            child: IgnorePointer(
-              child: CustomPaint(
-                painter: _RimPainter(
-                  radius: radius,
-                  rim: g.rim,
-                  edge: g.edge,
-                  tint: useCapFill ? null : tint,
-                  chromaticLeft: !useCapFill && tier != YoursGlassTier.off
-                      ? g.chromaticLeft
-                      : Colors.transparent,
-                  chromaticRight: !useCapFill && tier != YoursGlassTier.off
-                      ? g.chromaticRight
-                      : Colors.transparent,
-                ),
-              ),
-            ),
-          ),
-        ],
+    final decoration = BoxDecoration(
+      borderRadius: borderRadius,
+      gradient: LinearGradient(
+        begin: const Alignment(-0.55, -1),
+        end: const Alignment(0.55, 1),
+        colors: fillColors,
+        stops: const [0, 0.52, 1],
       ),
     );
+    final rim = _RimPainter(
+      radius: radius,
+      rim: g.rim,
+      edge: g.edge,
+      tint: useCapFill ? null : tint,
+      chromaticLeft: !useCapFill && tier != YoursGlassTier.off
+          ? g.chromaticLeft
+          : Colors.transparent,
+      chromaticRight: !useCapFill && tier != YoursGlassTier.off
+          ? g.chromaticRight
+          : Colors.transparent,
+    );
+    final specular = !useCapFill && tier != YoursGlassTier.off
+        ? _SpecularPainter(rim: g.rim)
+        : null;
+    final layers = context.findAncestorStateOfType<_WorkoutDeckLayersState>();
+    final cached = layers != null && !useCapFill && !live && empty;
+    Widget surface = cached
+        ? CustomPaint(
+            painter: _CardBack(layers, decoration, specular, rim),
+            child: const SizedBox.expand(),
+          )
+        : DecoratedBox(
+            decoration: decoration,
+            child: CustomPaint(painter: specular, foregroundPainter: rim, child: child),
+          );
 
-    if (live && tier != YoursGlassTier.off) {
-      final full = tier == YoursGlassTier.full;
-      final sigma = useCapFill ? (full ? 8.0 : 5.0) : (full ? 24.0 : 12.0);
-      final saturation = useCapFill
-          ? (isDark ? 1.35 : 1.2)
-          : (isDark ? 1.85 : 1.5);
+    // Deck cards blur the scene before projection. The floating rest bar
+    // still samples the live card immediately below it.
+    if (live && (layers == null || useCapFill) && tier != YoursGlassTier.off) {
       surface = BackdropFilter(
-        filter: yoursBackdropGlassFilter(sigma: sigma, saturation: saturation),
+        filter: backdropFilter(tier, isDark, useCapFill: useCapFill),
         child: surface,
       );
     }
 
-    final clipped = ClipRRect(borderRadius: borderRadius, child: surface);
+    final clipped = cached ? surface : ClipRRect(borderRadius: borderRadius, child: surface);
     if (!showShadow || shadowOpacity <= 0.01 || tier == YoursGlassTier.off) {
       return clipped;
     }
     return CustomPaint(
       painter: YoursOuterShadowPainter(
+        cache: layers?.cache,
         radius: radius,
         color: g.shadow,
-        blur: useCapFill ? 24 : 46,
-        dy: useCapFill ? 12 : 30,
+        blur: useCapFill ? 24 : _cardShadowBlur,
+        dy: useCapFill ? 12 : _cardShadowOffset,
         spread: useCapFill ? -12 : g.shadowSpread,
         opacity: shadowOpacity.clamp(0.0, 1.0),
       ),
@@ -385,8 +404,96 @@ class YoursGlassSurface extends StatelessWidget {
   }
 }
 
+// Equal-sized cards and stepper buttons share their untransformed shadows.
+// Keep the images local to the deck, including its current pixel density.
+class WorkoutDeckLayers extends StatefulWidget {
+  const WorkoutDeckLayers({super.key, required this.child});
+
+  static bool active(BuildContext context) =>
+      context.findAncestorStateOfType<_WorkoutDeckLayersState>() != null;
+
+  final Widget child;
+
+  @override
+  State<WorkoutDeckLayers> createState() => _WorkoutDeckLayersState();
+}
+
+class _WorkoutDeckLayersState extends State<WorkoutDeckLayers> {
+  final cache = YoursGlassCache._deck();
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    cache.clear();
+    // Window and keyboard changes can resize the deck.
+    cache.scale = MediaQuery.of(context).devicePixelRatio;
+    Theme.of(context);
+  }
+
+  @override
+  void dispose() {
+    cache.clear();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+// Standalone controls keep only their current image. The deck shares the
+// same card backs and button shadows across all visible sets.
+class YoursGlassCache {
+  YoursGlassCache() : _shared = false;
+  YoursGlassCache._deck() : _shared = true;
+
+  final bool _shared;
+  final _images = <Object, ui.Image>{};
+  late double scale;
+
+  void clear() {
+    for (final image in _images.values) {
+      image.dispose();
+    }
+    _images.clear();
+  }
+
+  void _draw(
+    Canvas canvas,
+    Rect bounds,
+    Object style,
+    void Function(Canvas) paint, {
+    double opacity = 1,
+  }) {
+    final source = Offset.zero & (bounds.size * scale);
+    final key = (bounds.size, scale, style);
+    if (!_shared && !_images.containsKey(key)) {
+      clear();
+    }
+    final image = _images.putIfAbsent(key, () {
+      final recorder = ui.PictureRecorder();
+      final local = Canvas(recorder)
+        ..scale(scale)
+        ..translate(-bounds.left, -bounds.top);
+      paint(local);
+      final picture = recorder.endRecording();
+      final image = picture.toImageSync(source.width.ceil(), source.height.ceil());
+      picture.dispose();
+      return image;
+    });
+    canvas.drawImageRect(
+      image,
+      source,
+      bounds,
+      Paint()
+        ..color = Colors.white.withValues(alpha: opacity)
+        ..filterQuality = FilterQuality.low,
+    );
+  }
+}
+
 class YoursOuterShadowPainter extends CustomPainter {
   YoursOuterShadowPainter({
+    this.cache,
     required this.radius,
     required this.color,
     required this.blur,
@@ -395,6 +502,7 @@ class YoursOuterShadowPainter extends CustomPainter {
     required this.opacity,
   });
 
+  final YoursGlassCache? cache;
   final double radius;
   final Color color;
   final double blur;
@@ -402,8 +510,31 @@ class YoursOuterShadowPainter extends CustomPainter {
   final double spread;
   final double opacity;
 
+  // Include three standard deviations of both shadow masks.
+  static EdgeInsets insets(double blur, double dy, double spread) {
+    final extent = (blur * 1.5 + spread).ceilToDouble();
+    final side = math.max(extent, 12.0);
+    return EdgeInsets.fromLTRB(side, math.max(extent - dy, 9.0), side, math.max(extent + dy, 15.0));
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
+    final owner = cache;
+    if (owner == null) {
+      _draw(canvas, size, opacity);
+      return;
+    }
+    final bounds = insets(blur, dy, spread).inflateRect(Offset.zero & size);
+    owner._draw(
+      canvas,
+      bounds,
+      (radius, color, blur, dy, spread),
+      (local) => _draw(local, size, 1),
+      opacity: opacity,
+    );
+  }
+
+  void _draw(Canvas canvas, Size size, double opacity) {
     final rr = RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius));
     canvas.save();
     canvas.clipPath(
@@ -436,6 +567,29 @@ class YoursOuterShadowPainter extends CustomPainter {
         oldDelegate.spread != spread ||
         (oldDelegate.opacity - opacity).abs() > 0.01;
   }
+}
+
+class _CardBack extends CustomPainter {
+  _CardBack(this.layers, this.decoration, this.specular, this.rim);
+  final _WorkoutDeckLayersState layers;
+  final BoxDecoration decoration;
+  final _SpecularPainter? specular;
+  final _RimPainter rim;
+  @override
+  void paint(Canvas canvas, Size size) {
+    layers.cache._draw(canvas, Offset.zero & size, (rim.radius, rim.tint), (local) {
+      local.clipRRect(RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(rim.radius)));
+      final painter = decoration.createBoxPainter();
+      painter.paint(local, Offset.zero, ImageConfiguration(size: size));
+      painter.dispose();
+      specular?.paint(local, size);
+      rim.paint(local, size);
+    });
+  }
+
+  @override
+  bool shouldRepaint(_CardBack oldDelegate) =>
+      rim.shouldRepaint(oldDelegate.rim) || decoration != oldDelegate.decoration;
 }
 
 class _SpecularPainter extends CustomPainter {
@@ -615,9 +769,7 @@ class YoursGlassBackdrop extends StatelessWidget {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         gradient: RadialGradient(
-                          center: isDark
-                              ? const Alignment(0.22, -0.04)
-                              : Alignment.center,
+                          center: isDark ? const Alignment(0.22, -0.04) : Alignment.center,
                           colors: isDark
                               ? [
                                   color.withValues(alpha: 0.56),
@@ -648,7 +800,10 @@ class YoursGlassBackdrop extends StatelessWidget {
                             animation: positionListenable,
                             builder: (context, child) {
                               final dx = (nearestIndex - positionValue()) * 70;
-                              return Transform.translate(offset: Offset(dx, 0), child: child);
+                              // Reuse the same large glyphs as the number slides across the deck.
+                              final dpr = MediaQuery.devicePixelRatioOf(context);
+                              final x = (dx * dpr).round() / dpr;
+                              return Transform.translate(offset: Offset(x, 0), child: child);
                             },
                             child: AnimatedSwitcher(
                               duration: disableAnimations
@@ -754,9 +909,7 @@ class _YoursGlassChipButtonState extends State<YoursGlassChipButton> {
       decoration: BoxDecoration(
         color: widget.filledDark ? palette.fg : g.chip,
         borderRadius: BorderRadius.circular(widget.radius),
-        border: widget.filledDark
-            ? null
-            : Border.all(color: g.chipBorder),
+        border: widget.filledDark ? null : Border.all(color: g.chipBorder),
         gradient: widget.filledDark
             ? null
             : LinearGradient(
@@ -786,6 +939,7 @@ class _YoursGlassChipButtonState extends State<YoursGlassChipButton> {
     if (!widget.filledDark && widget.showShadow) {
       buttonBody = CustomPaint(
         painter: YoursOuterShadowPainter(
+          cache: context.findAncestorStateOfType<_WorkoutDeckLayersState>()?.cache,
           radius: widget.radius,
           color: Colors.black.withValues(alpha: activePress ? 0.08 : 0.20),
           blur: activePress ? 6 : 14,
@@ -886,8 +1040,7 @@ Future<void> loadYoursRimRefraction() {
   }
   return _rimRefractionFuture ??= () async {
     try {
-      _rimRefractionProgram =
-          await ui.FragmentProgram.fromAsset('shaders/rim_refraction.frag');
+      _rimRefractionProgram = await ui.FragmentProgram.fromAsset('shaders/rim_refraction.frag');
       yoursRimRefractionReady.value = _rimRefractionProgram != null;
     } on Object {
       _rimRefractionProgram = null;
@@ -948,8 +1101,6 @@ class YoursGlassRimStrokePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(YoursGlassRimStrokePainter oldDelegate) {
-    return oldDelegate.radius != radius ||
-        oldDelegate.rim != rim ||
-        oldDelegate.edge != edge;
+    return oldDelegate.radius != radius || oldDelegate.rim != rim || oldDelegate.edge != edge;
   }
 }

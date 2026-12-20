@@ -103,6 +103,8 @@ class CardPose {
   final double dim;
 }
 
+const _maxDepthSigma = 2.7;
+
 CardPose poseFor(double d, Size size) {
   if (d.abs() < 0.0005) {
     return CardPose(
@@ -138,7 +140,7 @@ CardPose poseFor(double d, Size size) {
   return CardPose(
     m,
     opacity: d > 2.8 ? (3.8 - d).clamp(0.0, 1.0) : 1.0,
-    blurSigma: math.min(d, 3.0) * 0.9,
+    blurSigma: math.min(d * 0.9, _maxDepthSigma),
     dim: math.min(d * 0.14, 0.42),
   );
 }
@@ -148,13 +150,18 @@ CardPose poseFor(double d, Size size) {
 class YoursWorkoutDeckCardShell extends StatelessWidget {
   const YoursWorkoutDeckCardShell({
     super.key,
+    required this.live,
     required this.pose,
     required this.interactive,
+    this.backInsets,
     required this.child,
   });
 
+  final bool live;
   final CardPose pose;
   final bool interactive;
+  // Null for live content, including a sheen travelling across a rear card.
+  final EdgeInsets? backInsets;
   final Widget child;
 
   @override
@@ -170,9 +177,11 @@ class YoursWorkoutDeckCardShell extends StatelessWidget {
         children: [
           child,
           IgnorePointer(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(kYoursWorkoutCardRadius),
-              child: ColoredBox(color: palette.bg.withValues(alpha: dimAlpha)),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: palette.bg.withValues(alpha: dimAlpha),
+                borderRadius: BorderRadius.circular(kYoursWorkoutCardRadius),
+              ),
             ),
           ),
         ],
@@ -186,6 +195,20 @@ class YoursWorkoutDeckCardShell extends StatelessWidget {
         imageFilter: ui.ImageFilter.blur(sigmaX: qSigma, sigmaY: qSigma),
         child: content,
       );
+      if (!live &&
+          backInsets != null &&
+          (defaultTargetPlatform == TargetPlatform.iOS ||
+              defaultTargetPlatform == TargetPlatform.android) &&
+          !kIsWeb) {
+        // A fixed margin avoids reallocating the texture as the blur changes.
+        final margin = (3 * _maxDepthSigma).ceilToDouble();
+        content = _CardBackSnapshot(
+          key: ValueKey((context.yoursGlass, palette, MediaQuery.devicePixelRatioOf(context))),
+          insets: backInsets! + EdgeInsets.all(margin),
+          dim: dimAlpha,
+          child: content,
+        );
+      }
     }
     if (pose.opacity < 0.999) {
       content = Opacity(opacity: pose.opacity, child: content);
@@ -193,12 +216,118 @@ class YoursWorkoutDeckCardShell extends StatelessWidget {
     if (!interactive) {
       content = IgnorePointer(child: content);
     }
-    return Transform(
-      alignment: Alignment.center,
-      transform: pose.transform,
-      child: content,
+    if (!WorkoutDeckLayers.active(context)) {
+      return Transform(
+        alignment: Alignment.center,
+        transform: pose.transform,
+        child: content,
+      );
+    }
+    // Filtering a transform rasterizes the card before applying perspective.
+    // Blur the scene underneath first, outside that isolated layer.
+    return Stack(
+      fit: StackFit.expand,
+      clipBehavior: Clip.none,
+      children: [
+        if (live && tier != YoursGlassTier.off)
+          IgnorePointer(
+            child: ClipPath(
+              clipper: _CardClip(pose.transform),
+              child: BackdropFilter(
+                filter: YoursGlassSurface.backdropFilter(tier, isDark),
+                child: const SizedBox.expand(),
+              ),
+            ),
+          ),
+        Transform(
+          alignment: Alignment.center,
+          transform: pose.transform,
+          filterQuality: live || pose.dim == 0 ? FilterQuality.low : null,
+          child: content,
+        ),
+      ],
     );
   }
+}
+
+// Keep the blur at the card's physical resolution. Projecting the live
+// blur instead allocates differently sized intermediate textures every frame.
+class _CardBackSnapshot extends StatefulWidget {
+  const _CardBackSnapshot({
+    super.key,
+    required this.insets,
+    required this.dim,
+    required this.child,
+  });
+
+  final double dim;
+
+  final EdgeInsets insets;
+  final Widget child;
+
+  @override
+  State<_CardBackSnapshot> createState() => _CardBackSnapshotState();
+}
+
+class _CardBackSnapshotState extends State<_CardBackSnapshot> {
+  final _snapshot = SnapshotController(allowSnapshotting: true);
+
+  @override
+  void didUpdateWidget(_CardBackSnapshot oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.dim != oldWidget.dim || widget.insets != oldWidget.insets) {
+      _snapshot.clear();
+    }
+  }
+
+  @override
+  void dispose() {
+    _snapshot.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Include the shadow and blur without shifting the card in the deck.
+    final padding = widget.insets;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final size = padding.inflateSize(box.biggest);
+        return OverflowBox(
+          alignment: Alignment(0, (padding.top - padding.bottom) / padding.vertical),
+          minWidth: size.width,
+          maxWidth: size.width,
+          minHeight: size.height,
+          maxHeight: size.height,
+          child: SnapshotWidget(
+            controller: _snapshot,
+            autoresize: true,
+            child: Padding(padding: padding, child: widget.child),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _CardClip extends CustomClipper<Path> {
+  _CardClip(this.transform);
+  final Matrix4 transform;
+  @override
+  Path getClip(Size size) {
+    final center = size.center(Offset.zero);
+    final m = Matrix4.translationValues(center.dx, center.dy, 0)
+      ..multiply(transform)
+      ..translateByDouble(-center.dx, -center.dy, 0, 1);
+    final card = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      const Radius.circular(kYoursWorkoutCardRadius),
+    );
+    return (Path()..addRRect(card)).transform(m.storage);
+  }
+
+  @override
+  bool shouldReclip(_CardClip old) => old.transform != transform;
 }
 
 const _amplitude = 4.5;

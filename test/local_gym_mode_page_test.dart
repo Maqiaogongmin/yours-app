@@ -6,6 +6,8 @@ import 'package:yours/redesign/data/app_database.dart';
 import 'package:yours/redesign/data/local_training_database.dart';
 import 'package:yours/redesign/data/local_training_models.dart';
 import 'package:yours/redesign/data/local_training_repository.dart';
+import 'package:yours/redesign/design_system/yours_glass.dart';
+import 'package:yours/redesign/design_system/yours_workout_deck.dart';
 import 'package:yours/redesign/design_system/yours_workout_scrubber.dart';
 import 'package:yours/redesign/pages/plan/local_gym_mode_page.dart';
 import 'package:yours/redesign/pages/plan/local_gym_session_controller.dart';
@@ -29,6 +31,91 @@ void main() {
       ),
     );
   }
+
+  testWidgets(
+    'iOS snapshots empty backs without shifting the card or freezing the front',
+    (tester) async {
+      const cardKey = ValueKey('card');
+      Future<void> show(double d, {required bool live, EdgeInsets? insets}) async {
+        await tester.pumpWidget(buildApp(Center(
+          child: SizedBox(
+            width: 300,
+            height: 360,
+            child: YoursWorkoutDeckCardShell(
+              live: live,
+              interactive: live,
+              backInsets: insets,
+              pose: poseFor(d, const Size(300, 360)),
+              child: YoursGlassSurface(key: cardKey, live: live, child: const SizedBox.expand()),
+            ),
+          ),
+        )));
+        expect(find.byType(ImageFiltered), findsOneWidget);
+        expect(find.byType(BackdropFilter), live ? findsOneWidget : findsNothing);
+      }
+
+      await show(1.5, live: false);
+      final original = tester.getRect(find.byKey(cardKey));
+      expect(find.byType(SnapshotWidget), findsNothing);
+      final shadow = YoursGlassSurface.cardShadowInsets(tester.element(find.byKey(cardKey)));
+      await show(1.5, live: false, insets: shadow);
+      expect(find.byType(SnapshotWidget), findsOneWidget);
+      expect(tester.getRect(find.byKey(cardKey)), original);
+      await show(3, live: false, insets: EdgeInsets.zero);
+      expect(find.byType(SnapshotWidget), findsOneWidget);
+      await show(0.6, live: true);
+      expect(find.byType(SnapshotWidget), findsNothing);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  testWidgets('projected cards blur the scene outside the transform and keep controls live', (
+    tester,
+  ) async {
+    var taps = 0;
+    Widget card(double d, {bool back = false}) => buildApp(
+      WorkoutDeckLayers(
+        child: Center(
+          child: SizedBox(
+            width: 300,
+            height: 360,
+            child: YoursWorkoutDeckCardShell(
+              live: !back,
+              interactive: !back,
+              pose: poseFor(d, const Size(300, 360)),
+              child: YoursGlassSurface(
+                live: !back,
+                empty: back,
+                child: Center(
+                  child: YoursGlassChipButton(
+                    semanticLabel: 'add',
+                    onTap: () => taps++,
+                    child: const Text('+'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(card(2, back: true));
+    expect(find.text('+'), findsNothing);
+    expect(find.byType(BackdropFilter), findsNothing);
+    await tester.pumpWidget(card(1, back: true));
+    await tester.pumpWidget(card(-0.44));
+    final blur = find.byType(BackdropFilter);
+    expect(blur, findsOneWidget);
+    expect(find.ancestor(of: blur, matching: find.byType(ClipPath)), findsOneWidget);
+    expect(find.descendant(of: blur, matching: find.byType(YoursGlassSurface)), findsNothing);
+    await tester.pumpWidget(card(0));
+    await tester.tap(find.text('+'));
+    await tester.pumpAndSettle();
+    expect(taps, 1);
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(tester.takeException(), isNull);
+  });
 
   Future<({LocalTrainingDatabase db, LocalTrainingPlanModel plan, LocalTrainingDayModel day})>
   seedWorkout({int restSeconds = 90}) async {

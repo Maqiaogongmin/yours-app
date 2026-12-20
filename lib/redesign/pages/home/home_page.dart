@@ -220,6 +220,23 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
+  Offset? _boxOffsetInLayer(RenderBox box, RenderBox layer) {
+    if (!layer.hasSize) {
+      return null;
+    }
+    RenderObject? node = box;
+    while (node != null && node != layer) {
+      if (node is RenderBox && !node.hasSize) {
+        return null;
+      }
+      node = node.parent;
+    }
+    if (node != layer) {
+      return null;
+    }
+    return box.localToGlobal(Offset.zero, ancestor: layer);
+  }
+
   WeatherLedge? _cardLedge() {
     if (!mounted || !_showCalendar) {
       return null;
@@ -229,7 +246,10 @@ class _HomePageState extends State<HomePage> {
     if (card is! RenderBox || layer == null || !card.attached || !card.hasSize) {
       return null;
     }
-    final topLeft = layer.globalToLocal(card.localToGlobal(Offset.zero));
+    final topLeft = _boxOffsetInLayer(card, layer);
+    if (topLeft == null) {
+      return null;
+    }
     final rect = topLeft & card.size;
     if (rect.top < MediaQuery.paddingOf(context).top + 8 ||
         rect.top > layer.size.height - 20) {
@@ -258,7 +278,11 @@ class _HomePageState extends State<HomePage> {
       if (ro is! RenderBox || !ro.attached || !ro.hasSize) {
         return;
       }
-      final rect = layer.globalToLocal(ro.localToGlobal(Offset.zero)) & ro.size;
+      final topLeft = _boxOffsetInLayer(ro, layer);
+      if (topLeft == null) {
+        return;
+      }
+      final rect = topLeft & ro.size;
       if (rect.width > 0 && rect.height > 0) {
         result.add(RRect.fromRectAndRadius(rect, Radius.circular(radius)));
       }
@@ -338,15 +362,6 @@ class _HomePageState extends State<HomePage> {
         ),
       ),
     );
-    if (!mounted) {
-      return;
-    }
-    final monthKey = DateTime(date.year, date.month);
-    setState(() {
-      _months.remove(monthKey);
-    });
-    unawaited(_ensureMonth(monthKey));
-    unawaited(_refreshLatestMood());
   }
 
   Future<void> _openSharePoster(DateTime date, LocalTrainingDailyRecord record) async {
@@ -487,7 +502,7 @@ class _HomePageState extends State<HomePage> {
               ),
               calendar: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: kGutter),
-                child: KeyedSubtree(
+                child: RepaintBoundary(
                   key: _calendarCardKey,
                   child: YoursHomeCalendarCard(
                     visibleMonth: _visibleMonth,

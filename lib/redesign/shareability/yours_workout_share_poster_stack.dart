@@ -59,6 +59,7 @@ class _PosterStackState extends State<_PosterStack> with TickerProviderStateMixi
   late final ValueNotifier<int> _frontNotifier;
   late final ValueNotifier<double> _scaleNotifier;
   late final Map<PosterKind, GlobalKey> _boundaryKeys;
+  final _staticBacks = useYoursGlassRasterCache ? SnapshotController(allowSnapshotting: true) : null;
   Timer? _spreadTimer;
   ui.Image? _shadow;
   bool _zoomingIn = true;
@@ -71,6 +72,7 @@ class _PosterStackState extends State<_PosterStack> with TickerProviderStateMixi
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _staticBacks?.clear();
     _shadow?.dispose();
     _shadow = _paintSlotShadow(context.yoursPalette);
   }
@@ -169,6 +171,7 @@ class _PosterStackState extends State<_PosterStack> with TickerProviderStateMixi
     widget.routeAnim.removeStatusListener(_onRouteStatusChanged);
     _spreadTimer?.cancel();
     _shadow?.dispose();
+    _staticBacks?.dispose();
     _frontNotifier.dispose();
     _scaleNotifier.dispose();
     _posCtrl.dispose();
@@ -278,6 +281,11 @@ class _PosterStackState extends State<_PosterStack> with TickerProviderStateMixi
                 _SharePosterView(
                   data: widget.data,
                   kind: kind,
+                  snapshot: !isFront && kind != PosterKind.mood &&
+                          (kind != PosterKind.photo || widget.photoPath == null) &&
+                          widget.layouts[kind]!.revision.value == 0
+                      ? _staticBacks
+                      : null,
                   posterIndex: i,
                   layout: widget.layouts[kind]!,
                   exportKey: widget.exportKeys[kind]!,

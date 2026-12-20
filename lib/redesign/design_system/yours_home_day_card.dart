@@ -30,6 +30,7 @@ class YoursGlassDayCard extends StatefulWidget {
 }
 
 class _YoursGlassDayCardState extends State<YoursGlassDayCard> {
+  final _shadow = useYoursGlassRasterCache ? YoursGlassCache() : null;
   ui.FragmentShader? _shader;
   Size? _shaderSize;
   double? _shaderDpr;
@@ -37,6 +38,7 @@ class _YoursGlassDayCardState extends State<YoursGlassDayCard> {
   @override
   void dispose() {
     _shader?.dispose();
+    _shadow?.clear();
     super.dispose();
   }
 
@@ -46,8 +48,10 @@ class _YoursGlassDayCardState extends State<YoursGlassDayCard> {
       sigmaY: 12,
       tileMode: ui.TileMode.clamp,
     );
-    final useNativeBackdrop = !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
-    if (useNativeBackdrop ||
+    final skipRimRefraction = !kIsWeb &&
+        (defaultTargetPlatform == TargetPlatform.iOS ||
+            defaultTargetPlatform == TargetPlatform.android);
+    if (skipRimRefraction ||
         tier != YoursGlassTier.full ||
         !isYoursRimRefractionReady ||
         size.isEmpty) {
@@ -119,8 +123,10 @@ class _YoursGlassDayCardState extends State<YoursGlassDayCard> {
             ],
           );
 
+    _shadow?.scale = dpr;
     return CustomPaint(
       painter: YoursOuterShadowPainter(
+        cache: _shadow,
         radius: kYoursHomeDayCardRadius,
         color: g.dayCardShadow,
         blur: 40,

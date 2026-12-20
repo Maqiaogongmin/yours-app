@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:yours/redesign/data/app_database.dart';
+import 'package:yours/redesign/data/harmony_sqlite.dart' show isHarmonyOS;
 import 'package:yours/redesign/data/custom_exercise_models.dart';
 import 'package:yours/redesign/data/local_training_database.dart';
 import 'package:yours/redesign/data/local_training_models.dart';

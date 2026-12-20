@@ -241,6 +241,7 @@ class _PosterBrandIcon extends StatelessWidget {
       height: size,
       child: CustomPaint(
         painter: YoursOuterShadowPainter(
+          cache: context.findAncestorStateOfType<_YoursWorkoutSharePosterPageState>()?._brandShadow,
           radius: radius,
           color: const Color(0x73000000),
           blur: 16,

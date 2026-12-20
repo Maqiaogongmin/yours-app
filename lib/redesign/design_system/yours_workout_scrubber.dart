@@ -138,6 +138,7 @@ class YoursWorkoutScrubber extends StatefulWidget {
 }
 
 class _YoursWorkoutScrubberState extends State<YoursWorkoutScrubber> with TickerProviderStateMixin {
+  final _shadow = useYoursGlassRasterCache ? YoursGlassCache() : null;
   static const _expandSpring = SpringDescription(mass: 1, stiffness: 340, damping: 20);
   static const double _trackHeight = 26;
 
@@ -203,6 +204,7 @@ class _YoursWorkoutScrubberState extends State<YoursWorkoutScrubber> with Ticker
   void dispose() {
     widget.positionListenable.removeListener(_onPositionChanged);
     _popTimer?.cancel();
+    _shadow?.clear();
     _dragTicker.dispose();
     _expandCtrl.dispose();
     _pulseCtrl.dispose();
@@ -353,6 +355,7 @@ class _YoursWorkoutScrubberState extends State<YoursWorkoutScrubber> with Ticker
 
   @override
   Widget build(BuildContext context) {
+    _shadow?.scale = MediaQuery.devicePixelRatioOf(context);
     final palette = context.yoursPalette;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final total = _totalSets;
@@ -583,6 +586,7 @@ class _YoursWorkoutScrubberState extends State<YoursWorkoutScrubber> with Ticker
                                       scaleX: 1 + _squash,
                                       scaleY: 1 - _squash * 0.55,
                                       child: _ScrubberThumb(
+                                        shadow: h == 0 ? _shadow : null,
                                         trackWidth: _trackWidth,
                                         trackHeight: _trackHeight,
                                         thumbX: x,
@@ -832,7 +836,10 @@ class _SegmentsPainter extends CustomPainter {
 }
 
 class _ScrubberThumb extends StatelessWidget {
+  final YoursGlassCache? shadow;
+
   const _ScrubberThumb({
+    required this.shadow,
     required this.trackWidth,
     required this.trackHeight,
     required this.thumbX,
@@ -934,6 +941,7 @@ class _ScrubberThumb extends StatelessWidget {
     final palette = context.yoursPalette;
     return CustomPaint(
       painter: YoursOuterShadowPainter(
+        cache: shadow,
         radius: thumbH / 2,
         color: Colors.black.withValues(alpha: shadowAlpha),
         blur: shadowBlur,

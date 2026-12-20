@@ -9,6 +9,7 @@ import 'package:flutter/physics.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:yours/l10n/app_localizations.dart';
+import 'package:yours/redesign/data/harmony_sqlite.dart' show isHarmonyOS;
 import 'package:yours/redesign/data/local_training_models.dart';
 import 'package:yours/redesign/data/local_training_repository.dart';
 import 'package:yours/redesign/design_system/yours_design_system.dart';
@@ -60,6 +61,8 @@ class _YoursWorkoutSharePosterPageState extends State<YoursWorkoutSharePosterPag
   late final Map<PosterKind, int> _glintTokens;
 
   final GlobalKey _stackAreaKey = GlobalKey();
+  final _cardShadow = useYoursGlassRasterCache ? YoursGlassCache() : null;
+  final _brandShadow = useYoursGlassRasterCache ? YoursGlassCache() : null;
   PosterWeatherController? _posterWeather;
   WeatherRenderResources? _posterWeatherResources;
 
@@ -135,8 +138,7 @@ class _YoursWorkoutSharePosterPageState extends State<YoursWorkoutSharePosterPag
       return;
     }
     final moodIdx = _kinds.indexOf(PosterKind.mood);
-    final visible = moodIdx >= 0 &&
-        (_isZoomed ? moodIdx == _frontIndex : (moodIdx - _frontIndex).abs() <= 1);
+    final visible = moodIdx >= 0 && moodIdx == _frontIndex;
     weather.syncEnvironment(
       visible: visible,
       appResumed: appResumed,
@@ -161,6 +163,8 @@ class _YoursWorkoutSharePosterPageState extends State<YoursWorkoutSharePosterPag
     if (_posterWeather != null) {
       WidgetsBinding.instance.removeObserver(this);
     }
+    _cardShadow?.clear();
+    _brandShadow?.clear();
     _posterWeather?.dispose();
     _posterWeatherResources?.dispose();
     _doneTimer?.cancel();
@@ -316,6 +320,8 @@ class _YoursWorkoutSharePosterPageState extends State<YoursWorkoutSharePosterPag
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final exportPixelRatio =
         math.max(MediaQuery.devicePixelRatioOf(context), kPosterExportWidth / kPosterWidth);
+    _cardShadow?.scale = exportPixelRatio;
+    _brandShadow?.scale = exportPixelRatio;
     final scope = SharePosterTransitionScope.maybeOf(context);
     final routeAnim = scope?.animation ?? const AlwaysStoppedAnimation<double>(1);
     final fromRect = scope?.fromRect ?? widget.fromRect;

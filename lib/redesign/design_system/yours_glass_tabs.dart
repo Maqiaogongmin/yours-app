@@ -120,6 +120,7 @@ class GlassTabs extends StatefulWidget {
 }
 
 class _GlassTabsState extends State<GlassTabs> with SingleTickerProviderStateMixin {
+  final _snapshot = useYoursGlassRasterCache ? SnapshotController() : null;
   final FocusNode _focusNode = FocusNode();
   final _LensMotion _motion = _LensMotion();
   late final Ticker _ticker;
@@ -145,6 +146,7 @@ class _GlassTabsState extends State<GlassTabs> with SingleTickerProviderStateMix
 
   @override
   void dispose() {
+    _snapshot?.dispose();
     _focusNode.dispose();
     _ticker.dispose();
     _motion.dispose();
@@ -386,7 +388,7 @@ class _GlassTabsState extends State<GlassTabs> with SingleTickerProviderStateMix
         ? widget.segmentWidth! * widget.count + widget.padding * 2
         : null;
 
-    return Focus(
+    final tabs = Focus(
       focusNode: _focusNode,
       onKeyEvent: _handleKeyEvent,
       child: Semantics(
@@ -586,6 +588,24 @@ class _GlassTabsState extends State<GlassTabs> with SingleTickerProviderStateMix
           ),
         ),
       ),
+    );
+    // Keep the two clipped label rows together while another route covers
+    // this one. A moving lens must still paint its spring animation live.
+    final snapshot = _snapshot;
+    if (snapshot == null) {
+      return tabs;
+    }
+    final transition = ModalRoute.of(context)?.secondaryAnimation;
+    if (transition == null) {
+      return tabs;
+    }
+    return AnimatedBuilder(
+      animation: transition,
+      child: SnapshotWidget(controller: snapshot, child: tabs),
+      builder: (context, child) {
+        snapshot.allowSnapshotting = !transition.isDismissed && !_ticker.isActive;
+        return child!;
+      },
     );
   }
 }

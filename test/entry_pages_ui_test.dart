@@ -23,6 +23,7 @@ import 'package:yours/redesign/pages/plan/local_gym_session_controller.dart';
 import 'package:yours/redesign/pages/plan/plan_page.dart';
 import 'package:yours/redesign/pages/profile/profile_page.dart';
 import 'package:yours/redesign/pages/profile/settings_page.dart';
+import 'package:yours/redesign/shareability/yours_workout_share_poster_page.dart';
 import 'package:yours/theme/theme.dart';
 
 void main() {
@@ -337,6 +338,16 @@ void main() {
 
     final saved = (await repository.getWorkoutSessionsForDate(date)).single;
     expect(saved.mood, WorkoutMood.tired);
+
+    await tester.tap(find.byIcon(Icons.ios_share_outlined));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    final poster = tester.widget<YoursWorkoutSharePosterPage>(
+      find.byType(YoursWorkoutSharePosterPage),
+    );
+    expect(poster.data.mood, WorkoutMood.tired);
+    expect(poster.data.totalVolume, 480);
+    await tester.pumpWidget(const SizedBox.shrink());
     expect(tester.takeException(), isNull);
   });
 

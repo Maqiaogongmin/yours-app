@@ -57,15 +57,20 @@ class HomeWeatherController extends ChangeNotifier {
   YoursGlassTier _tier = YoursGlassTier.full;
   bool _needsStaticPrewarm = false;
 
+  static const Duration _kPacedInterval = Duration(milliseconds: 33);
+  static const double _kPacedDt = 0.033;
   Duration? _lastElapsed;
+  Timer? _pacedTimer;
   double _liteAccumulator = 0;
   int _liteTickPhase = 0;
+
+  bool get _usePacedTimer => !kIsWeb && defaultTargetPlatform != TargetPlatform.iOS;
 
   WorkoutMood? get mood => _mood;
   WeatherScene? get currentScene => _current;
   List<WeatherScene> get outgoingScenes => _outgoing;
   final _composited = ValueNotifier<WeatherScene?>(null);
-  bool get isRunning => _ticker.isActive || _composited.value != null;
+  bool get isRunning => _ticker.isActive || _pacedTimer != null || _composited.value != null;
   bool get enableShadows => _tier != YoursGlassTier.lite;
   bool get isStaticMode => _reduceMotion || _tier == YoursGlassTier.off;
 
@@ -102,8 +107,7 @@ class HomeWeatherController extends ChangeNotifier {
       refreshStaticLedge();
     }
     if (!isRunning && _current != null && _ledgeSource == null) {
-      _current!.syncStaticLedge(ledge);
-      notifyListeners();
+      _syncStaticLedgeSafely();
     }
   }
 
@@ -114,9 +118,26 @@ class HomeWeatherController extends ChangeNotifier {
       refreshStaticLedge();
     }
     if (!isRunning && _current != null) {
-      _current!.syncStaticLedge(_resolveLedge());
-      notifyListeners();
+      _syncStaticLedgeSafely();
     }
+  }
+
+  void _syncStaticLedgeSafely() {
+    if (isRunning || _current == null) {
+      return;
+    }
+    final phase = SchedulerBinding.instance.schedulerPhase;
+    if (phase == SchedulerPhase.persistentCallbacks || phase == SchedulerPhase.midFrameMicrotasks) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!_disposed && !isRunning && _current != null) {
+          _current!.syncStaticLedge(_resolveLedge());
+          notifyListeners();
+        }
+      });
+      return;
+    }
+    _current!.syncStaticLedge(_resolveLedge());
+    notifyListeners();
   }
 
   void setOccludersSource(WeatherOccludersSource? source) {
@@ -278,15 +299,29 @@ class HomeWeatherController extends ChangeNotifier {
       _composited.value = null;
     }
     if (shouldRun) {
-      if (!_ticker.isActive) {
-        _lastElapsed = null;
-        _liteAccumulator = 0;
-        _liteTickPhase = 0;
-        _ticker.start();
+      if (_usePacedTimer) {
+        if (_ticker.isActive) {
+          _ticker.stop();
+          _lastElapsed = null;
+        }
+        _pacedTimer ??= Timer.periodic(_kPacedInterval, (_) => _advance(_kPacedDt));
+      } else {
+        _pacedTimer?.cancel();
+        _pacedTimer = null;
+        if (!_ticker.isActive) {
+          _lastElapsed = null;
+          _liteAccumulator = 0;
+          _liteTickPhase = 0;
+          _ticker.start();
+        }
       }
-    } else if (_ticker.isActive) {
-      _ticker.stop();
-      _lastElapsed = null;
+    } else {
+      if (_ticker.isActive) {
+        _ticker.stop();
+        _lastElapsed = null;
+      }
+      _pacedTimer?.cancel();
+      _pacedTimer = null;
     }
   }
 
@@ -354,6 +389,8 @@ class HomeWeatherController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _pacedTimer?.cancel();
+    _pacedTimer = null;
     _composited.dispose();
     _disposed = true;
     _ticker.dispose();

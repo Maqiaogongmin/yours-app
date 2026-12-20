@@ -46,7 +46,7 @@ class _GymDeckStage extends StatelessWidget {
             final stageWidth = math.max(1.0, constraints.maxWidth - 44);
             final stageSize = Size(stageWidth, cardHeight);
 
-            return GestureDetector(
+            final stage = GestureDetector(
               key: const ValueKey('gym-card-stage'),
               behavior: HitTestBehavior.translucent,
               onHorizontalDragStart: (_) => onDragStart(),
@@ -97,6 +97,7 @@ class _GymDeckStage extends StatelessWidget {
                 ),
               ),
             );
+            return isHarmonyOS ? WorkoutDeckLayers(child: stage) : stage;
           },
         ),
       ),

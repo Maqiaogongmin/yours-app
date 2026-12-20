@@ -28,6 +28,44 @@ void main() {
     rootBundle.clear();
   });
 
+  testWidgets(
+    'date transitions mount each native mood once and fade out the last mood',
+    (tester) async {
+      final scroll = ScrollController();
+      addTearDown(scroll.dispose);
+      final calls = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform_views,
+        (call) async {
+          calls.add(call.method);
+          return null;
+        },
+      );
+
+      Future<void> select(int day, WorkoutMood? mood) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: YoursHomeHeroBackdrop(day: day, trained: true, mood: mood, scroll: scroll),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+        if (day == 4) {
+          expect(find.byType(UiKitView), findsOneWidget);
+        }
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.pump();
+      }
+
+      await select(1, null);
+      await select(2, WorkoutMood.good);
+      await select(3, WorkoutMood.great);
+      await select(4, null);
+      expect(calls, ['create', 'create', 'dispose', 'dispose']);
+      expect(find.byType(UiKitView), findsNothing);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
   group('Weather simulation units', () {
     const size = Size(390, 844);
     const cardLedge = WeatherLedge(id: 'card', left: 16, right: 374, top: 320, radius: 28);
@@ -557,6 +595,54 @@ void main() {
     },
     variant: TargetPlatformVariant.only(TargetPlatform.iOS),
   );
+
+  testWidgets(
+    'Android throttles HomeWeatherController to ~30 fps while preserving real-time speed',
+    (tester) async {
+      final controller = HomeWeatherController(vsync: tester, rngFactory: () => math.Random(7));
+      var notifications = 0;
+      controller.addListener(() => notifications++);
+      controller.setViewportSize(const Size(390, 844));
+      controller.setMood(WorkoutMood.good);
+      notifications = 0;
+
+      // Simulate ~1 second of 144 Hz vsync ticks (7ms steps).
+      for (var i = 0; i < 143; i++) {
+        await tester.pump(const Duration(milliseconds: 7));
+      }
+      expect(notifications, inInclusiveRange(25, 34));
+      expect(controller.currentScene!.age, closeTo(1.0, 0.08));
+      controller.dispose();
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
+  );
+
+  testWidgets('setLedgeSource during layout phase defers reading ledge until post-frame', (tester) async {
+    final controller = HomeWeatherController(vsync: tester, rngFactory: () => math.Random(3));
+    addTearDown(controller.dispose);
+    controller.syncEnvironment(reduceMotion: true);
+    controller.setViewportSize(const Size(390, 844));
+    controller.setMood(WorkoutMood.good);
+    expect(controller.isRunning, isFalse);
+
+    var ledgeCalls = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LayoutBuilder(
+          builder: (context, _) {
+            controller.setLedgeSource(() {
+              ledgeCalls++;
+              return const WeatherLedge(id: 'card', left: 16, right: 374, top: 200, radius: 28);
+            });
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(ledgeCalls, greaterThanOrEqualTo(1));
+  });
 }
 
 Widget _testWidgetApp(Widget child) {

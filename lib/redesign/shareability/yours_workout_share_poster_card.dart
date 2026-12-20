@@ -33,12 +33,14 @@ class _PosterGlassCard extends StatefulWidget {
 
 class _PosterGlassCardState extends State<_PosterGlassCard> {
   bool _dragging = false;
+  final _shadow = useYoursGlassRasterCache ? YoursGlassCache() : null;
   ui.FragmentShader? _shader;
   Size? _shaderSize;
   double? _shaderDpr;
 
   @override
   void dispose() {
+    _shadow?.clear();
     _shader?.dispose();
     super.dispose();
   }
@@ -253,8 +255,12 @@ class _PosterGlassCardState extends State<_PosterGlassCard> {
           ],
         );
 
+        _shadow?.scale = _PosterWeatherScope.maybeOf(context)!.exportPixelRatio;
         final shadowed = CustomPaint(
           painter: YoursOuterShadowPainter(
+            cache: layout.revision.value == 0 && !_dragging
+                ? context.findAncestorStateOfType<_YoursWorkoutSharePosterPageState>()?._cardShadow
+                : _shadow,
             radius: kPosterRadius,
             color: glass.dayCardShadow,
             blur: _dragging ? 46 : 40,

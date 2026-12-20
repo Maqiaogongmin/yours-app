@@ -159,16 +159,15 @@ Future<void> openWorkoutSharePoster({
   required LocalTrainingRepository repository,
   required DateTime date,
   LocalTrainingDailyRecord? record,
+  Future<List<LocalWorkoutSessionEditModel>>? sessionsFuture,
   Rect? fromRect,
 }) async {
-  final month = DateTime(date.year, date.month);
   final dayKey = DateTime(date.year, date.month, date.day);
-  final dailyRecord =
-      record ?? (await repository.getDailyRecordsForMonth(month))[dayKey];
+  final dailyRecord = record ?? await repository.getDailyRecord(dayKey);
   if (!context.mounted || dailyRecord == null) {
     return;
   }
-  final sessions = await repository.getWorkoutSessionsForDate(dayKey);
+  final sessions = await (sessionsFuture ?? repository.getWorkoutSessionsForDate(dayKey));
   if (!context.mounted) {
     return;
   }

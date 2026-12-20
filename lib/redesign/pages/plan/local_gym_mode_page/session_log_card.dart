@@ -11,6 +11,7 @@ class _LocalGymGlassSetCard extends StatelessWidget {
     this.contentOpacity = 1.0,
     required this.isRestingHere,
     required this.sheenTriggerId,
+    required this.empty,
     required this.weightCtrl,
     required this.repsCtrl,
     required this.freeWeightCtrl,
@@ -32,6 +33,7 @@ class _LocalGymGlassSetCard extends StatelessWidget {
   final double contentOpacity;
   final bool isRestingHere;
   final int sheenTriggerId;
+  final bool empty;
   final TextEditingController weightCtrl;
   final TextEditingController repsCtrl;
   final TextEditingController freeWeightCtrl;
@@ -204,6 +206,7 @@ class _LocalGymGlassSetCard extends StatelessWidget {
       radius: kYoursWorkoutCardRadius,
       tint: tint,
       live: isFrontLive,
+      empty: empty,
       showShadow: showShadow,
       shadowOpacity: shadowOpacity,
       child: Stack(

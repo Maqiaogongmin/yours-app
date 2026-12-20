@@ -326,7 +326,16 @@ class LocalTrainingRepository {
   }
 
   Future<Map<DateTime, LocalTrainingDailyRecord>> getDailyRecordsForMonth(DateTime month) async {
-    return _stats.getDailyRecordsForMonth(month);
+    return _stats.getDailyRecords(
+      DateTime(month.year, month.month),
+      DateTime(month.year, month.month + 1),
+    );
+  }
+
+  Future<LocalTrainingDailyRecord?> getDailyRecord(DateTime date) async {
+    final day = DateTime(date.year, date.month, date.day);
+    final next = DateTime(date.year, date.month, date.day + 1);
+    return (await _stats.getDailyRecords(day, next))[day];
   }
 
   Future<ProfileSummary> getProfileSummary(

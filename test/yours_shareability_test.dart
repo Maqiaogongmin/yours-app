@@ -883,6 +883,36 @@ void main() {
     expect(find.byType(YoursWorkoutSharePosterPage), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('mood poster pauses weather controller when swiped off front', (tester) async {
+    final data = _shareData(mood: WorkoutMood.good);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: yoursLightTheme,
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: MediaQuery(
+          data: const MediaQueryData(size: Size(390, 844)),
+          child: YoursWorkoutSharePosterPage(data: data),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    final moodBackdrop = tester.widget<PosterWeatherBackdrop>(find.byType(PosterWeatherBackdrop).first);
+    final controller = moodBackdrop.controller;
+    expect(controller.isRunning, isTrue);
+
+    // Drag left to switch from mood poster (index 1) to photo poster (index 2).
+    await tester.drag(find.byKey(const ValueKey<String>('share-poster-mood')), const Offset(-260, 0));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(controller.isRunning, isFalse);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 }
 
 class _FakeSharePlatform extends YoursSharePlatform {
