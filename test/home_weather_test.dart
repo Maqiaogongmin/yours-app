@@ -1,6 +1,9 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:drift/drift.dart' hide isNull;
+
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -642,6 +645,129 @@ void main() {
     await tester.pump();
     expect(tester.takeException(), isNull);
     expect(ledgeCalls, greaterThanOrEqualTo(1));
+  });
+
+  test('buildWeatherSurfacePath only strokes contiguous wet runs above threshold', () {
+    const ledge = WeatherLedge(id: 'tab', left: 16, right: 374, top: 800, radius: 28);
+    final dry = Float32List(kWeatherBinCount);
+    expect(buildWeatherSurfacePath(ledge, dry).getBounds(), Rect.zero);
+
+    final partial = Float32List(kWeatherBinCount);
+    partial[kWeatherBinCount - 2] = 1.2;
+    final bounds = buildWeatherSurfacePath(ledge, partial).getBounds();
+    expect(bounds.width, greaterThan(0));
+    expect(bounds.left, greaterThan(ledge.x0 + (ledge.x1 - ledge.x0) * 0.75));
+  });
+
+  testWidgets(
+    'iOS keeps UiKitView mounted when refreshStaticLedge resolves identical ledge/occluders and remounts when moved',
+    (tester) async {
+      final controller = HomeWeatherController(vsync: tester, rngFactory: () => math.Random(13));
+      addTearDown(controller.dispose);
+      var createCount = 0;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform_views,
+        (call) async {
+          if (call.method == 'create') {
+            createCount++;
+          }
+          return null;
+        },
+      );
+
+      var cardTop = 220.0;
+      controller.setLedgeSource(
+        () => WeatherLedge(id: 'card', left: 16, right: 374, top: cardTop, radius: 28),
+      );
+      controller.setOccludersSource(
+        () => <RRect>[
+          RRect.fromRectAndRadius(Rect.fromLTWH(16, cardTop, 358, 130), const Radius.circular(28)),
+        ],
+      );
+
+      await tester.pumpWidget(
+        _testWidgetApp(
+          HomeWeatherLayer(
+            controller: controller,
+            layerKey: GlobalKey(),
+            enabled: true,
+            child: const SizedBox.expand(),
+          ),
+        ),
+      );
+
+      controller.setMood(WorkoutMood.tired);
+      for (var i = 0; i < 35; i++) {
+        await tester.pump(const Duration(milliseconds: 34));
+      }
+      expect(find.byType(UiKitView), findsOneWidget);
+      expect(createCount, 1);
+
+      // Unchanged ledge and occluders must not tear down the active platform view.
+      controller.refreshStaticLedge();
+      await tester.pump(const Duration(milliseconds: 34));
+      expect(find.byType(UiKitView), findsOneWidget);
+      expect(createCount, 1);
+
+      // Actual scroll displacement tears down and re-mounts with updated geometry.
+      cardTop = 180.0;
+      controller.refreshStaticLedge();
+      await tester.pump();
+      expect(find.byType(UiKitView), findsNothing);
+      await tester.pump(const Duration(milliseconds: 34));
+      await tester.pump(const Duration(milliseconds: 34));
+      expect(find.byType(UiKitView), findsOneWidget);
+      expect(createCount, 2);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  test('WeatherPainter releases unused fog and atlas GPU textures on scene change and skyOnly handoff', () {
+    final resources = WeatherRenderResources();
+    addTearDown(resources.dispose);
+    const size = Size(390, 844);
+    final fog = FogScene(math.Random(1))..alpha = 1.0;
+    final snow = SnowScene(math.Random(2), initialSize: size)..alpha = 1.0;
+    final rain = RainScene(math.Random(3), initialSize: size)..alpha = 1.0;
+
+    void paintScene(WeatherScene? scene, {bool skyOnly = false}) {
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder);
+      WeatherPainter(
+        repaint: const AlwaysStoppedAnimation<double>(0),
+        currentScene: () => scene,
+        outgoingScenes: () => const <WeatherScene>[],
+        palette: WeatherPalette.light,
+        resources: resources,
+        pixelRatio: 3.0,
+        skyOnly: skyOnly,
+      ).paint(canvas, size);
+      recorder.endRecording().dispose();
+    }
+
+    // Fog allocates only the fog texture, not the particle sprite atlas.
+    paintScene(fog);
+    expect(resources.hasFog, isTrue);
+    expect(resources.hasAtlas, isFalse);
+
+    // Switching to snow releases the 5.7MB fog texture and allocates the sprite atlas.
+    paintScene(snow);
+    expect(resources.hasFog, isFalse);
+    expect(resources.hasAtlas, isTrue);
+
+    // Switching to rain releases the sprite atlas too.
+    paintScene(rain);
+    expect(resources.hasFog, isFalse);
+    expect(resources.hasAtlas, isFalse);
+
+    // Once native iOS skyOnly takes over, all Flutter weather GPU textures are released.
+    paintScene(snow);
+    expect(resources.hasAtlas, isTrue);
+    paintScene(snow, skyOnly: true);
+    expect(resources.hasAtlas, isFalse);
+    expect(resources.hasFog, isFalse);
   });
 }
 

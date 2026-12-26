@@ -70,7 +70,10 @@ class HomeWeatherController extends ChangeNotifier {
   WeatherScene? get currentScene => _current;
   List<WeatherScene> get outgoingScenes => _outgoing;
   final _composited = ValueNotifier<WeatherScene?>(null);
+  WeatherLedge? _compositedLedge;
+  List<RRect> _compositedOccluders = const <RRect>[];
   bool get isRunning => _ticker.isActive || _pacedTimer != null || _composited.value != null;
+  bool get isAppResumed => _appResumed;
   bool get enableShadows => _tier != YoursGlassTier.lite;
   bool get isStaticMode => _reduceMotion || _tier == YoursGlassTier.off;
 
@@ -252,12 +255,26 @@ class HomeWeatherController extends ChangeNotifier {
 
   bool _scrolling = false;
 
+  void _clearComposited() {
+    _composited.value = null;
+    _compositedLedge = null;
+    _compositedOccluders = const <RRect>[];
+  }
+
   void refreshStaticLedge() {
-    _scrolling = true;
     if (_composited.value != null) {
-      _composited.value = null;
+      final nextLedge = _resolveLedge();
+      final nextOccluders = _resolveOccluders();
+      if (nextLedge == _compositedLedge &&
+          listEquals(nextOccluders, _compositedOccluders)) {
+        return;
+      }
+      _scrolling = true;
+      _clearComposited();
       _syncTicker();
+      return;
     }
+    _scrolling = shouldRun;
     if (isRunning || _current == null) {
       return;
     }
@@ -296,7 +313,7 @@ class HomeWeatherController extends ChangeNotifier {
       if (shouldRun && _current == _composited.value) {
         return;
       }
-      _composited.value = null;
+      _clearComposited();
     }
     if (shouldRun) {
       if (_usePacedTimer) {
@@ -381,6 +398,8 @@ class HomeWeatherController extends ChangeNotifier {
         _outgoing.isEmpty &&
         shouldRun) {
       _ticker.stop();
+      _compositedLedge = ledge;
+      _compositedOccluders = List<RRect>.unmodifiable(_resolveOccluders());
       _composited.value = _current;
     }
     _scrolling = false;
@@ -457,6 +476,7 @@ class _HomeWeatherLayerState extends State<HomeWeatherLayer> {
   void initState() {
     super.initState();
     widget.controller._composited.addListener(_handleCompositedChanged);
+    widget.controller.addListener(_handleControllerChanged);
   }
 
   @override
@@ -464,8 +484,20 @@ class _HomeWeatherLayerState extends State<HomeWeatherLayer> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.controller != widget.controller) {
       oldWidget.controller._composited.removeListener(_handleCompositedChanged);
+      oldWidget.controller.removeListener(_handleControllerChanged);
       widget.controller._composited.addListener(_handleCompositedChanged);
+      widget.controller.addListener(_handleControllerChanged);
       _handleCompositedChanged();
+    }
+    if (!widget.enabled && oldWidget.enabled) {
+      _resources.dispose();
+    }
+  }
+
+  void _handleControllerChanged() {
+    final c = widget.controller;
+    if (!c.isAppResumed || (c.currentScene == null && c.outgoingScenes.isEmpty)) {
+      _resources.dispose();
     }
   }
 
@@ -478,6 +510,7 @@ class _HomeWeatherLayerState extends State<HomeWeatherLayer> {
   @override
   void dispose() {
     widget.controller._composited.removeListener(_handleCompositedChanged);
+    widget.controller.removeListener(_handleControllerChanged);
     _readyScene.dispose();
     _resources.dispose();
     super.dispose();
@@ -492,11 +525,12 @@ class _HomeWeatherLayerState extends State<HomeWeatherLayer> {
         final size = constraints.biggest;
         widget.controller.setViewportSize(size);
         Widget buildNative(WeatherScene scene, {required bool maskOccluders}) => _WeatherView(
-          key: ValueKey((scene, palette, size, maskOccluders)),
+          key: ValueKey((scene, palette, size, dpr, maskOccluders)),
           scene: scene,
           controller: widget.controller,
           resources: _resources,
           palette: palette,
+          pixelRatio: dpr,
           maskOccluders: maskOccluders,
           onReady: () {
             if (mounted && widget.controller._composited.value == scene) {
@@ -509,45 +543,50 @@ class _HomeWeatherLayerState extends State<HomeWeatherLayer> {
           fit: StackFit.expand,
           children: [
             Positioned.fill(
-              child: IgnorePointer(
-                child: ExcludeSemantics(
-                  child: RepaintBoundary(
-                    child: ListenableBuilder(
-                      listenable: Listenable.merge([widget.controller._composited, _readyScene]),
-                      builder: (context, _) {
-                        final scene = widget.controller._composited.value;
-                        final ready = scene != null && _readyScene.value == scene;
-                        final overlayNative =
-                            widget.child != null && (scene is RainScene || scene is SnowScene);
-                        final painted = CustomPaint(
-                          size: Size.infinite,
-                          painter: WeatherPainter(
-                            skyOnly: ready,
-                            repaint: widget.controller,
-                            currentScene: () => widget.controller.currentScene,
-                            outgoingScenes: () => widget.controller.outgoingScenes,
-                            palette: palette,
-                            resources: _resources,
-                            pixelRatio: dpr,
-                            enabled: widget.enabled,
-                            enableShadows: widget.controller.enableShadows,
+              child: !widget.enabled
+                  ? const SizedBox.shrink()
+                  : IgnorePointer(
+                      child: ExcludeSemantics(
+                        child: RepaintBoundary(
+                          child: ListenableBuilder(
+                            listenable: Listenable.merge([
+                              widget.controller._composited,
+                              _readyScene,
+                            ]),
+                            builder: (context, _) {
+                              final scene = widget.controller._composited.value;
+                              final ready = scene != null && _readyScene.value == scene;
+                              final overlayNative =
+                                  widget.child != null && (scene is RainScene || scene is SnowScene);
+                              final painted = CustomPaint(
+                                size: Size.infinite,
+                                painter: WeatherPainter(
+                                  skyOnly: ready,
+                                  repaint: widget.controller,
+                                  currentScene: () => widget.controller.currentScene,
+                                  outgoingScenes: () => widget.controller.outgoingScenes,
+                                  palette: palette,
+                                  resources: _resources,
+                                  pixelRatio: dpr,
+                                  enabled: widget.enabled,
+                                  enableShadows: widget.controller.enableShadows,
+                                ),
+                              );
+                              if (scene == null || overlayNative) {
+                                return painted;
+                              }
+                              return Stack(
+                                fit: StackFit.expand,
+                                children: [painted, buildNative(scene, maskOccluders: false)],
+                              );
+                            },
                           ),
-                        );
-                        if (scene == null || overlayNative) {
-                          return painted;
-                        }
-                        return Stack(
-                          fit: StackFit.expand,
-                          children: [painted, buildNative(scene, maskOccluders: false)],
-                        );
-                      },
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-              ),
             ),
             if (widget.child != null) widget.child!,
-            if (widget.child != null)
+            if (widget.child != null && widget.enabled)
               Positioned.fill(
                 child: IgnorePointer(
                   child: ExcludeSemantics(

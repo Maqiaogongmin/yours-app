@@ -114,7 +114,7 @@ class WeatherPalette extends ThemeExtension<WeatherPalette> {
     rainAlpha: 0.42,
     pool: Color.fromRGBO(170, 200, 240, 0.34),
     dropFill: Color.fromRGBO(170, 200, 240, 0.75),
-    poolHighlight: Color.fromRGBO(255, 255, 255, 0.60),
+    poolHighlight: Color.fromRGBO(190, 214, 246, 0.18),
     snow: Color(0xFFFFFFFF),
     snowShadow: Color.fromRGBO(0, 0, 0, 0.35),
     mote: Color.fromARGB(255, 255, 184, 112),

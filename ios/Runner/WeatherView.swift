@@ -19,6 +19,11 @@ private final class WeatherView: UIView, FlutterPlatformView {
   private let channel: FlutterBasicMessageChannel
   private var config = [String: Any]()
   private let particles = CALayer()
+  private var moteSprite: CGImage?
+  private var snowSprite: CGImage?
+  private var clumpSprite: CGImage?
+  private var dripSprite: CGImage?
+  private var leafSprites = [CGImage]()
   func view() -> UIView { self }
 
   init(_ frame: CGRect, channel: FlutterBasicMessageChannel) {
@@ -48,6 +53,30 @@ private final class WeatherView: UIView, FlutterPlatformView {
   required init?(coder: NSCoder) { fatalError() }
   deinit { channel.setMessageHandler(nil) }
 
+  override func didMoveToWindow() {
+    super.didMoveToWindow()
+    if window == nil {
+      guard layer.speed != 0 else { return }
+      let pausedTime = layer.convertTime(CACurrentMediaTime(), from: nil)
+      layer.speed = 0
+      layer.timeOffset = pausedTime
+    } else if layer.speed == 0 {
+      let pausedTime = layer.timeOffset
+      layer.speed = 1
+      layer.timeOffset = 0
+      layer.beginTime = 0
+      layer.beginTime = layer.convertTime(CACurrentMediaTime(), from: nil) - pausedTime
+    }
+  }
+
+  private var displayScale: CGFloat {
+    if let s = config["scale"] as? Double, s > 0 {
+      return CGFloat(min(4.0, max(1.0, s)))
+    }
+    let ts = traitCollection.displayScale
+    return ts > 0 ? ts : 3.0
+  }
+
   private func color(_ key: String, index: Int? = nil) -> CGColor {
     let c = index.map { (config[key] as! [Int])[$0] } ?? (config[key] as! Int)
     return UIColor(
@@ -56,12 +85,131 @@ private final class WeatherView: UIView, FlutterPlatformView {
     ).cgColor
   }
 
+  private func makeRGBASprite(width: CGFloat, height: CGFloat, scale: CGFloat, draw: (CGContext) -> Void)
+    -> CGImage?
+  {
+    let pw = max(1, Int(ceil(width * scale)))
+    let ph = max(1, Int(ceil(height * scale)))
+    guard let cg = CGContext(
+      data: nil, width: pw, height: ph, bitsPerComponent: 8, bytesPerRow: 0,
+      space: CGColorSpaceCreateDeviceRGB(),
+      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+    else {
+      return nil
+    }
+    draw(cg)
+    return cg.makeImage()
+  }
+
+  private func prepareSprites(mood: String, scale: CGFloat) {
+    moteSprite = nil
+    snowSprite = nil
+    clumpSprite = nil
+    dripSprite = nil
+    leafSprites.removeAll(keepingCapacity: true)
+
+    switch mood {
+    case "great":
+      let mote = color("mote")
+      moteSprite = makeRGBASprite(width: 32, height: 32, scale: scale) { cg in
+        if let halo = mote.copy(alpha: mote.alpha * (41.0 / 255.0)) {
+          cg.setFillColor(halo)
+          cg.fillEllipse(in: CGRect(x: 0, y: 0, width: 32 * scale, height: 32 * scale))
+        }
+        if let core = mote.copy(alpha: mote.alpha * (230.0 / 255.0)) {
+          cg.setFillColor(core)
+          cg.fillEllipse(in: CGRect(x: 12 * scale, y: 12 * scale, width: 8 * scale, height: 8 * scale))
+        }
+      }
+    case "good":
+      let count = (config["leaves"] as? [Int])?.count ?? 0
+      leafSprites = (0..<count).compactMap { idx in
+        let fill = color("leaves", index: idx)
+        return makeRGBASprite(width: 28, height: 24, scale: scale) { cg in
+          cg.translateBy(x: 14 * scale, y: 12 * scale)
+          cg.scaleBy(x: scale, y: -scale)
+          let path = UIBezierPath()
+          path.move(to: CGPoint(x: -12, y: 0))
+          path.addQuadCurve(to: CGPoint(x: 12, y: 0), controlPoint: CGPoint(x: 0, y: -12 * 0.64))
+          path.addQuadCurve(to: CGPoint(x: -12, y: 0), controlPoint: CGPoint(x: 0, y: 12 * 0.64))
+          cg.setFillColor(fill)
+          cg.addPath(path.cgPath)
+          cg.fillPath()
+          cg.setStrokeColor(UIColor.black.withAlphaComponent(0.18).cgColor)
+          cg.setLineWidth(1.0)
+          cg.setLineCap(.round)
+          cg.move(to: CGPoint(x: -12 * 0.92, y: 0))
+          cg.addLine(to: CGPoint(x: 12 * 0.8, y: 0))
+          cg.strokePath()
+        }
+      }
+    case "sore":
+      let snow = color("snow")
+      let shadow = color("shadow")
+      let baseR: CGFloat = 4
+      snowSprite = makeRGBASprite(width: 24, height: 24, scale: scale) { cg in
+        cg.setShadow(
+          offset: CGSize(width: 0, height: -(baseR / 8) * scale),
+          blur: (baseR * 0.75 * 2) * scale,
+          color: shadow)
+        cg.setFillColor(snow)
+        cg.fillEllipse(
+          in: CGRect(
+            x: (12 - baseR) * scale, y: (12 - baseR) * scale,
+            width: 2 * baseR * scale, height: 2 * baseR * scale))
+      }
+      clumpSprite = makeRGBASprite(width: 32, height: 32, scale: scale) { cg in
+        cg.setShadow(
+          offset: CGSize(width: 0, height: -(baseR / 8) * scale),
+          blur: 6 * scale,
+          color: shadow)
+        cg.beginTransparencyLayer(auxiliaryInfo: nil)
+        cg.setFillColor(snow)
+        cg.fillEllipse(in: CGRect(x: 12 * scale, y: 12 * scale, width: 8 * scale, height: 8 * scale))
+        let subR = baseR * 0.7
+        cg.fillEllipse(
+          in: CGRect(
+            x: (16 + baseR * 0.7 - subR) * scale,
+            y: (16 - baseR * 0.2 - subR) * scale,
+            width: 2 * subR * scale,
+            height: 2 * subR * scale))
+        cg.endTransparencyLayer()
+      }
+    case "tired":
+      let drop = color("drop")
+      let highlight = color("highlight")
+      dripSprite = makeRGBASprite(width: 8, height: 8, scale: scale) { cg in
+        cg.setFillColor(drop)
+        cg.fillEllipse(in: CGRect(x: 0, y: 0, width: 8 * scale, height: 8 * scale))
+        cg.setFillColor(highlight)
+        let hr: CGFloat = 4 * 0.32
+        cg.fillEllipse(
+          in: CGRect(
+            x: (4 - 4 * 0.35 - hr) * scale,
+            y: (4 + 4 * 0.4 - hr) * scale,
+            width: 2 * hr * scale,
+            height: 2 * hr * scale))
+      }
+    default:
+      break
+    }
+  }
+
   private func ambient() {
     layer.sublayers = nil
+    particles.sublayers = nil
     let age = config["age"] as! Double
     let w = config["width"] as! Double
     let h = config["height"] as? Double ?? Double(bounds.height)
-    if let occluders = config["occluders"] as? [[Double]], !occluders.isEmpty {
+    let scale = displayScale
+    let mood = config["mood"] as? String ?? ""
+
+    particles.frame = CGRect(x: 0, y: 0, width: w, height: h)
+    particles.masksToBounds = true
+    particles.allowsGroupOpacity = false
+    prepareSprites(mood: mood, scale: scale)
+
+    if let occluders = config["occluders"] as? [[Double]], !occluders.isEmpty, w > 0, h > 0 {
       let path = CGMutablePath()
       path.addRect(CGRect(x: 0, y: 0, width: w, height: h))
       for o in occluders where o.count >= 5 && o[2] > 0 && o[3] > 0 {
@@ -70,13 +218,28 @@ private final class WeatherView: UIView, FlutterPlatformView {
           in: CGRect(x: o[0], y: o[1], width: o[2], height: o[3]),
           cornerWidth: r, cornerHeight: r)
       }
-      let mask = CAShapeLayer()
-      mask.fillRule = .evenOdd
-      mask.path = path
-      particles.mask = mask
+      let pw = max(1, Int(ceil(w * scale)))
+      let ph = max(1, Int(ceil(h * scale)))
+      if let ctx = CGContext(
+        data: nil, width: pw, height: ph, bitsPerComponent: 8, bytesPerRow: 0,
+        space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.alphaOnly.rawValue)
+      {
+        ctx.translateBy(x: 0, y: CGFloat(ph))
+        ctx.scaleBy(x: scale, y: -scale)
+        ctx.setFillColor(UIColor.black.cgColor)
+        ctx.addPath(path)
+        ctx.fillPath(using: .evenOdd)
+        let mask = CALayer()
+        mask.frame = CGRect(x: 0, y: 0, width: w, height: h)
+        mask.contents = ctx.makeImage()
+        particles.mask = mask
+      } else {
+        particles.mask = nil
+      }
     } else {
       particles.mask = nil
     }
+
     func cycle(_ layer: CALayer, _ field: String, _ duration: Double, _ value: (Double) -> Double) {
       let a = CAKeyframeAnimation(keyPath: field)
       a.values = (0...96).map { value(Double($0) * duration / 96) }
@@ -91,11 +254,11 @@ private final class WeatherView: UIView, FlutterPlatformView {
       g.startPoint = CGPoint(x: 0.5, y: 0.5)
       g.endPoint = CGPoint(x: 1, y: 1)
       g.colors = [color(key), color(key).copy(alpha: 0)!]
-      layer.addSublayer(g)
       return g
     }
-    if config["mood"] as? String == "great" {
+    if mood == "great" {
       let glow = gradient("glow", CGRect(x: w * 0.84 - 320, y: 70 - 320, width: 640, height: 640))
+      layer.addSublayer(glow)
       cycle(glow, "transform.scale", 2 * .pi / 0.7) { 1 + 0.04 * sin((age + $0) * 0.7) }
     }
     guard let texture = config["fog"] as? FlutterStandardTypedData else { return }
@@ -104,10 +267,12 @@ private final class WeatherView: UIView, FlutterPlatformView {
     for row in config["layers"] as! [[Double]] {
       let fog = CALayer()
       fog.bounds = CGRect(x: 0, y: 0, width: 2 * width, height: row[3])
-      fog.opacity = Float(row[2])
+      fog.allowsGroupOpacity = false
+      let stripAlpha = Float(row[2])
       for i in 0...1 {
         let strip = CALayer()
         strip.contents = image
+        strip.opacity = stripAlpha
         strip.frame = CGRect(x: Double(i) * width, y: 0, width: width, height: row[3])
         fog.addSublayer(strip)
       }
@@ -121,12 +286,13 @@ private final class WeatherView: UIView, FlutterPlatformView {
       fog.add(a, forKey: "drift")
       cycle(fog, "position.y", 2 * .pi / 0.15) { row[0] + 6 * sin((age + $0) * 0.15 + row[4] * 6) }
     }
-    if let l = config["ledge"] as? [Double] {
-      let g = gradient("edge", CGRect(x: l[0], y: l[1] - 20, width: l[2] - l[0], height: 40))
-      let mask = CALayer()
-      mask.backgroundColor = UIColor.black.cgColor
-      mask.frame = CGRect(x: 0, y: 0, width: g.bounds.width, height: 22)
-      g.mask = mask
+    if let l = config["ledge"] as? [Double], l[2] > l[0] {
+      let clip = CALayer()
+      clip.frame = CGRect(x: l[0], y: l[1] - 20, width: l[2] - l[0], height: 22)
+      clip.masksToBounds = true
+      let g = gradient("edge", CGRect(x: 0, y: 0, width: clip.bounds.width, height: 40))
+      clip.addSublayer(g)
+      layer.addSublayer(clip)
     }
   }
 
@@ -135,7 +301,7 @@ private final class WeatherView: UIView, FlutterPlatformView {
   ) {
     let mood = config["mood"] as! String
     let start = CACurrentMediaTime()
-    let scale = window?.screen.scale ?? UIScreen.main.scale
+    let scale = displayScale
     particles.sublayers = nil
     for track in tracks {
       track.data.withUnsafeBytes { raw in
@@ -148,6 +314,7 @@ private final class WeatherView: UIView, FlutterPlatformView {
           return
         }
         let item = CALayer()
+        item.allowsGroupOpacity = false
         item.position = CGPoint(x: -100, y: -100)
         particles.addSublayer(item)
         func animate(_ target: CALayer, _ field: String, _ value: (Int) -> Any) {
@@ -171,61 +338,44 @@ private final class WeatherView: UIView, FlutterPlatformView {
         } else {
           item.opacity = t[9]
         }
-        func dot(
-          _ radius: CGFloat, _ key: String, x: CGFloat = 0, y: CGFloat = 0, opacity: Float = 1
-        ) {
-          let circle = CALayer()
-          circle.frame = CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2)
-          circle.cornerRadius = radius
-          circle.backgroundColor = color(key)
-          circle.opacity = opacity
-          item.addSublayer(circle)
-        }
-        func shape(
-          _ path: UIBezierPath, _ fill: CGColor?, _ stroke: CGColor? = nil, _ width: CGFloat = 1
-        ) {
-          let s = CAShapeLayer()
-          s.path = path.cgPath
-          s.fillColor = fill
-          s.strokeColor = stroke
-          s.lineWidth = width
-          s.lineCap = .round
-          item.addSublayer(s)
-        }
         switch mood {
         case "great":
-          dot(4 * r, "mote", opacity: 41 / 255)
-          dot(r, "mote", opacity: 230 / 255)
           if (0..<count).contains(where: { t[10 + $0 * 5] > 0 }) {
+            let glow = CALayer()
+            glow.bounds = CGRect(x: 0, y: 0, width: 8 * r, height: 8 * r)
+            glow.contents = moteSprite
+            item.addSublayer(glow)
+            let moteColor = color("mote")
             for horizontal in [true, false] {
               let bar = CALayer()
-              bar.backgroundColor = color("mote")
+              bar.backgroundColor = moteColor
               bar.opacity = 0.7
               bar.bounds = CGRect(x: 0, y: 0, width: horizontal ? 2 : 1, height: horizontal ? 1 : 2)
               item.addSublayer(bar)
               animate(bar, horizontal ? "transform.scale.x" : "transform.scale.y") { t[$0 + 3] }
             }
+          } else {
+            item.bounds = CGRect(x: 0, y: 0, width: 8 * r, height: 8 * r)
+            item.contents = moteSprite
           }
         case "good":
-          let path = UIBezierPath()
-          path.move(to: CGPoint(x: -r, y: 0))
-          path.addQuadCurve(to: CGPoint(x: r, y: 0), controlPoint: CGPoint(x: 0, y: -r * 0.64))
-          path.addQuadCurve(to: CGPoint(x: -r, y: 0), controlPoint: CGPoint(x: 0, y: r * 0.64))
-          shape(path, color("leaves", index: Int(t[4])))
-          let line = UIBezierPath()
-          line.move(to: CGPoint(x: -r * 0.92, y: 0))
-          line.addLine(to: CGPoint(x: r * 0.8, y: 0))
-          shape(line, nil, UIColor.black.withAlphaComponent(0.18).cgColor, 0.8)
+          if !leafSprites.isEmpty {
+            let k = r / 12
+            item.bounds = CGRect(x: 0, y: 0, width: 28 * k, height: 24 * k)
+            item.contents = leafSprites[max(0, Int(t[4])) % leafSprites.count]
+          }
           animate(item, "transform.rotation") { t[$0 + 3] }
           animate(item, "transform.scale.y") { t[$0 + 4] }
         case "sore":
-          dot(r, "snow")
-          if kind != 0 { dot(r * 0.7, "snow", x: r * 0.7, y: r * 0.2) }
-          item.contentsScale = scale
-          item.shadowColor = color("shadow")
-          item.shadowOpacity = 1
-          item.shadowOffset = CGSize(width: 0, height: r / 8)
-          item.shadowRadius = kind == 0 ? r * 0.75 : 3
+          if kind == 0 {
+            let s = 6 * r
+            item.bounds = CGRect(x: 0, y: 0, width: s, height: s)
+            item.contents = snowSprite
+          } else {
+            let s = 8 * r
+            item.bounds = CGRect(x: 0, y: 0, width: s, height: s)
+            item.contents = clumpSprite
+          }
         default:
           if streak {
             let dx = CGFloat(t[6])
@@ -241,8 +391,8 @@ private final class WeatherView: UIView, FlutterPlatformView {
             item.cornerRadius = 1
             item.backgroundColor = color("rain")
           } else {
-            dot(r, "drop")
-            dot(r * 0.32, "highlight", x: -r * 0.35, y: -r * 0.4)
+            item.bounds = CGRect(x: 0, y: 0, width: 2 * r, height: 2 * r)
+            item.contents = dripSprite
             animate(item, "transform.scale.y") { t[$0 + 4] }
           }
         }
@@ -274,26 +424,52 @@ private final class WeatherView: UIView, FlutterPlatformView {
         }
         let a = CAKeyframeAnimation(keyPath: "path")
         var paths = [CGPath]()
+        paths.reserveCapacity(frames + 1)
         for frame in 0...frames {
           let path = CGMutablePath()
           let floor = l[1] + (snow ? 0.6 : 0.8)
-          if fill { path.move(to: CGPoint(x: left - 3, y: floor)) }
-          var last = CGPoint.zero
-          for i in 0..<n {
-            let p = CGPoint(
-              x: left + (Double(i) + 0.5) * step, y: l[1] - Double(bins[frame * n + i]))
-            if i == 0 {
-              if fill { path.addLine(to: p) } else { path.move(to: p) }
-            } else {
-              path.addQuadCurve(
-                to: CGPoint(x: (p.x + last.x) / 2, y: (p.y + last.y) / 2), control: last)
-            }
-            last = p
-          }
-          path.addLine(to: last)
           if fill {
+            path.move(to: CGPoint(x: left - 3, y: floor))
+            var last = CGPoint.zero
+            for i in 0..<n {
+              let p = CGPoint(
+                x: left + (Double(i) + 0.5) * step, y: l[1] - Double(bins[frame * n + i]))
+              if i == 0 {
+                path.addLine(to: p)
+              } else {
+                path.addQuadCurve(
+                  to: CGPoint(x: (p.x + last.x) / 2, y: (p.y + last.y) / 2), control: last)
+              }
+              last = p
+            }
+            path.addLine(to: last)
             path.addLine(to: CGPoint(x: right + 3, y: floor))
             path.closeSubpath()
+          } else {
+            // Only stroke contiguous wet runs so dry ledge segments never show a white line.
+            var i = 0
+            while i < n {
+              if bins[frame * n + i] <= 0.05 {
+                i += 1
+                continue
+              }
+              let runStart = i
+              while i < n && bins[frame * n + i] > 0.05 { i += 1 }
+              let runEnd = i - 1
+              let startX = left + Double(runStart) * step
+              var last = CGPoint(x: startX, y: l[1])
+              path.move(to: last)
+              for j in runStart...runEnd {
+                let p = CGPoint(
+                  x: left + (Double(j) + 0.5) * step, y: l[1] - Double(bins[frame * n + j]))
+                path.addQuadCurve(
+                  to: CGPoint(x: (p.x + last.x) / 2, y: (p.y + last.y) / 2), control: last)
+                last = p
+              }
+              let endX = left + Double(runEnd + 1) * step
+              let endPt = CGPoint(x: endX, y: l[1])
+              path.addQuadCurve(to: endPt, control: last)
+            }
           }
           paths.append(path)
         }
@@ -304,6 +480,16 @@ private final class WeatherView: UIView, FlutterPlatformView {
         a.isRemovedOnCompletion = false
         surface.path = paths.last
         surface.add(a, forKey: "pool")
+        if snow {
+          let sa = CAKeyframeAnimation(keyPath: "shadowPath")
+          sa.values = paths
+          sa.beginTime = start
+          sa.duration = 1
+          sa.fillMode = .forwards
+          sa.isRemovedOnCompletion = false
+          surface.shadowPath = paths.last
+          surface.add(sa, forKey: "poolShadow")
+        }
         particles.addSublayer(surface)
       }
     }

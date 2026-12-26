@@ -1,10 +1,17 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yours/l10n/app_localizations.dart';
+import 'package:yours/main.dart'
+    show
+        configureYoursImageCache,
+        evictYoursImageCache,
+        kYoursImageCacheMaxBytes,
+        kYoursImageCacheMaxEntries;
 import 'package:yours/redesign/data/app_database.dart';
 import 'package:yours/redesign/data/app_update_service.dart';
 import 'package:yours/redesign/data/backup_service.dart';
@@ -1654,6 +1661,164 @@ void main() {
     expect((d1Rect.top - d2Rect.top).abs(), lessThan(8));
     expect(d2Rect.left, greaterThan(d1Rect.right));
     expect(tester.takeException(), isNull);
+  });
+
+  test('configureYoursImageCache bounds ImageCache and evictYoursImageCache clears entries', () {
+    final cache = PaintingBinding.instance.imageCache;
+    final prevEntries = cache.maximumSize;
+    final prevBytes = cache.maximumSizeBytes;
+    addTearDown(() {
+      cache.maximumSize = prevEntries;
+      cache.maximumSizeBytes = prevBytes;
+    });
+
+    configureYoursImageCache();
+    expect(cache.maximumSize, kYoursImageCacheMaxEntries);
+    expect(cache.maximumSizeBytes, kYoursImageCacheMaxBytes);
+
+    final onePxPng = base64Decode(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==',
+    );
+    final provider = MemoryImage(onePxPng);
+    final stream = provider.resolve(ImageConfiguration.empty);
+    final listener = ImageStreamListener((_, _) {});
+    stream.addListener(listener);
+    expect(cache.liveImageCount, greaterThanOrEqualTo(1));
+
+    evictYoursImageCache();
+    expect(cache.currentSize, 0);
+    expect(cache.currentSizeBytes, 0);
+    expect(cache.liveImageCount, 0);
+    stream.removeListener(listener);
+  });
+
+  testWidgets(
+    'iOS YoursMoodField unmounts UiKitView when TickerMode is disabled or scrolled offscreen',
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    (tester) async {
+      final scrollController = ScrollController();
+      addTearDown(scrollController.dispose);
+      final tickerEnabled = ValueNotifier<bool>(true);
+      addTearDown(tickerEnabled.dispose);
+
+      await tester.pumpWidget(
+        _testApp(
+          ValueListenableBuilder<bool>(
+            valueListenable: tickerEnabled,
+            builder: (context, enabled, _) {
+              return TickerMode(
+                enabled: enabled,
+                child: SingleChildScrollView(
+                  controller: scrollController,
+                  child: Column(
+                    children: [
+                      SizedBox(
+                        height: 360,
+                        child: YoursMoodField(
+                          mood: WorkoutMood.great,
+                          scroll: scrollController,
+                        ),
+                      ),
+                      const SizedBox(height: 1000),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.byType(UiKitView), findsOneWidget);
+
+      // Covering Home with an opaque route or switching tabs disables TickerMode.
+      tickerEnabled.value = false;
+      await tester.pump();
+      expect(find.byType(UiKitView), findsNothing);
+
+      // Returning to Home restores UiKitView.
+      tickerEnabled.value = true;
+      await tester.pump();
+      expect(find.byType(UiKitView), findsOneWidget);
+
+      // Scrolling past hero (>360) also tears down offscreen UiKitView.
+      scrollController.jumpTo(420);
+      await tester.pump();
+      expect(find.byType(UiKitView), findsNothing);
+
+      scrollController.jumpTo(0);
+      await tester.pump();
+      expect(find.byType(UiKitView), findsOneWidget);
+    },
+  );
+
+  testWidgets('exercise detail thumbnail decodes via display-bounded ResizeImage', (tester) async {
+    final db = CustomExerciseDatabase.inMemory(NativeDatabase.memory());
+    addTearDown(db.close);
+    final repository = _NoSeedExerciseRepository(db);
+    await repository.saveExercise(
+      CustomExerciseModel(
+        chineseName: '带图动作',
+        bodyPart: '胸',
+        equipment: '哑铃',
+        primaryMuscles: '胸大肌',
+        description: '',
+        imagePaths: ['/tmp/nonexistent-exercise-thumb.jpg'],
+      ),
+    );
+
+    await tester.pumpWidget(_testApp(ExerciseLibraryPage(repository: repository)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('exercise-part-胸')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('带图动作'));
+    await tester.pumpAndSettle();
+
+    final imageFinder = find.byWidgetPredicate(
+      (w) => w is Image && w.image is ResizeImage,
+    );
+    expect(imageFinder, findsOneWidget);
+    final resized = tester.widget<Image>(imageFinder).image as ResizeImage;
+    expect(resized.policy, ResizeImagePolicy.fit);
+    expect(resized.allowUpscaling, isFalse);
+  });
+
+  testWidgets('home suppresses sub-minute clockTick rebuilds during active workout', (
+    tester,
+  ) async {
+    final db = LocalTrainingDatabase.inMemory(NativeDatabase.memory());
+    locator.registerSingleton<LocalTrainingDatabase>(db);
+    try {
+      final repository = _NoSeedTrainingRepository(db);
+      final plan = LocalTrainingPlanModel(name: '首页分钟节流计划', totalWeeks: 1, daysPerWeek: 1);
+      plan.days['1-1'] = LocalTrainingDayModel(
+        week: 1,
+        day: 1,
+        name: '推日',
+        actions: [LocalTrainingActionModel(name: '卧推')],
+      );
+      await repository.savePlan(plan);
+      final savedPlan = (await repository.getPlans()).single;
+      final day = savedPlan.days.values.single;
+      await LocalGymSessionController.instance.startOrResume(savedPlan, day);
+
+      await tester.pumpWidget(_testApp(HomePage(repository: repository)));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('进行中'), findsOneWidget);
+
+      // Clear frame flag, emit a sub-minute clockTick, and verify Home schedules zero frames.
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      LocalGymSessionController.instance.clockTick.value++;
+      expect(tester.binding.hasScheduledFrame, isFalse);
+    } finally {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      if (LocalGymSessionController.instance.isActive) {
+        await LocalGymSessionController.instance.finishSessionLocal(note: 'clockTick cleanup');
+      }
+      await locator.reset();
+      await db.close();
+    }
   });
 }
 

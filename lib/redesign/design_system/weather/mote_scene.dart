@@ -203,7 +203,7 @@ class MoteScene extends WeatherScene {
 
     final atlas = resources.ensureAtlas(
       palette,
-      resources.atlasScale > 0 ? resources.atlasScale : 1,
+      resources.pixelRatio,
     );
     final spriteScale = resources.atlasScale;
     final srcRect = resources.moteRect;

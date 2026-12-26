@@ -166,10 +166,25 @@ class YoursWorkoutDeckCardShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (pose.opacity <= 0.001) {
+      return const SizedBox.shrink();
+    }
     final tier = YoursGlassTier.of(context);
     final palette = context.yoursPalette;
     final isDark = palette.brightness == Brightness.dark;
-    final dimAlpha = isDark ? pose.dim * 0.50 : pose.dim;
+    final hasDepthBlur = tier == YoursGlassTier.full && pose.blurSigma >= 0.35;
+    final useBackSnapshot =
+        hasDepthBlur &&
+        !live &&
+        backInsets != null &&
+        (defaultTargetPlatform == TargetPlatform.iOS ||
+            defaultTargetPlatform == TargetPlatform.android) &&
+        !kIsWeb;
+    final rawDimAlpha = isDark ? pose.dim * 0.50 : pose.dim;
+    // Quantize back-card dim in lockstep with depth blur steps so dragging or
+    // spring-settling the deck doesn't invalidate and re-rasterize 3x full-card
+    // GPU textures on every 120Hz frame.
+    final dimAlpha = useBackSnapshot ? (rawDimAlpha * 20).round() / 20 : rawDimAlpha;
     Widget inner = child;
     if (dimAlpha > 0.005) {
       inner = Stack(
@@ -188,23 +203,20 @@ class YoursWorkoutDeckCardShell extends StatelessWidget {
       );
     }
 
-    Widget content = RepaintBoundary(child: inner);
-    if (tier == YoursGlassTier.full && pose.blurSigma >= 0.35) {
+    Widget content = useBackSnapshot ? inner : RepaintBoundary(child: inner);
+    if (hasDepthBlur) {
       final qSigma = (pose.blurSigma * 4).round() / 4;
       content = ImageFiltered(
         imageFilter: ui.ImageFilter.blur(sigmaX: qSigma, sigmaY: qSigma),
         child: content,
       );
-      if (!live &&
-          backInsets != null &&
-          (defaultTargetPlatform == TargetPlatform.iOS ||
-              defaultTargetPlatform == TargetPlatform.android) &&
-          !kIsWeb) {
+      if (useBackSnapshot) {
         // A fixed margin avoids reallocating the texture as the blur changes.
         final margin = (3 * _maxDepthSigma).ceilToDouble();
         content = _CardBackSnapshot(
           key: ValueKey((context.yoursGlass, palette, MediaQuery.devicePixelRatioOf(context))),
           insets: backInsets! + EdgeInsets.all(margin),
+          sigma: qSigma,
           dim: dimAlpha,
           child: content,
         );
@@ -256,10 +268,12 @@ class _CardBackSnapshot extends StatefulWidget {
   const _CardBackSnapshot({
     super.key,
     required this.insets,
+    required this.sigma,
     required this.dim,
     required this.child,
   });
 
+  final double sigma;
   final double dim;
 
   final EdgeInsets insets;
@@ -275,7 +289,9 @@ class _CardBackSnapshotState extends State<_CardBackSnapshot> {
   @override
   void didUpdateWidget(_CardBackSnapshot oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.dim != oldWidget.dim || widget.insets != oldWidget.insets) {
+    if (widget.sigma != oldWidget.sigma ||
+        widget.dim != oldWidget.dim ||
+        widget.insets != oldWidget.insets) {
       _snapshot.clear();
     }
   }
@@ -495,8 +511,13 @@ class _YoursWorkoutRestFrostOverlayState extends State<YoursWorkoutRestFrostOver
     final rest = context.findAncestorRenderObjectOfType<_RestLayers>()!;
     final size = rest.size;
     final image = await rest.capture(scene, _filter(context, 1), context.yoursGlass.frost);
-    final bytes = await image.toByteData();
-    image.dispose();
+    final ByteData? rawBytes;
+    try {
+      rawBytes = await image.toByteData();
+    } finally {
+      image.dispose();
+    }
+    final bytes = rawBytes;
     if (!mounted || _captureKey != key || bytes == null) {
       return;
     }
@@ -535,6 +556,8 @@ class _YoursWorkoutRestFrostOverlayState extends State<YoursWorkoutRestFrostOver
   @override
   void dispose() {
     widget.clockTick?.removeListener(_onClockTick);
+    _captureKey = null;
+    _wave = null;
     _waveTicker.dispose();
     _drainOutCtrl.dispose();
     _repaintTick.dispose();
@@ -563,20 +586,27 @@ class _YoursWorkoutRestFrostOverlayState extends State<YoursWorkoutRestFrostOver
   @override
   Widget build(BuildContext context) {
     final alpha = widget.opacity.clamp(0.0, 1.0);
+    final tickerEnabled = TickerMode.valuesOf(context).enabled;
+    final tier = YoursGlassTier.of(context);
+    final palette = context.yoursPalette;
+    final g = context.yoursGlass;
     final native =
+        tickerEnabled &&
         widget.active &&
         widget.durationSeconds > 0 &&
         !kIsWeb &&
         defaultTargetPlatform == TargetPlatform.iOS &&
         !_disableAnimations &&
         !_touching &&
-        YoursGlassTier.of(context) != YoursGlassTier.off &&
+        tier != YoursGlassTier.off &&
         MediaQuery.viewInsetsOf(context).bottom == 0 &&
         ModalRoute.isCurrentOf(context) == true;
     final key = native
         ? (
-            MediaQuery.of(context),
-            Theme.of(context),
+            MediaQuery.sizeOf(context),
+            MediaQuery.devicePixelRatioOf(context),
+            palette,
+            g,
             Localizations.localeOf(context),
             widget.durationSeconds,
           )
@@ -589,7 +619,12 @@ class _YoursWorkoutRestFrostOverlayState extends State<YoursWorkoutRestFrostOver
         unawaited(_capture(key));
       }
     }
-    final animate = (widget.active || _exiting) && !_disableAnimations && !_ready && alpha > 0.01;
+    final animate =
+        tickerEnabled &&
+        (widget.active || _exiting) &&
+        !_disableAnimations &&
+        !_ready &&
+        alpha > 0.01;
     if (animate && !_waveTicker.isActive) {
       _waveTicker.start();
     } else if (!animate && _waveTicker.isActive) {
@@ -598,8 +633,6 @@ class _YoursWorkoutRestFrostOverlayState extends State<YoursWorkoutRestFrostOver
     if ((!widget.active && !_exiting) || alpha <= 0.01) {
       return const SizedBox.shrink();
     }
-    final g = context.yoursGlass;
-    final tier = YoursGlassTier.of(context);
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
 
     final useBlur = widget.isFront && tier != YoursGlassTier.off;
@@ -731,19 +764,21 @@ class YoursWorkoutRestControlBar extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: AnimatedBuilder(
-                animation: clockTick,
-                builder: (context, _) {
-                  return Text(
-                    countdownText(),
-                    textScaler: TextScaler.noScaling,
-                    style: context.yoursTextStyles.timerNumber.copyWith(
-                      color: palette.fg,
-                      fontSize: 34,
-                      height: 1.05,
-                    ),
-                  );
-                },
+              child: RepaintBoundary(
+                child: AnimatedBuilder(
+                  animation: clockTick,
+                  builder: (context, _) {
+                    return Text(
+                      countdownText(),
+                      textScaler: TextScaler.noScaling,
+                      style: context.yoursTextStyles.timerNumber.copyWith(
+                        color: palette.fg,
+                        fontSize: 34,
+                        height: 1.05,
+                      ),
+                    );
+                  },
+                ),
               ),
             ),
             const SizedBox(width: 6),
@@ -874,20 +909,22 @@ class _YoursWorkoutSheenOverlayState extends State<YoursWorkoutSheenOverlay>
   @override
   Widget build(BuildContext context) {
     return IgnorePointer(
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(widget.radius),
-        child: AnimatedBuilder(
-          animation: _controller,
-          builder: (context, _) {
-            if (!_controller.isAnimating) {
-              return const SizedBox.shrink();
-            }
-            return CustomPaint(
-              painter: _SheenPainter(progress: Curves.easeOut.transform(_controller.value)),
-              child: const SizedBox.expand(),
-            );
-          },
-        ),
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) {
+          if (!_controller.isAnimating) {
+            return const SizedBox.shrink();
+          }
+          return RepaintBoundary(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(widget.radius),
+              child: CustomPaint(
+                painter: _SheenPainter(progress: Curves.easeOut.transform(_controller.value)),
+                child: const SizedBox.expand(),
+              ),
+            ),
+          );
+        },
       ),
     );
   }

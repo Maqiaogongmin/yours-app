@@ -47,7 +47,7 @@ class FogScene extends WeatherScene {
     final fogImg = resources.ensureFogTexture(
       size.width,
       palette,
-      resources.atlasScale > 0 ? resources.atlasScale : 1,
+      resources.pixelRatio,
     );
     final w2 = resources.fogLogicalWidth;
     if (w2 <= 0) {

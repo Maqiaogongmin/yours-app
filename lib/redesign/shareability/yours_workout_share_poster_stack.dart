@@ -59,7 +59,7 @@ class _PosterStackState extends State<_PosterStack> with TickerProviderStateMixi
   late final ValueNotifier<int> _frontNotifier;
   late final ValueNotifier<double> _scaleNotifier;
   late final Map<PosterKind, GlobalKey> _boundaryKeys;
-  final _staticBacks = useYoursGlassRasterCache ? SnapshotController(allowSnapshotting: true) : null;
+  final _staticBacks = SnapshotController(allowSnapshotting: true);
   Timer? _spreadTimer;
   ui.Image? _shadow;
   bool _zoomingIn = true;
@@ -72,14 +72,19 @@ class _PosterStackState extends State<_PosterStack> with TickerProviderStateMixi
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _staticBacks?.clear();
+    _staticBacks.clear();
     _shadow?.dispose();
     _shadow = _paintSlotShadow(context.yoursPalette);
+  }
+
+  void _clearStaticBacks() {
+    _staticBacks.clear();
   }
 
   @override
   void initState() {
     super.initState();
+    yoursRimRefractionReady.addListener(_clearStaticBacks);
     _frontNotifier = ValueNotifier<int>(widget.frontIndex);
     _scaleNotifier = ValueNotifier<double>(_baseScale);
     _boundaryKeys = {for (final k in widget.kinds) k: GlobalKey()};
@@ -168,10 +173,11 @@ class _PosterStackState extends State<_PosterStack> with TickerProviderStateMixi
 
   @override
   void dispose() {
+    yoursRimRefractionReady.removeListener(_clearStaticBacks);
     widget.routeAnim.removeStatusListener(_onRouteStatusChanged);
     _spreadTimer?.cancel();
     _shadow?.dispose();
-    _staticBacks?.dispose();
+    _staticBacks.dispose();
     _frontNotifier.dispose();
     _scaleNotifier.dispose();
     _posCtrl.dispose();
@@ -281,9 +287,10 @@ class _PosterStackState extends State<_PosterStack> with TickerProviderStateMixi
                 _SharePosterView(
                   data: widget.data,
                   kind: kind,
-                  snapshot: !isFront && kind != PosterKind.mood &&
+                  snapshot: !isFront &&
+                          kind != PosterKind.mood &&
                           (kind != PosterKind.photo || widget.photoPath == null) &&
-                          widget.layouts[kind]!.revision.value == 0
+                          widget.recentlyRestored[kind] == null
                       ? _staticBacks
                       : null,
                   posterIndex: i,

@@ -1,5 +1,6 @@
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yours/l10n/app_localizations.dart';
 import 'package:yours/redesign/data/app_database.dart';
@@ -373,4 +374,161 @@ void main() {
       await cleanUpWorkout(tester, seeded.db);
     }
   });
+
+  testWidgets(
+    'iOS stationary workout mode schedules zero idle frames, skips rear card bodies, and isolates 1Hz clock repaints',
+    (tester) async {
+      final seeded = await seedWorkout(restSeconds: 90);
+      try {
+        await tester.pumpWidget(buildApp(LocalGymModePage(plan: seeded.plan, day: seeded.day)));
+        await tester.pump();
+        await pumpSpringSettle(tester);
+
+        // Stationary on iOS uses native scrubber pulse and schedules zero Flutter frames.
+        expect(tester.binding.hasScheduledFrame, isFalse);
+
+        // Only the front card mounts interactive steppers & rest overlay; empty rear cards skip them.
+        expect(find.byType(YoursWorkoutStepperField), findsNWidgets(2));
+        expect(find.byType(YoursRestLayers), findsOneWidget);
+        expect(find.byType(SnapshotWidget), findsNWidgets(3));
+
+        // Elapsed clock and workout scene sit in separate RepaintBoundaries so 1Hz ticks
+        // do not dirty the root YoursWorkoutScene or front glass card.
+        RenderRepaintBoundary nearestBoundary(Finder finder) {
+          RenderObject? node = tester.renderObject(finder);
+          while (node != null && node is! RenderRepaintBoundary) {
+            node = node.parent;
+          }
+          return node! as RenderRepaintBoundary;
+        }
+
+        final sceneBoundary =
+            tester.renderObject(find.byType(YoursWorkoutScene)) as RenderRepaintBoundary;
+        final clockBoundary = nearestBoundary(find.byKey(const ValueKey('gym-elapsed-clock')));
+        final frontCardBoundary = nearestBoundary(find.byType(YoursWorkoutStepperField).first);
+        expect(clockBoundary, isNot(same(sceneBoundary)));
+        expect(clockBoundary, isNot(same(frontCardBoundary)));
+
+        final session = LocalGymSessionController.instance;
+        final tick = session.clockTick.value;
+        await tester.pump(const Duration(seconds: 1));
+        expect(session.clockTick.value, tick + 1);
+        expect(tester.binding.hasScheduledFrame, isFalse);
+      } finally {
+        await cleanUpWorkout(tester, seeded.db);
+      }
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  testWidgets(
+    'back-card snapshot reuses cached raster across sub-bucket depth changes and disposes on live transition',
+    (tester) async {
+      var paints = 0;
+      Widget buildCard(double d, {required bool live}) {
+        return buildApp(
+          Center(
+            child: SizedBox(
+              width: 300,
+              height: 360,
+              child: Builder(
+                builder: (context) => YoursWorkoutDeckCardShell(
+                  live: live,
+                  interactive: live,
+                  backInsets: live ? null : YoursGlassSurface.cardShadowInsets(context),
+                  pose: poseFor(d, const Size(300, 360)),
+                  child: CustomPaint(
+                    painter: _CountingPainter(() => paints++),
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+
+      // Initial back-card capture at d = 1.40 (blurSigma = 1.26 -> qSigma = 1.25, qDim = 0.20).
+      await tester.pumpWidget(buildCard(1.40, live: false));
+      expect(find.byType(SnapshotWidget), findsOneWidget);
+      expect(paints, 1);
+
+      // Sub-bucket micro-drag (d = 1.42 -> qSigma = 1.25, qDim = 0.20) reuses cached ui.Image!
+      await tester.pumpWidget(buildCard(1.42, live: false));
+      expect(paints, 1);
+
+      // Crossing quantized depth step (d = 2.0 -> qSigma = 1.75, qDim = 0.30) recaptures once.
+      await tester.pumpWidget(buildCard(2.0, live: false));
+      expect(paints, 2);
+
+      // Transitioning to live front card unmounts SnapshotWidget cleanly.
+      await tester.pumpWidget(buildCard(0.0, live: true));
+      expect(find.byType(SnapshotWidget), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  testWidgets('TickerMode(enabled: false) pauses scrubber pulse and rest frost wave tickers', (
+    tester,
+  ) async {
+    final position = ValueNotifier<double>(0);
+    addTearDown(position.dispose);
+
+    await tester.pumpWidget(
+      buildApp(
+        TickerMode(
+          enabled: false,
+          child: Column(
+            children: [
+              YoursWorkoutScrubber(
+                positionListenable: position,
+                positionValue: () => position.value,
+                setsPerExercise: const [4],
+                exerciseLabels: const ['卧推'],
+                activeExerciseIndex: 0,
+                segmentStateAt: (i) =>
+                    i == 0 ? ScrubberSegmentState.expected : ScrubberSegmentState.pending,
+                statusColorAt: (_) => Colors.orange,
+                restProgressFraction: () => 0.5,
+                tooltipTextBuilder: (i) => '$i',
+                semanticLabel: '组',
+                semanticValueBuilder: (i) => '$i',
+                onScrubDrag: (_) {},
+                onScrubCommit: (_) {},
+                onStepSemantic: (_) {},
+              ),
+              SizedBox(
+                width: 300,
+                height: 200,
+                child: YoursWorkoutRestFrostOverlay(
+                  active: true,
+                  isFront: true,
+                  durationSeconds: 90,
+                  remainingFraction: () => 0.75,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(tester.binding.hasScheduledFrame, isFalse);
+  });
+}
+
+class _CountingPainter extends CustomPainter {
+  _CountingPainter(this.onPaint);
+
+  final VoidCallback onPaint;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    onPaint();
+    canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0x22FFFFFF));
+  }
+
+  @override
+  bool shouldRepaint(_CountingPainter oldDelegate) => false;
 }

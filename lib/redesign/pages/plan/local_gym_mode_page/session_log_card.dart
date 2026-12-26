@@ -53,6 +53,17 @@ class _LocalGymGlassSetCard extends StatelessWidget {
       GymSetStatus.expected => palette.accent,
       GymSetStatus.pending => palette.subtle,
     };
+    if (empty) {
+      return YoursGlassSurface(
+        radius: kYoursWorkoutCardRadius,
+        tint: tint,
+        live: isFrontLive,
+        empty: true,
+        showShadow: showShadow,
+        shadowOpacity: shadowOpacity,
+        child: const SizedBox.expand(),
+      );
+    }
     final weightController = data.isFreeRecord ? freeWeightCtrl : weightCtrl;
     final secondaryController = data.isFreeRecord ? freeDurationCtrl : repsCtrl;
     final secondaryText = data.isFreeRecord ? data.durationText : data.repsText;
@@ -212,7 +223,7 @@ class _LocalGymGlassSetCard extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Opacity(opacity: contentOpacity, child: cardBody),
+          Opacity(opacity: contentOpacity, child: RepaintBoundary(child: cardBody)),
           Positioned.fill(
             child: YoursRestLayers(
               child: Stack(
@@ -223,7 +234,7 @@ class _LocalGymGlassSetCard extends StatelessWidget {
                     active: isRestingHere,
                     isFront: isFrontLive,
                     opacity: contentOpacity,
-                    clockTick: session.clockTick,
+                    clockTick: isRestingHere ? session.clockTick : null,
                     remainingFraction: () => session.restRemainingFraction,
                   ),
                   if (isRestingHere)

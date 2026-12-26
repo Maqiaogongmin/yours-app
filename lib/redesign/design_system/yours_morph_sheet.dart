@@ -63,67 +63,69 @@ class YoursMorphSheet extends StatelessWidget {
           child: Align(
             alignment: Alignment.bottomCenter,
             heightFactor: 1,
-            child: Container(
-              margin: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-              constraints: BoxConstraints(maxHeight: maxHeight),
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 22),
-              decoration: BoxDecoration(
-                color: context.yoursSurface(YoursSurfaceRole.elevated),
-                borderRadius: BorderRadius.circular(
-                  context.yoursRadius(YoursRadiusRole.sheet),
+            child: RepaintBoundary(
+              child: Container(
+                margin: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                constraints: BoxConstraints(maxHeight: maxHeight),
+                padding: const EdgeInsets.fromLTRB(20, 10, 20, 22),
+                decoration: BoxDecoration(
+                  color: context.yoursSurface(YoursSurfaceRole.elevated),
+                  borderRadius: BorderRadius.circular(
+                    context.yoursRadius(YoursRadiusRole.sheet),
+                  ),
+                  border: Border.all(color: palette.border),
+                  boxShadow: context.yoursSheetShadow,
                 ),
-                border: Border.all(color: palette.border),
-                boxShadow: context.yoursSheetShadow,
-              ),
-              child: SafeArea(
-                top: false,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 38,
-                        height: 5,
-                        decoration: BoxDecoration(
-                          color: palette.border,
-                          borderRadius: BorderRadius.circular(3),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    Flexible(
-                      child: SingleChildScrollView(
-                        padding: EdgeInsets.zero,
-                        keyboardDismissBehavior:
-                            ScrollViewKeyboardDismissBehavior.onDrag,
-                        child: AnimatedSize(
-                          duration: disableAnimations
-                              ? Duration.zero
-                              : const Duration(milliseconds: 360),
-                          curve: const Cubic(0.2, 0.9, 0.25, 1),
-                          alignment: Alignment.bottomCenter,
-                          child: AnimatedSwitcher(
-                            duration: disableAnimations
-                                ? Duration.zero
-                                : const Duration(milliseconds: 220),
-                            switchInCurve: Curves.easeOutCubic,
-                            switchOutCurve: Curves.easeInCubic,
-                            layoutBuilder: (currentChild, previousChildren) {
-                              return Stack(
-                                alignment: Alignment.topCenter,
-                                children: [
-                                  ...previousChildren,
-                                  ?currentChild,
-                                ],
-                              );
-                            },
-                            child: child,
+                child: SafeArea(
+                  top: false,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 38,
+                          height: 5,
+                          decoration: BoxDecoration(
+                            color: palette.border,
+                            borderRadius: BorderRadius.circular(3),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 14),
+                      Flexible(
+                        child: SingleChildScrollView(
+                          padding: EdgeInsets.zero,
+                          keyboardDismissBehavior:
+                              ScrollViewKeyboardDismissBehavior.onDrag,
+                          child: AnimatedSize(
+                            duration: disableAnimations
+                                ? Duration.zero
+                                : const Duration(milliseconds: 360),
+                            curve: const Cubic(0.2, 0.9, 0.25, 1),
+                            alignment: Alignment.bottomCenter,
+                            child: AnimatedSwitcher(
+                              duration: disableAnimations
+                                  ? Duration.zero
+                                  : const Duration(milliseconds: 220),
+                              switchInCurve: Curves.easeOutCubic,
+                              switchOutCurve: Curves.easeInCubic,
+                              layoutBuilder: (currentChild, previousChildren) {
+                                return Stack(
+                                  alignment: Alignment.topCenter,
+                                  children: [
+                                    ...previousChildren,
+                                    ?currentChild,
+                                  ],
+                                );
+                              },
+                              child: child,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

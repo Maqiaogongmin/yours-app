@@ -205,7 +205,10 @@ Future<Uint8List> _defaultExportPosterBytes(
     if (byteData == null) {
       throw StateError(renderFailed);
     }
-    return byteData.buffer.asUint8List();
+    return byteData.buffer.asUint8List(
+      byteData.offsetInBytes,
+      byteData.lengthInBytes,
+    );
   } finally {
     image.dispose();
   }

@@ -90,37 +90,39 @@ class _LocalGymTopBar extends StatelessWidget {
                     .copyWith(fontSize: 17, color: palette.fg),
               ),
             ),
-            ValueListenableBuilder<int>(
-              valueListenable: session.clockTick,
-              builder: (context, _, _) {
-                final showRestPill =
-                    !session.isFinished &&
-                    session.isResting &&
-                    !session.isRestOvertime &&
-                    session.restTargetFlat != activeIndex;
-                return Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (showRestPill) ...[
-                      YoursGlassRestPill(
-                        key: const ValueKey('gym-top-rest-pill'),
-                        text: _formatRestMinutesSeconds(session.restRemainingSeconds),
-                        onTap: onTapRestPill,
+            RepaintBoundary(
+              child: ValueListenableBuilder<int>(
+                valueListenable: session.clockTick,
+                builder: (context, _, _) {
+                  final showRestPill =
+                      !session.isFinished &&
+                      session.isResting &&
+                      !session.isRestOvertime &&
+                      session.restTargetFlat != activeIndex;
+                  return Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (showRestPill) ...[
+                        YoursGlassRestPill(
+                          key: const ValueKey('gym-top-rest-pill'),
+                          text: _formatRestMinutesSeconds(session.restRemainingSeconds),
+                          onTap: onTapRestPill,
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                      Text(
+                        _formatLocalGymDuration(session.elapsed),
+                        key: const ValueKey('gym-elapsed-clock'),
+                        textScaler: TextScaler.noScaling,
+                        style: context.yoursText(YoursTextRole.time).copyWith(
+                          fontSize: 15,
+                          color: palette.muted,
+                        ),
                       ),
-                      const SizedBox(width: 8),
                     ],
-                    Text(
-                      _formatLocalGymDuration(session.elapsed),
-                      key: const ValueKey('gym-elapsed-clock'),
-                      textScaler: TextScaler.noScaling,
-                      style: context.yoursText(YoursTextRole.time).copyWith(
-                        fontSize: 15,
-                        color: palette.muted,
-                      ),
-                    ),
-                  ],
-                );
-              },
+                  );
+                },
+              ),
             ),
             if (!session.isFinished)
               IconButton(

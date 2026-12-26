@@ -67,7 +67,7 @@ class _GymDeckStage extends StatelessWidget {
                         final nearest = deck.nearest;
                         final visible = <int>[
                           for (var i = 0; i < total; i++)
-                            if (i - pos > -2.0 && i - pos < 3.6) i,
+                            if (i - pos > -1.35 && i - pos < 3.6) i,
                         ]..sort((a, b) => b.compareTo(a));
                         final settledFront =
                             !isDraggingCard &&

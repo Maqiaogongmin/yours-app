@@ -149,6 +149,7 @@ extension _SessionServerSyncEventApplier on ServerSyncEventApplier {
   ) async {
     final endedAt = _date(snapshot['endedAt']);
     final note = _asString(snapshot['note']);
+    final remoteMood = _asString(snapshot['mood']);
     final candidates =
         await (db.select(db.localWorkoutSessions)..where(
               (row) =>
@@ -162,6 +163,7 @@ extension _SessionServerSyncEventApplier on ServerSyncEventApplier {
     }
     final logs = _asList(snapshot['logs']).whereType<Map>().toList();
     if (logs.isEmpty) {
+      await _backfillMissingMoodIfNeeded(db, candidates.first, remoteMood);
       return true;
     }
     for (final candidate in candidates) {
@@ -180,9 +182,23 @@ extension _SessionServerSyncEventApplier on ServerSyncEventApplier {
         }
       }
       if (allLogsAlreadyExist) {
+        await _backfillMissingMoodIfNeeded(db, candidate, remoteMood);
         return true;
       }
     }
     return false;
+  }
+
+  Future<void> _backfillMissingMoodIfNeeded(
+    LocalTrainingDatabase db,
+    LocalWorkoutSession candidate,
+    String remoteMood,
+  ) async {
+    if (candidate.mood.isNotEmpty || remoteMood.isEmpty) {
+      return;
+    }
+    await (db.update(db.localWorkoutSessions)..where((row) => row.id.equals(candidate.id))).write(
+      LocalWorkoutSessionsCompanion(mood: Value(remoteMood)),
+    );
   }
 }

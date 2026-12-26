@@ -9,6 +9,7 @@ class _WeatherView extends StatefulWidget {
     required this.controller,
     required this.resources,
     required this.palette,
+    required this.pixelRatio,
     required this.maskOccluders,
     required this.onReady,
   });
@@ -17,6 +18,7 @@ class _WeatherView extends StatefulWidget {
   final HomeWeatherController controller;
   final WeatherRenderResources resources;
   final WeatherPalette palette;
+  final double pixelRatio;
   final bool maskOccluders;
   final VoidCallback onReady;
 
@@ -45,6 +47,7 @@ class _WeatherViewState extends State<_WeatherView> {
     final resources = widget.resources;
     final config = <String, Object>{
       'mood': scene.mood.key,
+      'scale': widget.pixelRatio,
       'glow': palette.glow.withValues(alpha: palette.glowAlpha).toARGB32(),
       'snow': palette.snow.toARGB32(),
       'shadow': palette.snowShadow.toARGB32(),
@@ -60,8 +63,12 @@ class _WeatherViewState extends State<_WeatherView> {
       'age': scene.age,
     };
     if (scene is FogScene) {
-      final fog = resources.ensureFogTexture(size.width, palette, resources.atlasScale);
-      config['fog'] = (await fog.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
+      final fog = resources.ensureFogTexture(size.width, palette, widget.pixelRatio);
+      final fogBytes = await fog.toByteData(format: ui.ImageByteFormat.png);
+      if (!mounted || fogBytes == null) {
+        return;
+      }
+      config['fog'] = fogBytes.buffer.asUint8List();
       config['fogWidth'] = resources.fogLogicalWidth;
       config['layers'] = [
         for (final l in fogLayers)
@@ -75,7 +82,7 @@ class _WeatherViewState extends State<_WeatherView> {
       ];
       config['edge'] = palette.fog.withValues(alpha: palette.fogEdgeAlpha).toARGB32();
     }
-    if (!mounted) {
+    if (!mounted || widget.controller._composited.value != scene) {
       return;
     }
     final particles = switch (scene) {
@@ -106,16 +113,23 @@ class _WeatherViewState extends State<_WeatherView> {
     unawaited(channel.send(config));
     if (particles.isEmpty) {
       widget.onReady();
+      resources.releaseFog();
       return;
     }
     const frames = 30;
+    final active = List<Float32List?>.filled(particles.length, null);
+    final pool = bins == null ? null : Float32List((frames + 1) * bins.length);
     void send() {
+      if (!mounted || widget.controller._composited.value != scene) {
+        _timer?.cancel();
+        return;
+      }
+      final currentLedge = widget.controller._resolveLedge();
       final tracks = <Float32List>[];
-      final active = List<Float32List?>.filled(particles.length, null);
-      final pool = bins == null ? null : Float32List((frames + 1) * bins.length);
+      active.fillRange(0, active.length, null);
       for (var frame = 0; frame <= frames; frame++) {
         if (frame > 0) {
-          scene.step(1 / frames, ledge, size);
+          scene.step(1 / frames, currentLedge, size);
         }
         if (bins != null) {
           pool!.setAll(frame * bins.length, bins);

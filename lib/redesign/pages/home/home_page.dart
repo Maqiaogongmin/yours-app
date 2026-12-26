@@ -61,7 +61,9 @@ class _HomePageState extends State<HomePage> {
   bool _showCalendar = true;
   bool _prefsLoaded = false;
   bool _seeded = false;
+  bool _tickerEnabled = true;
   WorkoutMood? _latestMood;
+  int _lastLiveMinutes = -1;
 
   @override
   void initState() {
@@ -72,6 +74,7 @@ class _HomePageState extends State<HomePage> {
     _visibleMonth = DateTime(_today.year, _today.month);
     _scrollController.addListener(_handleScroll);
     LocalGymSessionController.instance.addListener(_refreshAfterWorkoutChange);
+    LocalGymSessionController.instance.clockTick.addListener(_handleClockTick);
     RedesignDataRefresh.instance.revision.addListener(_reloadVisibleMonths);
     unawaited(_initRimShader());
     unawaited(_loadHomeWidgets());
@@ -81,6 +84,7 @@ class _HomePageState extends State<HomePage> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _tickerEnabled = TickerMode.valuesOf(context).enabled;
     _syncWeather();
   }
 
@@ -165,9 +169,23 @@ class _HomePageState extends State<HomePage> {
   void dispose() {
     _scrollController.removeListener(_handleScroll);
     LocalGymSessionController.instance.removeListener(_refreshAfterWorkoutChange);
+    LocalGymSessionController.instance.clockTick.removeListener(_handleClockTick);
     RedesignDataRefresh.instance.revision.removeListener(_reloadVisibleMonths);
     _scrollController.dispose();
     super.dispose();
+  }
+
+  void _handleClockTick() {
+    if (!mounted || !_tickerEnabled) {
+      return;
+    }
+    final session = LocalGymSessionController.instance;
+    final nextMinutes =
+        (_selectedDate == _today && session.isActive) ? session.elapsed.inMinutes : -1;
+    if (nextMinutes != _lastLiveMinutes) {
+      _lastLiveMinutes = nextMinutes;
+      setState(() {});
+    }
   }
 
   void _refreshAfterWorkoutChange() {
@@ -421,9 +439,10 @@ class _HomePageState extends State<HomePage> {
               child: SizeChangedLayoutNotifier(
                 child: HomeDayWidget(
               hero: ListenableBuilder(
-                listenable: Listenable.merge([session, if (TickerMode.valuesOf(context).enabled) session.clockTick]),
+                listenable: session,
                 builder: (context, _) {
                   final liveActive = isTodaySelected && session.isActive;
+                  _lastLiveMinutes = liveActive ? session.elapsed.inMinutes : -1;
                   final hasRecord = baseRecord != null &&
                       (baseRecord.sessionCount > 0 ||
                           baseRecord.setCount > 0 ||

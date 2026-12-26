@@ -4,6 +4,9 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:yours/redesign/data/workout_mood.dart';
+import 'package:yours/redesign/design_system/weather/fog_scene.dart';
+import 'package:yours/redesign/design_system/weather/mote_scene.dart';
+import 'package:yours/redesign/design_system/weather/snow_scene.dart';
 import 'package:yours/redesign/design_system/weather/weather_atlas.dart';
 import 'package:yours/redesign/design_system/weather/weather_palette.dart';
 import 'package:yours/redesign/design_system/weather/weather_scene.dart';
@@ -41,10 +44,27 @@ class WeatherPainter extends CustomPainter {
     final outgoing = outgoingScenes();
     final current = currentScene();
     if (outgoing.isEmpty && current == null) {
+      resources.dispose();
       return;
     }
 
-    resources.ensureAtlas(palette, pixelRatio);
+    resources.pixelRatio = pixelRatio;
+    if (skyOnly) {
+      resources.dispose();
+    } else {
+      final usesFog = current is FogScene || outgoing.any((s) => s is FogScene);
+      if (!usesFog) {
+        resources.releaseFog();
+      }
+      final usesAtlas = current is MoteScene ||
+          current is SnowScene ||
+          outgoing.any((s) => s is MoteScene || s is SnowScene);
+      if (usesAtlas) {
+        resources.ensureAtlas(palette, pixelRatio);
+      } else {
+        resources.releaseAtlas();
+      }
+    }
 
     final shifted = origin != Offset.zero;
     if (shifted) {

@@ -17,8 +17,25 @@ import 'package:yours/redesign/localization/generated_language_registry.dart';
 import 'package:yours/redesign/localization/locale_controller.dart';
 import 'package:yours/redesign/localization/localization.dart';
 import 'package:yours/redesign/privacy/harmony_privacy_consent.dart';
+import 'package:yours/redesign/shareability/yours_workout_share_poster_page.dart'
+    show sweepOrphanedPosterTempPhotos;
 import 'package:yours/theme/theme.dart';
 import 'package:yours/redesign/theme/theme_mode_controller.dart';
+
+const int kYoursImageCacheMaxEntries = 120;
+const int kYoursImageCacheMaxBytes = 48 << 20; // 48 MiB
+
+void configureYoursImageCache() {
+  final cache = PaintingBinding.instance.imageCache;
+  cache.maximumSize = kYoursImageCacheMaxEntries;
+  cache.maximumSizeBytes = kYoursImageCacheMaxBytes;
+}
+
+void evictYoursImageCache() {
+  final cache = PaintingBinding.instance.imageCache;
+  cache.clear();
+  cache.clearLiveImages();
+}
 
 void _setupLogging() {
   Logger.root.level = kDebugMode ? Level.ALL : Level.INFO;
@@ -37,6 +54,7 @@ bool get _isHarmonyOS => isHarmonyOS;
 void main() async {
   // Needs to be called before runApp
   WidgetsFlutterBinding.ensureInitialized();
+  configureYoursImageCache();
   configureHarmonySqlite();
   if (!_isHarmonyOS) {
     await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
@@ -134,8 +152,44 @@ class _HarmonySmokeApp extends StatelessWidget {
   }
 }
 
-class MainApp extends StatelessWidget {
-  const MainApp();
+class MainApp extends StatefulWidget {
+  const MainApp({super.key});
+
+  @override
+  State<MainApp> createState() => _MainAppState();
+}
+
+class _MainAppState extends State<MainApp> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    if (!_isHarmonyOS) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        sweepOrphanedPosterTempPhotos();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didHaveMemoryPressure() {
+    evictYoursImageCache();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
+      evictYoursImageCache();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

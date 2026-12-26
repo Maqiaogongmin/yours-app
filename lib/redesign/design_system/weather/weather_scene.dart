@@ -97,18 +97,32 @@ Path buildWeatherPoolPath(WeatherLedge ledge, Float32List bins, double lift) {
 }
 
 Path buildWeatherSurfacePath(WeatherLedge ledge, Float32List bins) {
-  final path = Path()..moveTo(weatherBinX(ledge, 0), ledge.top - bins[0]);
-  for (var i = 1; i < kWeatherBinCount; i++) {
-    final x = weatherBinX(ledge, i);
-    final y = ledge.top - bins[i];
-    final px = weatherBinX(ledge, i - 1);
-    final py = ledge.top - bins[i - 1];
-    path.quadraticBezierTo(px, py, (px + x) * 0.5, (py + y) * 0.5);
+  final path = Path();
+  final step = (ledge.x1 - ledge.x0) / kWeatherBinCount;
+  var i = 0;
+  while (i < kWeatherBinCount) {
+    if (bins[i] <= 0.05) {
+      i++;
+      continue;
+    }
+    final runStart = i;
+    while (i < kWeatherBinCount && bins[i] > 0.05) {
+      i++;
+    }
+    final runEnd = i - 1;
+    var lastX = ledge.x0 + runStart * step;
+    var lastY = ledge.top;
+    path.moveTo(lastX, lastY);
+    for (var j = runStart; j <= runEnd; j++) {
+      final x = weatherBinX(ledge, j);
+      final y = ledge.top - bins[j];
+      path.quadraticBezierTo(lastX, lastY, (lastX + x) * 0.5, (lastY + y) * 0.5);
+      lastX = x;
+      lastY = y;
+    }
+    final endX = ledge.x0 + (runEnd + 1) * step;
+    path.quadraticBezierTo(lastX, lastY, endX, ledge.top);
   }
-  path.lineTo(
-    weatherBinX(ledge, kWeatherBinCount - 1),
-    ledge.top - bins[kWeatherBinCount - 1],
-  );
   return path;
 }
 

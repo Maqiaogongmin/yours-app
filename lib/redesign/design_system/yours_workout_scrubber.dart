@@ -363,8 +363,9 @@ class _YoursWorkoutScrubberState extends State<YoursWorkoutScrubber> with Ticker
       return const SizedBox.shrink();
     }
 
+    final tickerEnabled = TickerMode.valuesOf(context).enabled;
     int? expected;
-    if (!disableAnimations) {
+    if (!disableAnimations && tickerEnabled) {
       for (var i = 0; i < total; i++) {
         if (widget.segmentStateAt(i) == ScrubberSegmentState.expected) {
           expected = i;
@@ -507,13 +508,14 @@ class _YoursWorkoutScrubberState extends State<YoursWorkoutScrubber> with Ticker
                         ),
                       ),
                       Positioned.fill(
-                        child: AnimatedBuilder(
-                          animation: Listenable.merge([
-                            widget.positionListenable,
-                            _expandCtrl,
-                            _dragVisualTick,
-                            _popTick,
-                          ]),
+                        child: RepaintBoundary(
+                          child: AnimatedBuilder(
+                            animation: Listenable.merge([
+                              widget.positionListenable,
+                              _expandCtrl,
+                              _dragVisualTick,
+                              _popTick,
+                            ]),
                           builder: (context, _) {
                             final pos = _held ? _geometry.posFor(_thumbX) : widget.positionValue();
                             final nearest = pos.round().clamp(0, total - 1);
@@ -654,6 +656,7 @@ class _YoursWorkoutScrubberState extends State<YoursWorkoutScrubber> with Ticker
                               ],
                             );
                           },
+                          ),
                         ),
                       ),
                       Positioned.fill(
@@ -875,48 +878,52 @@ class _ScrubberThumb extends StatelessWidget {
   Widget build(BuildContext context) {
     final g = context.yoursGlass;
     final tier = YoursGlassTier.of(context);
-    final overlay = context.yoursSurface(YoursSurfaceRole.controlOverlay);
+    final palette = context.yoursPalette;
     final pillRadius = BorderRadius.circular(999);
     final shadowAlpha = ui.lerpDouble(0.25, 0.22, hc)!;
     final shadowDy = ui.lerpDouble(2.0, 12.0, hc)!;
     final shadowBlur = ui.lerpDouble(6.0, 24.0, hc)!;
-
-    Widget lensContent = ColoredBox(
-      color: overlay.withValues(alpha: 0.65),
-      child: OverflowBox(
-        alignment: Alignment.topLeft,
-        minWidth: 0,
-        maxWidth: double.infinity,
-        minHeight: 0,
-        maxHeight: double.infinity,
-        child: Transform.translate(
-          offset: Offset(-(thumbX - thumbW / 2), -(trackHeight / 2 - thumbH / 2)),
-          child: Transform(
-            alignment: Alignment.topLeft,
-            transform: Matrix4.identity()
-              ..translateByDouble(thumbX, trackHeight / 2, 0, 1)
-              ..scaleByDouble(1 + 0.55 * hc, 1 + 0.55 * hc, 1, 1)
-              ..translateByDouble(-thumbX, -trackHeight / 2, 0, 1),
-            child: SizedBox(
-              width: trackWidth,
-              height: trackHeight,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: overlay.withValues(alpha: overlay.a * hc),
-                  borderRadius: BorderRadius.circular(13),
-                ),
-                child: Opacity(
-                  opacity: hc,
-                  child: CustomPaint(
-                    painter: _SegmentsPainter(
-                      geometry: geometry,
-                      segmentStateAt: segmentStateAt,
-                      palette: context.yoursPalette,
-                      pulseCtrl: pulseCtrl,
-                      disableAnimations: disableAnimations,
-                      restProgressFraction: restProgressFraction,
-                      popIndex: popIndex,
-                      repaint: repaint,
+    final showLens = hc > 0.01;
+    Widget? lensContent;
+    if (showLens) {
+      final overlay = context.yoursSurface(YoursSurfaceRole.controlOverlay);
+      lensContent = ColoredBox(
+        color: overlay.withValues(alpha: 0.65),
+        child: OverflowBox(
+          alignment: Alignment.topLeft,
+          minWidth: 0,
+          maxWidth: double.infinity,
+          minHeight: 0,
+          maxHeight: double.infinity,
+          child: Transform.translate(
+            offset: Offset(-(thumbX - thumbW / 2), -(trackHeight / 2 - thumbH / 2)),
+            child: Transform(
+              alignment: Alignment.topLeft,
+              transform: Matrix4.identity()
+                ..translateByDouble(thumbX, trackHeight / 2, 0, 1)
+                ..scaleByDouble(1 + 0.55 * hc, 1 + 0.55 * hc, 1, 1)
+                ..translateByDouble(-thumbX, -trackHeight / 2, 0, 1),
+              child: SizedBox(
+                width: trackWidth,
+                height: trackHeight,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: overlay.withValues(alpha: overlay.a * hc),
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: Opacity(
+                    opacity: hc,
+                    child: CustomPaint(
+                      painter: _SegmentsPainter(
+                        geometry: geometry,
+                        segmentStateAt: segmentStateAt,
+                        palette: palette,
+                        pulseCtrl: pulseCtrl,
+                        disableAnimations: disableAnimations,
+                        restProgressFraction: restProgressFraction,
+                        popIndex: popIndex,
+                        repaint: repaint,
+                      ),
                     ),
                   ),
                 ),
@@ -924,21 +931,45 @@ class _ScrubberThumb extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-    if (hc > 0.05 && tier != YoursGlassTier.off) {
-      final blurSigma = 3.0 * hc;
-      lensContent = BackdropFilter(
-        filter: ui.ImageFilter.blur(
-          sigmaX: blurSigma,
-          sigmaY: blurSigma,
-          tileMode: ui.TileMode.clamp,
+      );
+      if (hc > 0.05 && tier != YoursGlassTier.off) {
+        final blurSigma = 3.0 * hc;
+        lensContent = BackdropFilter(
+          filter: ui.ImageFilter.blur(
+            sigmaX: blurSigma,
+            sigmaY: blurSigma,
+            tileMode: ui.TileMode.clamp,
+          ),
+          child: lensContent,
+        );
+      }
+    }
+
+    final restAlpha = (1 - hc).clamp(0.0, 1.0);
+    Widget? restPill;
+    if (restAlpha > 0.01) {
+      restPill = Opacity(
+        opacity: restAlpha,
+        child: Container(
+          decoration: BoxDecoration(
+            color: palette.elevated,
+            borderRadius: pillRadius,
+            border: Border.all(color: palette.border, width: 0.75),
+          ),
+          alignment: Alignment.center,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(
+              color: dotColor,
+              shape: BoxShape.circle,
+            ),
+          ),
         ),
-        child: lensContent,
       );
     }
 
-    final palette = context.yoursPalette;
     return CustomPaint(
       painter: YoursOuterShadowPainter(
         cache: shadow,
@@ -954,29 +985,9 @@ class _ScrubberThumb extends StatelessWidget {
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            if (hc > 0.01) lensContent,
-            if (1 - hc > 0.01)
-              Opacity(
-                opacity: (1 - hc).clamp(0.0, 1.0),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: palette.elevated,
-                    borderRadius: pillRadius,
-                    border: Border.all(color: palette.border, width: 0.75),
-                  ),
-                  alignment: Alignment.center,
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    width: 6,
-                    height: 6,
-                    decoration: BoxDecoration(
-                      color: dotColor,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ),
-              ),
-            if (hc > 0.01)
+            ?lensContent,
+            ?restPill,
+            if (showLens)
               Positioned.fill(
                 child: Opacity(
                   opacity: hc,

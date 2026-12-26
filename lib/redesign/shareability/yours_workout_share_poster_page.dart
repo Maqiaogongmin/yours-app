@@ -25,6 +25,7 @@ part 'yours_workout_share_poster_controls.dart';
 part 'yours_workout_share_poster_fly.dart';
 part 'yours_workout_share_poster_route.dart';
 part 'yours_workout_share_poster_stack.dart';
+part 'yours_workout_share_poster_temp_files.dart';
 part 'yours_workout_share_poster_tray.dart';
 part 'yours_workout_share_poster_view.dart';
 
@@ -67,6 +68,7 @@ class _YoursWorkoutSharePosterPageState extends State<YoursWorkoutSharePosterPag
   WeatherRenderResources? _posterWeatherResources;
 
   String? _photoPath;
+  final Set<ImageProvider<Object>> _photoProviders = <ImageProvider<Object>>{};
   bool _isZoomed = false;
   bool _saving = false;
   bool _savedDone = false;
@@ -120,6 +122,7 @@ class _YoursWorkoutSharePosterPageState extends State<YoursWorkoutSharePosterPag
         setState(() {});
       }
     });
+    sweepOrphanedPosterTempPhotos();
   }
 
   void _setFrontIndex(int next) {
@@ -165,6 +168,7 @@ class _YoursWorkoutSharePosterPageState extends State<YoursWorkoutSharePosterPag
     }
     _cardShadow?.clear();
     _brandShadow?.clear();
+    _releasePhotoResources(_photoPath);
     _posterWeather?.dispose();
     _posterWeatherResources?.dispose();
     _doneTimer?.cancel();
@@ -183,9 +187,11 @@ class _YoursWorkoutSharePosterPageState extends State<YoursWorkoutSharePosterPag
       if (!mounted || path == null || path.trim().isEmpty) {
         return;
       }
+      final trimmed = path.trim();
+      _replacePhotoTempFile(trimmed);
       final photoIdx = _kinds.indexOf(PosterKind.photo);
       setState(() {
-        _photoPath = path;
+        _photoPath = trimmed;
         if (photoIdx >= 0) {
           _frontIndex = photoIdx;
         }

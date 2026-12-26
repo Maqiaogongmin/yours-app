@@ -167,7 +167,26 @@ mixin _LocalGymSessionNavigation on ChangeNotifier, _LocalGymSessionState {
     } on Object catch (error) {
       result = LocalGymFinishResult(backupCreated: false, backupError: error);
     }
+    unawaited(_syncFinishChangesToServer());
     return result;
+  }
+
+  Future<void> _syncFinishChangesToServer() async {
+    try {
+      final settings = await _backupService.loadServerBackupSettings();
+      if (!settings.isConfigured) {
+        return;
+      }
+      final result = await _backupService.syncNowWithServer();
+      final sync = result.sync;
+      if (result.state == ServerSmartSyncState.synced &&
+          sync != null &&
+          sync.appliedEventCount > 0) {
+        RedesignDataRefresh.instance.notifyRestored();
+      }
+    } on Object {
+      // 练后自动同步不阻断本地保存；手动同步仍可暴露具体错误。
+    }
   }
 
   Future<LocalGymFinishResult> finishSession({

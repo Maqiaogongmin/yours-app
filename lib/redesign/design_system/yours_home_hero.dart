@@ -269,6 +269,9 @@ class _YoursMoodFieldState extends State<YoursMoodField> with SingleTickerProvid
     if (next != _offscreen) {
       _offscreen = next;
       _syncTicker();
+      if (_native && mounted) {
+        setState(() {});
+      }
     }
   }
 
@@ -341,8 +344,12 @@ class _YoursMoodFieldState extends State<YoursMoodField> with SingleTickerProvid
 
   @override
   Widget build(BuildContext context) {
+    final tickerEnabled = TickerMode.valuesOf(context).enabled;
     final sx = MediaQuery.sizeOf(context).width / 390.0;
     if (_native) {
+      if (!tickerEnabled || _offscreen) {
+        return const SizedBox.shrink();
+      }
       return UiKitView(
         key: ValueKey((widget.mood, sx)),
         viewType: 'yours/workout-animation',

@@ -211,7 +211,7 @@ class SnowScene extends WeatherScene {
     WeatherRenderResources resources, {
     bool enableShadows = true,
   }) {
-    final atlas = resources.ensureAtlas(palette, resources.atlasScale > 0 ? resources.atlasScale : 1);
+    final atlas = resources.ensureAtlas(palette, resources.pixelRatio);
     final spriteScale = resources.atlasScale;
     final srcRect = resources.snowRect(withShadow: enableShadows);
     final halfCell = WeatherRenderResources.cellSize * 0.5 * spriteScale;

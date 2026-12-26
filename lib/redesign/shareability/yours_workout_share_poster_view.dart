@@ -42,18 +42,28 @@ class _SharePosterView extends StatelessWidget {
     final palette = context.yoursPalette;
     final l10n = context.l10n;
     final tier = YoursGlassTier.of(context);
+    final trimmedPhoto = photoPath?.trim();
+    final hasPhoto =
+        kind == PosterKind.photo && trimmedPhoto != null && trimmedPhoto.isNotEmpty;
+    final photoProvider = hasPhoto
+        ? context
+              .findAncestorStateOfType<_YoursWorkoutSharePosterPageState>()
+              ?._resolvePhotoProvider(
+                trimmedPhoto,
+                MediaQuery.devicePixelRatioOf(context),
+              )
+        : null;
     final background = _PosterBackground(
       data: data,
       kind: kind,
       photoPath: photoPath,
+      photoProvider: photoProvider,
     );
     final solidBackground = DecoratedBox(
       decoration: BoxDecoration(color: palette.bg),
       child: background,
     );
     final radius = BorderRadius.circular(kPosterRadius);
-    final hasPhoto =
-        kind == PosterKind.photo && photoPath != null && photoPath!.isNotEmpty;
 
     final posterArtwork = SizedBox(
       width: kPosterWidth,

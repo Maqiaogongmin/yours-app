@@ -18,6 +18,7 @@ class WeatherRenderResources {
   double _fogScale = 0;
   Color? _fogColor;
   double _fogLogicalWidth = 0;
+  double _pixelRatio = 1.0;
 
   static const double cellSize = 32.0;
   static const double snowBaseRadius = 4.0;
@@ -26,6 +27,15 @@ class WeatherRenderResources {
 
   double get atlasScale => _atlasScale;
   double get fogLogicalWidth => _fogLogicalWidth;
+  double get pixelRatio => _pixelRatio;
+  bool get hasAtlas => _atlas != null;
+  bool get hasFog => _fog != null;
+
+  set pixelRatio(double value) {
+    if (value > 0) {
+      _pixelRatio = value;
+    }
+  }
 
   Rect snowRect({required bool withShadow}) {
     final cell = withShadow ? 0 : 1;
@@ -155,10 +165,21 @@ class WeatherRenderResources {
     return _fog!;
   }
 
-  void dispose() {
+  void releaseAtlas() {
     _atlas?.dispose();
     _atlas = null;
+    _atlasScale = 0;
+  }
+
+  void releaseFog() {
     _fog?.dispose();
     _fog = null;
+    _fogWidthBucket = 0;
+    _fogScale = 0;
+  }
+
+  void dispose() {
+    releaseAtlas();
+    releaseFog();
   }
 }

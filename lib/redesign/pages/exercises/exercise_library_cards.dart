@@ -331,6 +331,7 @@ class _ExerciseThumb extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.yoursPalette;
+    final cacheExtent = (54 * MediaQuery.devicePixelRatioOf(context) * 2).ceil();
     return Container(
       width: 54,
       height: 54,
@@ -339,9 +340,15 @@ class _ExerciseThumb extends StatelessWidget {
         color: palette.accentSoft,
         borderRadius: BorderRadius.circular(18),
       ),
-      child: Image.file(
-        File(path),
+      child: Image(
+        image: ResizeImage(
+          FileImage(File(path)),
+          width: cacheExtent,
+          height: cacheExtent,
+          policy: ResizeImagePolicy.fit,
+        ),
         fit: BoxFit.cover,
+        filterQuality: FilterQuality.medium,
         errorBuilder: (_, _, _) => const SizedBox.shrink(),
       ),
     );

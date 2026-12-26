@@ -1,4 +1,5 @@
 import Flutter
+import ImageIO
 import PhotosUI
 import UIKit
 import UniformTypeIdentifiers
@@ -483,35 +484,130 @@ import UniformTypeIdentifiers
       result(nil)
       return
     }
-    guard provider.canLoadObject(ofClass: UIImage.self) else {
+    guard provider.hasItemConformingToTypeIdentifier(UTType.image.identifier)
+      || provider.canLoadObject(ofClass: UIImage.self)
+    else {
       result(FlutterError(code: "photo_picker_unsupported", message: text("photo_picker_unsupported"), details: nil))
       return
     }
-    provider.loadObject(ofClass: UIImage.self) { object, error in
-      if let error = error {
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent("YoursPoster", isDirectory: true)
+    let destination = directory.appendingPathComponent("poster-background-\(UUID().uuidString).jpg")
+
+    func finishWithFallbackUIImage() {
+      guard provider.canLoadObject(ofClass: UIImage.self) else {
         DispatchQueue.main.async {
-          result(FlutterError(code: "photo_picker_failed", message: error.localizedDescription, details: nil))
+          result(FlutterError(code: "photo_picker_unsupported", message: self.text("photo_picker_unsupported"), details: nil))
         }
         return
       }
-      guard let image = object as? UIImage, let data = image.jpegData(compressionQuality: 0.92) else {
-        DispatchQueue.main.async {
-          result(FlutterError(code: "photo_picker_failed", message: self.text("photo_picker_failed"), details: nil))
+      provider.loadObject(ofClass: UIImage.self) { object, error in
+        if let error = error {
+          DispatchQueue.main.async {
+            result(FlutterError(code: "photo_picker_failed", message: error.localizedDescription, details: nil))
+          }
+          return
         }
-        return
+        var writeError: Error?
+        var succeeded = false
+        autoreleasepool {
+          guard let image = object as? UIImage else { return }
+          do {
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            Self.pruneStalePosterFiles(in: directory)
+            if let cgImage = image.cgImage, image.imageOrientation == .up,
+               max(cgImage.width, cgImage.height) <= 3072,
+               Self.writeJPEG(cgImage: cgImage, to: destination)
+            {
+              succeeded = true
+            } else if let data = image.jpegData(compressionQuality: 0.90) {
+              try data.write(to: destination, options: .atomic)
+              succeeded = true
+            }
+          } catch {
+            writeError = error
+          }
+        }
+        DispatchQueue.main.async {
+          if succeeded {
+            result(destination.path)
+          } else {
+            result(FlutterError(
+              code: "photo_picker_failed",
+              message: writeError?.localizedDescription ?? self.text("photo_picker_failed"),
+              details: nil))
+          }
+        }
       }
-      do {
-        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("YoursPoster", isDirectory: true)
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        let file = directory.appendingPathComponent("poster-background-\(UUID().uuidString).jpg")
-        try data.write(to: file, options: .atomic)
-        DispatchQueue.main.async {
-          result(file.path)
+    }
+
+    if provider.hasItemConformingToTypeIdentifier(UTType.image.identifier) {
+      provider.loadFileRepresentation(forTypeIdentifier: UTType.image.identifier) { url, error in
+        guard let url = url, error == nil else {
+          finishWithFallbackUIImage()
+          return
         }
-      } catch {
-        DispatchQueue.main.async {
-          result(FlutterError(code: "photo_picker_failed", message: error.localizedDescription, details: nil))
+        var succeeded = false
+        autoreleasepool {
+          try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+          Self.pruneStalePosterFiles(in: directory)
+          let sourceOptions = [kCGImageSourceShouldCache: false] as CFDictionary
+          if let source = CGImageSourceCreateWithURL(url as CFURL, sourceOptions) {
+            succeeded = Self.writeDownsampledPosterJPEG(source: source, to: destination)
+          }
         }
+        if succeeded {
+          DispatchQueue.main.async {
+            result(destination.path)
+          }
+        } else {
+          finishWithFallbackUIImage()
+        }
+      }
+    } else {
+      finishWithFallbackUIImage()
+    }
+  }
+
+  private static func writeDownsampledPosterJPEG(source: CGImageSource, to destination: URL) -> Bool {
+    let options: [CFString: Any] = [
+      kCGImageSourceCreateThumbnailFromImageAlways: true,
+      kCGImageSourceCreateThumbnailWithTransform: true,
+      kCGImageSourceShouldCacheImmediately: true,
+      kCGImageSourceThumbnailMaxPixelSize: 3072,
+    ]
+    guard let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else {
+      return false
+    }
+    return writeJPEG(cgImage: cgImage, to: destination)
+  }
+
+  private static func writeJPEG(cgImage: CGImage, to destination: URL) -> Bool {
+    guard let imageDest = CGImageDestinationCreateWithURL(
+      destination as CFURL, UTType.jpeg.identifier as CFString, 1, nil)
+    else {
+      return false
+    }
+    CGImageDestinationAddImage(
+      imageDest, cgImage,
+      [kCGImageDestinationLossyCompressionQuality: 0.90] as CFDictionary)
+    return CGImageDestinationFinalize(imageDest)
+  }
+
+  private static func pruneStalePosterFiles(in directory: URL) {
+    let fm = FileManager.default
+    guard let urls = try? fm.contentsOfDirectory(
+      at: directory,
+      includingPropertiesForKeys: [.contentModificationDateKey],
+      options: [.skipsHiddenFiles])
+    else {
+      return
+    }
+    let cutoff = Date().addingTimeInterval(-12 * 3600)
+    for file in urls where file.lastPathComponent.hasPrefix("poster-background-") {
+      if let modified = (try? file.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate,
+         modified < cutoff
+      {
+        try? fm.removeItem(at: file)
       }
     }
   }

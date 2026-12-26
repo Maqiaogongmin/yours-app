@@ -213,38 +213,28 @@ class _GlassBarSurface extends StatelessWidget {
           ),
         ],
       ),
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: IgnorePointer(
-              child: RepaintBoundary(
-                child: ClipRRect(
-                  borderRadius: borderRadius,
-                  child: BackdropFilter(
-                    filter: ui.ImageFilter.blur(
-                      sigmaX: 8,
-                      sigmaY: 8,
-                      tileMode: ui.TileMode.clamp,
-                    ),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: palette.surface.withValues(alpha: 0.78),
-                      ),
-                      child: CustomPaint(
-                        foregroundPainter: YoursGlassRimStrokePainter(
-                          radius: _radius,
-                          rim: context.yoursGlassTopHighlight,
-                          edge: glass.edge,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+      child: ClipRRect(
+        borderRadius: borderRadius,
+        child: BackdropFilter(
+          filter: ui.ImageFilter.blur(
+            sigmaX: 8,
+            sigmaY: 8,
+            tileMode: ui.TileMode.clamp,
+          ),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: palette.surface.withValues(alpha: 0.78),
+            ),
+            child: CustomPaint(
+              painter: YoursGlassRimStrokePainter(
+                radius: _radius,
+                rim: context.yoursGlassTopHighlight,
+                edge: glass.edge,
               ),
+              child: child,
             ),
           ),
-          ClipRRect(borderRadius: borderRadius, child: child),
-        ],
+        ),
       ),
     );
   }

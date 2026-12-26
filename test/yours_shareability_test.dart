@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -913,6 +915,120 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
   });
+
+  test('buildPosterPhotoProvider uses display/export-sized ResizeImagePolicy.fit', () {
+    final provider = buildPosterPhotoProvider(
+      '/tmp/YoursPoster/poster-background-sample.jpg',
+      devicePixelRatio: 3.0,
+    );
+    expect(provider, isA<ResizeImage>());
+    final resized = provider as ResizeImage;
+    expect(resized.policy, ResizeImagePolicy.fit);
+    expect(resized.allowUpscaling, isFalse);
+    // Must preserve >= 1080x1728 export & 3x zoomed display sharpness (including 4:3 landscape).
+    expect(resized.width, greaterThanOrEqualTo(2300));
+    expect(resized.height, greaterThanOrEqualTo(2400));
+  });
+
+  test('poster temp photo helpers delete only managed poster-background files', () {
+    final sandbox = Directory.systemTemp.createTempSync('yours_poster_sweep_test_');
+    addTearDown(() {
+      if (sandbox.existsSync()) {
+        sandbox.deleteSync(recursive: true);
+      }
+    });
+
+    final posterDir = Directory('${sandbox.path}/YoursPoster')..createSync(recursive: true);
+    final orphanA = File('${posterDir.path}/poster-background-a.jpg')..writeAsBytesSync([1, 2]);
+    final keepB = File('${posterDir.path}/poster-background-b.jpg')..writeAsBytesSync([3, 4]);
+    final unrelated = File('${posterDir.path}/other-note.txt')..writeAsStringSync('keep');
+    final outside = File('${sandbox.path}/poster-background-outside.jpg')..writeAsBytesSync([5]);
+
+    expect(isManagedPosterTempPhotoPath(orphanA.path), isTrue);
+    expect(isManagedPosterTempPhotoPath(unrelated.path), isFalse);
+    expect(isManagedPosterTempPhotoPath(outside.path), isFalse);
+
+    final deletedCount = sweepOrphanedPosterTempPhotos(
+      tempDirectory: sandbox,
+      keepPath: keepB.path,
+    );
+    expect(deletedCount, 1);
+    expect(orphanA.existsSync(), isFalse);
+    expect(keepB.existsSync(), isTrue);
+    expect(unrelated.existsSync(), isTrue);
+    expect(outside.existsSync(), isTrue);
+
+    deleteManagedPosterTempPhoto(outside.path);
+    expect(outside.existsSync(), isTrue);
+
+    deleteManagedPosterTempPhoto(keepB.path);
+    expect(keepB.existsSync(), isFalse);
+  });
+
+  testWidgets(
+    'iOS snapshots static back posters and cleans up temp photo + cache on repick/dispose',
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    (tester) async {
+      final sandbox = Directory.systemTemp.createTempSync('yours_poster_ios_test_');
+      addTearDown(() {
+        if (sandbox.existsSync()) {
+          sandbox.deleteSync(recursive: true);
+        }
+      });
+      final posterDir = Directory('${sandbox.path}/YoursPoster')..createSync(recursive: true);
+      final orphanPhoto = File('${posterDir.path}/poster-background-0.jpg')
+        ..writeAsBytesSync([0]);
+      final firstPhoto = File('${posterDir.path}/poster-background-1.jpg');
+      final secondPhoto = File('${posterDir.path}/poster-background-2.jpg');
+
+      var pickStep = 0;
+      final platform = _FakeSharePlatform(
+        onPick: () async {
+          final target = pickStep++ == 0 ? firstPhoto : secondPhoto;
+          target.writeAsBytesSync([0]);
+          return target.path;
+        },
+        onSave: (_) async {},
+      );
+
+      await _pumpSharePosterPage(
+        tester,
+        _shareData(mood: WorkoutMood.great),
+        platform: platform,
+      );
+
+      // Front is mood; static date & empty-photo back slots use SnapshotWidget on iOS.
+      expect(find.byType(SnapshotWidget), findsNWidgets(2));
+
+      // Switch to photo poster and pick first photo.
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find
+            .descendant(
+              of: find.byKey(const ValueKey<String>('share-poster-photo')),
+              matching: find.byIcon(Icons.image_outlined),
+            )
+            .first,
+      );
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+      await tester.pump();
+      expect(orphanPhoto.existsSync(), isFalse);
+      expect(firstPhoto.existsSync(), isTrue);
+
+      // Repick second photo -> first temp file is deleted immediately.
+      await tester.tap(find.byIcon(Icons.refresh_rounded));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+      await tester.pump();
+      expect(firstPhoto.existsSync(), isFalse);
+      expect(secondPhoto.existsSync(), isTrue);
+
+      // Dispose page -> active temp photo is evicted and deleted.
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      expect(secondPhoto.existsSync(), isFalse);
+    },
+  );
 }
 
 class _FakeSharePlatform extends YoursSharePlatform {

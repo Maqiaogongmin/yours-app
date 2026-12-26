@@ -234,13 +234,10 @@ class _MainShellState extends State<MainShell>
       index: _selectedIndex,
       children: [
         for (var i = 0; i < _tabPages.length; i++)
-          if (i == TabItem.home.index)
-            TickerMode(
-              enabled: _selectedIndex == TabItem.home.index,
-              child: _tabPages[i],
-            )
-          else
-            _tabPages[i],
+          TickerMode(
+            enabled: _selectedIndex == i,
+            child: _tabPages[i],
+          ),
       ],
     );
 
@@ -452,34 +449,36 @@ class _ActiveWorkoutBubble extends StatelessWidget {
           right: 18,
           bottom: 18,
           child: SafeArea(
-            child: GestureDetector(
-              onTap: onTap,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                decoration: BoxDecoration(
-                  color: isOvertime ? palette.success : palette.accent,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      isOvertime ? Icons.bolt_rounded : Icons.timer_outlined,
-                      color: Colors.white,
-                      size: 18,
-                    ),
-                    const SizedBox(width: 7),
-                    Text(
-                      label,
-                      style: context
-                          .yoursText(YoursTextRole.body)
-                          .copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w900,
-                            fontSize: 14,
-                          ),
-                    ),
-                  ],
+            child: RepaintBoundary(
+              child: GestureDetector(
+                onTap: onTap,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: isOvertime ? palette.success : palette.accent,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        isOvertime ? Icons.bolt_rounded : Icons.timer_outlined,
+                        color: Colors.white,
+                        size: 18,
+                      ),
+                      const SizedBox(width: 7),
+                      Text(
+                        label,
+                        style: context
+                            .yoursText(YoursTextRole.body)
+                            .copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w900,
+                              fontSize: 14,
+                            ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

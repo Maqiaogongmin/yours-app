@@ -805,46 +805,48 @@ class YoursGlassBackdrop extends StatelessWidget {
                               final x = (dx * dpr).round() / dpr;
                               return Transform.translate(offset: Offset(x, 0), child: child);
                             },
-                            child: AnimatedSwitcher(
-                              duration: disableAnimations
-                                  ? const Duration(milliseconds: 120)
-                                  : transitionDuration,
-                              switchInCurve: Curves.easeOut,
-                              switchOutCurve: Curves.easeIn,
-                              transitionBuilder: (child, animation) {
-                                final fade = FadeTransition(opacity: animation, child: child);
-                                if (disableAnimations || tier != YoursGlassTier.full) {
-                                  return fade;
-                                }
-                                return AnimatedBuilder(
-                                  animation: animation,
-                                  builder: (context, inner) {
-                                    final sigma = (1.0 - animation.value) * 10.0;
-                                    if (sigma <= 0.15) {
-                                      return inner!;
-                                    }
-                                    return ImageFiltered(
-                                      imageFilter: ui.ImageFilter.blur(
-                                        sigmaX: sigma,
-                                        sigmaY: sigma,
-                                      ),
-                                      child: inner,
-                                    );
-                                  },
-                                  child: fade,
-                                );
-                              },
-                              child: Text(
-                                '$setNumber',
-                                key: ValueKey<int>(setNumber),
-                                textScaler: TextScaler.noScaling,
-                                style: TextStyle(
-                                  fontFamily: 'RobotoCondensed',
-                                  fontSize: 480,
-                                  height: 1.0,
-                                  letterSpacing: setNumber >= 10 ? -24.0 : 0.0,
-                                  fontVariations: const [FontVariation('wght', 800)],
-                                  color: color.withValues(alpha: numberAlpha),
+                            child: RepaintBoundary(
+                              child: AnimatedSwitcher(
+                                duration: disableAnimations
+                                    ? const Duration(milliseconds: 120)
+                                    : transitionDuration,
+                                switchInCurve: Curves.easeOut,
+                                switchOutCurve: Curves.easeIn,
+                                transitionBuilder: (child, animation) {
+                                  final fade = FadeTransition(opacity: animation, child: child);
+                                  if (disableAnimations || tier != YoursGlassTier.full) {
+                                    return fade;
+                                  }
+                                  return AnimatedBuilder(
+                                    animation: animation,
+                                    builder: (context, inner) {
+                                      final sigma = (1.0 - animation.value) * 10.0;
+                                      if (sigma <= 0.15) {
+                                        return inner!;
+                                      }
+                                      return ImageFiltered(
+                                        imageFilter: ui.ImageFilter.blur(
+                                          sigmaX: sigma,
+                                          sigmaY: sigma,
+                                        ),
+                                        child: inner,
+                                      );
+                                    },
+                                    child: fade,
+                                  );
+                                },
+                                child: Text(
+                                  '$setNumber',
+                                  key: ValueKey<int>(setNumber),
+                                  textScaler: TextScaler.noScaling,
+                                  style: TextStyle(
+                                    fontFamily: 'RobotoCondensed',
+                                    fontSize: 480,
+                                    height: 1.0,
+                                    letterSpacing: setNumber >= 10 ? -24.0 : 0.0,
+                                    fontVariations: const [FontVariation('wght', 800)],
+                                    color: color.withValues(alpha: numberAlpha),
+                                  ),
                                 ),
                               ),
                             ),

@@ -19,16 +19,34 @@ const List<_PosterEmoSpec> _kPosterEmoSpecs = <_PosterEmoSpec>[
   _PosterEmoSpec(262, 196, 128, 12, 8, 12),
 ];
 
+ImageProvider<Object> buildPosterPhotoProvider(
+  String path, {
+  required double devicePixelRatio,
+}) {
+  final effectiveRatio = math.max(
+    devicePixelRatio * kPosterZoomScale,
+    kPosterExportWidth / kPosterWidth,
+  );
+  return ResizeImage(
+    FileImage(File(path)),
+    width: (kPosterHeight * effectiveRatio * 4 / 3).ceil(),
+    height: (kPosterWidth * effectiveRatio * 2.25).ceil(),
+    policy: ResizeImagePolicy.fit,
+  );
+}
+
 class _PosterBackground extends StatelessWidget {
   const _PosterBackground({
     required this.data,
     required this.kind,
     required this.photoPath,
+    this.photoProvider,
   });
 
   final YoursWorkoutShareData data;
   final PosterKind kind;
   final String? photoPath;
+  final ImageProvider<Object>? photoProvider;
 
   @override
   Widget build(BuildContext context) {
@@ -38,8 +56,13 @@ class _PosterBackground extends StatelessWidget {
     if (kind == PosterKind.photo) {
       final path = photoPath?.trim();
       if (path != null && path.isNotEmpty) {
+        final provider = photoProvider ??
+            buildPosterPhotoProvider(
+              path,
+              devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
+            );
         return Image(
-          image: ResizeImage(FileImage(File(path)), width: 1440),
+          image: provider,
           fit: BoxFit.cover,
           errorBuilder: (context, _, _) => _photoPlaceholder(palette),
         );
